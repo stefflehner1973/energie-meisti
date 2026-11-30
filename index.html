@@ -1242,7 +1242,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 30.11.26 14:43</span></summary>
+      <summary>Verbindung <span class="sub">· Version 30.11.26 14:54</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -2704,7 +2704,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("saveMsg").textContent="Gespeichert als Energie-Meisti.html im Download-Ordner.";
   });
   $("copydiag").addEventListener("click",async()=>{
-    const t=$("diag").textContent;
+    const t=[$("wacheInfo"),$("ladeInfo")].filter(Boolean).map(e=>e.textContent).join("\n")+"\n\n"+$("diag").textContent;   // seit 30.11.2026 mit Wache und Wartezeit beim Zurückkommen
     try{await navigator.clipboard.writeText(t);$("copydiag").textContent="Kopiert"}
     catch(e){const s=window.getSelection(),r=document.createRange();r.selectNodeContents($("diag"));s.removeAllRanges();s.addRange(r);$("copydiag").textContent="Text markiert – mit Strg+C kopieren"}
     setTimeout(()=>$("copydiag").textContent="Diagnose kopieren",2500);
