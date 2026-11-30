@@ -1242,7 +1242,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 30.11.26 15:35</span></summary>
+      <summary>Verbindung <span class="sub">· Version 30.11.26 15:42</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -1390,26 +1390,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(!m){el.textContent=text;return}
     el.textContent=m[1]; const u=document.createElement("small"); u.textContent=m[2]; el.append(u);
   }
-  /* 30.11.2026 (Stephan «ja versuch weiter zu optimieren»): Verläufe «nur das Neue» (klein), die im selben Moment losgehen, in einer
-     Abfrage holen (art=mehrere) – Google startet das Programm so nur einmal statt je Teil. Geht das nicht (z. B. älteres Google-Skript),
-     werden sie wie bisher einzeln geholt. Ganze Verläufe (gross) und «aktuell» bleiben einzeln, damit nichts aufeinander wartet. */
-  let buendel=null, buendelAus=false;   // buendelAus: Google kennt «mehrere» nicht (älteres Skript) – bis zum Neuladen einzeln
-  function api(params){
-    if(params.art!=="verlauf"||!params.ab||buendelAus) return apiEinzeln(params);
-    return new Promise((ok,fehler)=>{
-      if(!buendel){buendel=[]; setTimeout(buendelSenden,0)}
-      buendel.push({params,ok,fehler});
-    });
-  }
-  async function buendelSenden(){
-    const liste=buendel; buendel=null;
-    const einzeln=()=>liste.forEach(x=>apiEinzeln(x.params).then(x.ok,x.fehler));
-    if(liste.length<2) return einzeln();
-    let j; try{j=await apiEinzeln({art:"mehrere",liste:JSON.stringify(liste.map(x=>x.params))})}catch(e){if(/Unbekannte Abfrage/.test(e.message)) buendelAus=true; return einzeln()}
-    if(!Array.isArray(j.mehrere)||j.mehrere.length!==liste.length) return einzeln();
-    liste.forEach((x,i)=>{const r=j.mehrere[i]; if(r&&r.ok) x.ok(r); else apiEinzeln(x.params).then(x.ok,x.fehler)});   // ein Teil fehlerhaft: diesen einzeln
-  }
-  async function apiEinzeln(params){
+  async function api(params){
     const base=cfg.histurl.trim();
     if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(base)){
       if(/shelly\.cloud/i.test(base)) throw new Error("Unter „Web-App-URL“ steht die Shelly-Adresse. Dort gehört die Google-Web-App-URL hin (https://script.google.com/macros/s/…/exec). Den Shelly-Key bitte aus dem Feld „Zugriffsschlüssel“ entfernen.");
@@ -1422,7 +1403,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     try{r=await fetch(u,ab?{signal:ab.signal}:{});txt=await r.text()}
     catch(e){logD(`${params.art}: keine Antwort (${e.message})`);throw new Error("Die Web-App ist nicht erreichbar. Internetverbindung und URL prüfen.")}
     finally{clearTimeout(wecker)}
-    logD(`${params.art}${params.teil?" "+params.teil:""}: HTTP ${r.status}\n${redact(txt).slice(0,params.art==="verlauf"||params.art==="mehrere"?300:1200)}`);
+    logD(`${params.art}${params.teil?" "+params.teil:""}: HTTP ${r.status}\n${redact(txt).slice(0,params.art==="verlauf"?300:1200)}`);
     let j; try{j=JSON.parse(txt)}catch(e){throw new Error("Die Web-App liefert keine Daten. Prüfen, ob sie mit Zugriff „Jeder“ bereitgestellt ist und die URL auf /exec endet.")}
     if(!j.ok) throw new Error(/schlüssel/i.test(j.error||"")?"Der Zugriffsschlüssel stimmt nicht. Wert bei WEB_TOKEN in den Skripteigenschaften prüfen.":"Web-App: "+(j.error||"Fehler"));
     if((params.art==="aktuell"&&!j.aktuell)||(params.art==="zeitpunkt"&&!j.zeitpunkt)) throw new Error("Die Web-App ist noch auf einer alten Version. Im Apps-Script-Editor: Bereitstellen → Bereitstellungen verwalten → Bearbeiten → Version „Neue Version“.");
