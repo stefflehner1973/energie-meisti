@@ -1242,7 +1242,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 30.11.26 15:42</span></summary>
+      <summary>Verbindung <span class="sub">· Version 30.11.26 15:53</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -2053,7 +2053,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const bs=document.querySelectorAll(".refresh"); if(!leise) bs.forEach(b=>{b.disabled=true; b.classList.add("laeuft")});
     // 30.11.2026: eine ältere, verspätete Antwort (Runde von vor dem Weggehen) überschreibt keine neuere
     const nr=++aktNr, uhr=performance.now();
-    const zeigen=(j,art)=>{if(nr<aktGezeigtNr) return; aktGezeigtNr=nr; const dauer=Math.round(performance.now()-uhr); if(!leise) logD(`Werte ${art}: ${dauer} ms`); if(frisch) ladezeitMerken(nr,art,dauer); renderAktuell(j.aktuell); aktBlass(false); aktZeit=Date.now();
+    // 30.11.2026 (Stephan: «lädt… bleibt sehr lange»): Knopf frei, sobald die Werte da sind – nicht erst, wenn auch der Schaltzustand
+    // vom Shelly zurück ist (das dauert bei Google manchmal 5–20 s)
+    const frei=()=>{if(nr===aktNr) bs.forEach(b=>{b.disabled=false; b.classList.remove("laeuft")})};
+    const zeigen=(j,art)=>{if(nr<aktGezeigtNr) return; frei(); aktGezeigtNr=nr; const dauer=Math.round(performance.now()-uhr); if(!leise) logD(`Werte ${art}: ${dauer} ms`); if(frisch) ladezeitMerken(nr,art,dauer); renderAktuell(j.aktuell); aktBlass(false); aktZeit=Date.now();
       try{localStorage.setItem("tb.akt",JSON.stringify({zeit:Date.now(),a:j.aktuell}))}catch(e){}};
     try{
       if(frisch){
@@ -2067,7 +2070,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       }else zeigen(await api({art:"aktuell"}),"");
     }
     catch(e){msg(e.message,true)}
-    finally{if(nr===aktNr) bs.forEach(b=>{b.disabled=false; b.classList.remove("laeuft")})}   // eine ältere Runde gibt den Knopf nicht zu früh frei
+    finally{frei()}   // eine ältere Runde gibt den Knopf nicht zu früh frei
   }
 
   /* ---------- Verlauf ---------- */
