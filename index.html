@@ -1242,7 +1242,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 30.11.26 15:10</span></summary>
+      <summary>Verbindung <span class="sub">· Version 30.11.26 15:24</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -2083,7 +2083,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       }else zeigen(await api({art:"aktuell"}),"");
     }
     catch(e){msg(e.message,true)}
-    finally{bs.forEach(b=>{b.disabled=false; b.classList.remove("laeuft")})}
+    finally{if(nr===aktNr) bs.forEach(b=>{b.disabled=false; b.classList.remove("laeuft")})}   // eine ältere Runde gibt den Knopf nicht zu früh frei
   }
 
   /* ---------- Verlauf ---------- */
@@ -4942,7 +4942,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   const verlaufTakt=()=>(!zoom&&tage<=1)?6e4:5*6e4;
   async function auffrischen(verlaufAuch,manuell,frisch){
     // vorige Runde noch nicht fertig (Google langsam): nicht stauen – ausser sie hat vor dem Weggehen begonnen oder hängt (über 90 s)
-    if(laeuft&&wegSeit<rundeBeginn&&Date.now()-rundeBeginn<90e3) return;
+    // Knopf «Jetzt aktualisieren» immer sofort (Stephan 30.11.2026: «reagiert nicht immer» – lief gerade eine Runde, wurde der Klick übergangen)
+    if(laeuft&&!manuell&&wegSeit<rundeBeginn&&Date.now()-rundeBeginn<90e3) return;
     const meine=++runde; rundeBeginn=Date.now();
     // 08.11.2026: automatisch still im Hintergrund; Ladeanzeige nur von Hand oder beim ersten Laden
     // 15.11.2026 (Stephan): das Nachladen beim Anschauen (jede Minute) bleibt still.
