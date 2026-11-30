@@ -1242,7 +1242,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 30.11.26 13:14</span></summary>
+      <summary>Verbindung <span class="sub">· Version 30.11.26 14:43</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -1280,6 +1280,7 @@ button.bsperrknopf:disabled{opacity:.5}
     <details id="diagbox">
       <summary>Diagnose</summary>
       <p class="hint" id="wacheInfo" style="margin-top:6px;text-transform:none;letter-spacing:0;font-size:.85rem">Wache K14: –</p>
+      <p class="hint" id="ladeInfo" style="margin-top:2px;text-transform:none;letter-spacing:0;font-size:.85rem">Zurück auf der Seite: noch nicht gemessen</p>
       <p class="hint">Zeigt die letzten Antworten der Web-App. Der Zugriffsschlüssel ist durch *** ersetzt. Bei Problemen diesen Text kopieren und an Claude schicken.</p>
       <div class="row" style="margin:10px 0"><button type="button" class="ghost" id="copydiag">Diagnose kopieren</button></div>
       <pre id="diag" class="diag">Noch keine Abfrage.</pre>
@@ -2029,6 +2030,17 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   const AKT_IDS=["temp","pow","bKwh","aPow","wPow","soc","kChips","maGrid"];
   function aktBlass(an){const fs=new Set();AKT_IDS.forEach(i=>{const e=$(i);if(e)fs.add(e.closest(".panel")||e)});fs.forEach(e=>e.classList.toggle("veraltet",an))}
   let aktZeit=0, aktNr=0, aktGezeigtNr=0;
+  // 30.11.2026 (Stephan «schau du nach, ich finde es nicht»): Wartezeit beim Zurückkommen fest in der Diagnose (die letzten 5),
+  // nicht nur in der Liste der Antworten (dort nach einer Sekunde von den nächsten Abfragen verdrängt)
+  const s1=ms=>ms==null?"–":(ms/1000).toFixed(1).replace(".",",")+" s";
+  function ladeInfoZeigen(){const e=$("ladeInfo"); if(!e) return; let l=[]; try{l=JSON.parse(localStorage.getItem("tb.ladezeit")||"[]")}catch(x){}
+    e.textContent=l.length?"Zurück auf der Seite oder «Aktualisieren», Werte da nach: "+l.map(x=>`${fStempel(x.zeit)} ${s1(x.s)}`+(x.f!=null?` (Schaltzustand ${s1(x.f)})`:"")).join(" · "):"Zurück auf der Seite: noch nicht gemessen"}
+  function ladezeitMerken(nr,art,ms){let l=[]; try{l=JSON.parse(localStorage.getItem("tb.ladezeit")||"[]")}catch(x){}
+    let e=l.find(x=>x.nr===nr&&x.lauf===LAUF); if(!e){e={nr,lauf:LAUF,zeit:Date.now(),s:null,f:null}; l.unshift(e); l=l.slice(0,5)}
+    if(art==="schnell"||e.s==null) e.s=ms; if(art==="frisch") e.f=ms;
+    try{localStorage.setItem("tb.ladezeit",JSON.stringify(l))}catch(x){} ladeInfoZeigen()}
+  const LAUF=Math.random().toString(36).slice(2,8);
+  setTimeout(ladeInfoZeigen,0);
   async function update(leise,frisch){
     if(!cfg.histurl||!cfg.histtok){msg("Web-App-URL und Zugriffsschlüssel unter „Verbindung“ eintragen, dann erscheinen die Werte.");return}
     // 06.11.2026: zuletzt geladene Werte sofort zeigen (Alter steht bei jeder Kachel), dann frisch holen
@@ -2038,7 +2050,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const bs=document.querySelectorAll(".refresh"); if(!leise) bs.forEach(b=>{b.disabled=true; b.classList.add("laeuft")});
     // 30.11.2026: eine ältere, verspätete Antwort (Runde von vor dem Weggehen) überschreibt keine neuere
     const nr=++aktNr, uhr=performance.now();
-    const zeigen=(j,art)=>{if(nr<aktGezeigtNr) return; aktGezeigtNr=nr; if(!leise) logD(`Werte ${art}: ${Math.round(performance.now()-uhr)} ms`); renderAktuell(j.aktuell); aktBlass(false); aktZeit=Date.now();
+    const zeigen=(j,art)=>{if(nr<aktGezeigtNr) return; aktGezeigtNr=nr; const dauer=Math.round(performance.now()-uhr); if(!leise) logD(`Werte ${art}: ${dauer} ms`); if(frisch) ladezeitMerken(nr,art,dauer); renderAktuell(j.aktuell); aktBlass(false); aktZeit=Date.now();
       try{localStorage.setItem("tb.akt",JSON.stringify({zeit:Date.now(),a:j.aktuell}))}catch(e){}};
     try{
       if(frisch){
