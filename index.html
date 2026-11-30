@@ -1242,7 +1242,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 30.11.26 15:24</span></summary>
+      <summary>Verbindung <span class="sub">· Version 30.11.26 15:35</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -2053,12 +2053,15 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   // nicht nur in der Liste der Antworten (dort nach einer Sekunde von den nächsten Abfragen verdrängt)
   const s1=ms=>ms==null?"–":(ms/1000).toFixed(1).replace(".",",")+" s";
   function ladeInfoZeigen(){const e=$("ladeInfo"); if(!e) return; let l=[]; try{l=JSON.parse(localStorage.getItem("tb.ladezeit")||"[]")}catch(x){}
-    e.textContent=l.length?"Zurück auf der Seite oder «Aktualisieren», Werte da nach: "+l.map(x=>`${fStempel(x.zeit)} ${s1(x.s)}`+(x.f!=null?` (Schaltzustand ${s1(x.f)})`:"")).join(" · "):"Zurück auf der Seite: noch nicht gemessen"}
+    e.textContent=l.length?"Zurück auf der Seite oder «Aktualisieren», Werte da nach: "+l.map(x=>`${fStempel(x.zeit)} ${s1(x.s)}`+(x.f!=null||x.d!=null?" ("+[x.f!=null?"Schaltzustand "+s1(x.f):"",x.d!=null?"Diagramme "+s1(x.d):""].filter(Boolean).join(", ")+")":"")).join(" · "):"Zurück auf der Seite: noch nicht gemessen"}
   function ladezeitMerken(nr,art,ms){let l=[]; try{l=JSON.parse(localStorage.getItem("tb.ladezeit")||"[]")}catch(x){}
     let e=l.find(x=>x.nr===nr&&x.lauf===LAUF); if(!e){e={nr,lauf:LAUF,zeit:Date.now(),s:null,f:null}; l.unshift(e); l=l.slice(0,5)}
     if(art==="schnell"||e.s==null) e.s=ms; if(art==="frisch") e.f=ms;
     try{localStorage.setItem("tb.ladezeit",JSON.stringify(l))}catch(x){} ladeInfoZeigen()}
   const LAUF=Math.random().toString(36).slice(2,8);
+  function ladezeitDia(ms){let l=[]; try{l=JSON.parse(localStorage.getItem("tb.ladezeit")||"[]")}catch(x){}
+    const e=l.find(x=>x.lauf===LAUF&&x.nr===aktNr); if(!e) return; e.d=ms;
+    try{localStorage.setItem("tb.ladezeit",JSON.stringify(l))}catch(x){} ladeInfoZeigen()}
   setTimeout(ladeInfoZeigen,0);
   async function update(leise,frisch){
     if(!cfg.histurl||!cfg.histtok){msg("Web-App-URL und Zugriffsschlüssel unter „Verbindung“ eintragen, dann erscheinen die Werte.");return}
@@ -4955,7 +4958,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       const vorne=[update(leise,manuell||frisch)];   // frisch: Schaltzustand neu vom Shelly (z. B. in der Shelly-App geschaltet, Stephan 15.11.2026)
       if(reiter==="sonne"&&istHeute()) zeichneSonne();
       if(steuerReiter()) vorne.push(ladeSteuerung(true,leise));   // jede Minute, unabhängig vom Verlaufs-Zeitraum
-      const wetterAlt=Date.now()-progZeit>=15*6e4;
+      const wetterAlt=Date.now()-progZeit>=15*6e4, uhr0=performance.now(), vorDia=vorne.length;
       if(verlaufAuch){
         letzterVerlauf=Date.now();
         if(reiter==="prognose") vorne.push(wetterAlt||!prog?ladePrognose(true,leise):ladeProgIst());
@@ -4963,6 +4966,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
         else if(steuerReiter()) vorne.push(loadHist(false,{rest:false,still:leise}));   // Steuerung selbst: unten, jede Minute; hier Boiler-Leistung (mess)
         else if(reiter!=="sonne") vorne.push(loadHist(false,{rest:false,still:leise}));
       }
+      // 30.11.2026: Wartezeit auf die Diagramme des offenen Reiters ebenfalls in der Diagnose (zurück auf der Seite / «Aktualisieren»)
+      if((manuell||frisch)&&vorne.length>vorDia) Promise.allSettled(vorne.slice(vorDia)).then(()=>ladezeitDia(Math.round(performance.now()-uhr0)));
       await Promise.allSettled(vorne);
       if(!verlaufAuch||!aktiv()||meine!==runde) return;   // inzwischen eine neuere Runde: die macht den Rest
       // danach alle übrigen Reiter im Hintergrund, damit sie beim Wechsel schon aktuell sind
