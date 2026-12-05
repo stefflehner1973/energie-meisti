@@ -1242,7 +1242,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 30.11.26 15:53</span></summary>
+      <summary>Verbindung <span class="sub">· Version 05.12.26 12:10</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4318,7 +4318,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       case "auslauf": titel="Läuft aus"; text=(fehlt||"Bedingungen nicht mehr erfüllt")+(st.ende?`. Boiler MANUELL geht um ${fTime(st.ende)} von selbst aus.`:""); break;
       case "wartet": titel="Wartet"; text=fehlt||"Bedingungen werden geprüft."; break;
       case "gesperrt": titel="Gesperrt"; text="«Boiler SPERREN» ist ein. Es wird nichts eingeschaltet, bis die Sperre aus ist."; break;
-      case "pause": titel="Pause"; text=`Boiler MANUELL wurde von Hand ausgeschaltet. Diese Funktion macht Pause bis ${fTime(st.pause)}.`; break;
+      case "pause": titel="Pause"; text=`Boiler MANUELL wurde von Hand ausgeschaltet. Diese Funktion macht Pause ${st.pause>=4102444800000?"bis du «Sofort fortsetzen» drückst":"bis "+fTime(st.pause)}.`; break;
       case "fremd": titel="Boiler MANUELL läuft schon"; text=`Von Hand oder von der Steuerung eingeschaltet${st.fremdBis?" (bis "+fTime(st.fremdBis)+")":""}. Diese Funktion greift nicht ein.`; break;
       default: titel="Fehler"; text=(st&&st.fehler)||"Unbekannter Zustand";
     }
