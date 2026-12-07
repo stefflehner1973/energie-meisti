@@ -364,7 +364,7 @@ svg.hl .hlon .lp,svg.hl path.lp.hlon{stroke-width:3.2px;stroke-opacity:1}
 .vltip .vlbox b{color:var(--bg)!important}.vlg{display:grid;grid-template-columns:max-content max-content 1fr;column-gap:10px;margin:4px 0 1px}.vlg .z{text-align:right}.vlg .p{opacity:.75;white-space:nowrap}.vlu{font-size:.8em;font-weight:400}.vln{margin-top:5px;opacity:.85}.vlk{margin-top:6px;font-size:.8em;line-height:1.25;opacity:.8}
 .ebtab .c1{grid-column:1}.ebtab .lb{grid-column:2}.ebtab .pf{grid-column:3}.ebtab .a{grid-column:4}.ebtab .b{grid-column:5}.ebtab .a3{grid-column:6}.ebtab .vl{grid-column:4/span 3}
 @media (max-width:760px){.ebtab{grid-template-columns:auto auto auto}.ebtab .pf{display:none}
-  .ebtab .lb{grid-column:2/span 2}.ebtab .a,.ebtab .a3{grid-column:2}.ebtab .b{grid-column:3}.ebtab .vl{grid-column:2/span 2}}
+  .ebtab .lb{grid-column:2/span 2}.ebtab .a,.ebtab .a3{grid-column:2}.ebtab .b{grid-column:3}.ebtab .vl{grid-column:2/span 2;white-space:normal;min-width:0}}
 /* Gültigkeit: klein oben rechts – für welchen Zeitpunkt bzw. Zeitraum ein Diagramm oder eine Anzeige gilt */
 .gilt{float:right;margin-left:auto;padding-left:12px;font-family:var(--f-mono);font-size:.7rem;font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0;white-space:nowrap;line-height:1.7}
 .histhead h2{flex:1 1 auto}
@@ -1242,7 +1242,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 05.12.26 12:10</span></summary>
+      <summary>Verbindung <span class="sub">· Version 07.12.26 11:05</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
