@@ -1242,7 +1242,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 08.12.26 09:09</span></summary>
+      <summary>Verbindung <span class="sub">· Version 08.12.26 09:14</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3838,7 +3838,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       g+=oben?`<path data-hl="${hk}"${da} d="M${x.toFixed(1)},${yu} V${(y+2).toFixed(1)} q0,-2 2,-2 H${(x+bw-2).toFixed(1)} q2,0 2,2 V${yu} Z" fill="${c}"/>`:`<rect data-hl="${hk}"${da} x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(+yu-y).toFixed(1)}" fill="${c}"/>`;   // ohne Lücke zwischen den Teilen (Stephan 24.11.2026); 0,4 Überlappung, damit keine feine Naht durchscheint
       // schraffierte Fläche: Rand in der Farbe der Schraffur (Stephan 24.11.2026), aber nicht dort, wo ein anderer Teil der Säule angrenzt
       const rand=RAND[c];
-      if(rand){const unten=Math.abs(y0-Y(0))<0.01, x1=(x+1.1).toFixed(1), x2=(x+bw-1.1).toFixed(1), yt=(y+(oben?1.1:0)).toFixed(1), yb=(oben?y0:y+h-(unten?1.1:0)).toFixed(1);   // Rand ganz innen, Säule wird nicht breiter (Stephan 08.12.2026)
+      if(rand){const unten=Math.abs(y0-Y(0))<0.01, x1=(x+.6).toFixed(1), x2=(x+bw-.6).toFixed(1), yt=(y+(oben?.6:0)).toFixed(1), yb=(oben?y0:y+h-(unten?.6:0)).toFixed(1);   // Rand genau auf der Kante der Säule (Stephan 08.12.2026: so ist die Grösse richtig)
         g+=`<path class="ebrand" data-hl="${hk}"${da} d="M${x1},${yb} V${yt} M${x2},${yb} V${yt}${oben?` M${x1},${yt} H${x2}`:""}${unten&&!oben?` M${x1},${yb} H${x2}`:""}" fill="none" stroke="${rand[0]}" stroke-width="1.2" pointer-events="none"/>`}
       y0=y})};
     const RAND={}; [["Verl","var(--muted)"],["VerlB","var(--c-batt)"],["WbP","var(--c-wb)"],["WbB","var(--c-wb)"],["WbN","var(--c-wb)"]].forEach(([m,f])=>RAND[`url(#${id+m})`]=[f,id+m]);   // Wallbox-Teile violett umrandet (Stephan 24.11.2026)
