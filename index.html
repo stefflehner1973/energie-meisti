@@ -1242,7 +1242,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 08.12.26 12:34</span></summary>
+      <summary>Verbindung <span class="sub">· Version 08.12.26 14:10</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3816,7 +3816,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       return a>=0&&a<0.3&&kk<0.1?{a,k:kk,n:L.length}:null})();
     const MON=MONATE;
     const lab=o.lab||(d=>jahre?new Date(d.t).getFullYear()+(d.teil?"*":""):monate?MON[new Date(d.t).getMonth()]+(d.teil?"*":""):mitternacht(d.t)===mitternacht(Date.now())?"heute":fDay(d.t)+(d.teil?"*":""));
-    const W=Math.round(Math.max(300,Math.min(900,svg.clientWidth||720))), H=290, Lb=40, Rb=10, Tb=22, Bb=40;
+    const W=Math.round(Math.max(300,Math.min(900,svg.clientWidth||720))), H=290, Lb=40, Rb=10, Tb=22, Bb=nur?28:40;   // Einzel-Diagramm (Analyse): Tagesbeschriftung näher an der Achse (Stephan 08.12.2026)
     svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
     const C={direkt:"var(--c-pv)",batt:"var(--c-batt)",ein:"var(--c-einsp)",netz:"var(--c-bezug)"};
     const T={direkt:"var(--warm-t)",batt:"var(--c-batt)",ein:"var(--c-einsp)",netz:"var(--c-bezug)",vl:"var(--muted)"};   // Schriftfarben (Orange/Blau dunkler, besser lesbar)
@@ -3845,7 +3845,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const RAND={}; [["Verl","var(--muted)"],["VerlB","var(--c-batt)"],["WbP","var(--c-wb)"],["WbB","var(--c-wb)"],["WbN","var(--c-wb)"]].forEach(([m,f])=>RAND[`url(#${id+m})`]=[f,id+m]);   // Wallbox-Teile violett umrandet (Stephan 24.11.2026)
     const jede=Math.max(1,Math.ceil(n/(W<520?5:10))), heute=mitternacht(Date.now());
     tage.forEach((d,i)=>{const cx=Lb+sp*i+sp/2;
-      g+=`<rect class="ebsel" data-i="${i}" x="${(Lb+sp*i+1).toFixed(1)}" y="${Tb}" width="${(sp-2).toFixed(1)}" height="${(H-Tb-Bb+30).toFixed(1)}" rx="5" fill="var(--muted)" opacity="0"/>`;   // Hintergrund des gewählten Tages
+      g+=`<rect class="ebsel" data-i="${i}" x="${(Lb+sp*i+1).toFixed(1)}" y="${Tb}" width="${(sp-2).toFixed(1)}" height="${(H-Tb-Bb+(nur?20:30)).toFixed(1)}" rx="5" fill="var(--muted)" opacity="0"/>`;   // Hintergrund des gewählten Tages
       // P: Batterie-Verlust (intern) aus dem grünen Teil herausgenommen, höchstens so viel wie geladen → Säule bleibt = PV (Stephan 10.11.2026); alle Verluste ganz oben (Stephan 13.11.2026)
       if(nur!=="V") saeule(cx+xP,[[d.direkt,C.direkt,"direkt"],[d.lad-d.biS,C.batt,"batt"],[d.ein,C.ein,"ein"],[d.biS,`url(#${id}VerlB)`,"vlb"],[d.vlP,`url(#${id}Verl)`,"vl"]],"P",i);
       // Auto (Wallbox): Teil jeder Farbe schraffiert, oben in der jeweiligen Farbe
@@ -3855,7 +3855,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       const fs=bw>=11?10:8.5;
       if(!nur) g+=`<text x="${(cx-gap/2-bw/2).toFixed(1)}" y="${(Y(0)+11).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">P</text><text x="${(cx+gap/2+bw/2).toFixed(1)}" y="${(Y(0)+11).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">V</text>`;
       {const sicht=o.sicht?o.sicht(d,i,W<520):sum||achsSicht(i,n,jede), akt=sum?d.lauf:mitternacht(d.t)===heute, f=akt?"var(--fg)":"var(--muted)";
-       g+=`<text class="ebl" data-i="${i}" data-sicht="${sicht?1:0}" data-f="${f}" x="${cx.toFixed(1)}" y="${H-Bb+27}" text-anchor="middle" font-size="11" fill="${f}" visibility="${sicht?"visible":"hidden"}" font-family="IBM Plex Mono, monospace">${lab(d)}</text>`}
+       g+=`<text class="ebl" data-i="${i}" data-sicht="${sicht?1:0}" data-f="${f}" x="${cx.toFixed(1)}" y="${H-Bb+(nur?16:27)}" text-anchor="middle" font-size="11" fill="${f}" visibility="${sicht?"visible":"hidden"}" font-family="IBM Plex Mono, monospace">${lab(d)}</text>`}
       g+=`<rect class="ebhit" data-i="${i}" x="${(Lb+sp*i).toFixed(1)}" y="${Tb}" width="${sp.toFixed(1)}" height="${H-Tb-Bb}" fill="transparent"/>`});
     g+=`<line x1="${Lb}" x2="${W-Rb}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`;
     svg.innerHTML=g; hlVerbinden(o.leg,svg);
