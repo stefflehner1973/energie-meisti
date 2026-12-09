@@ -1240,9 +1240,15 @@ button.bsperrknopf:disabled{opacity:.5}
     </section>
   </div>
 
+  <dialog class="uewarn" id="pinHinweis" aria-labelledby="pinHinweisTitel" aria-describedby="pinHinweisText">
+    <h3 id="pinHinweisTitel"><span><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></span>Schalt-PIN nötig</h3>
+    <p id="pinHinweisText">Noch nicht ausgeführt: Auf diesem Gerät ist kein PIN gemerkt. Bitte den Schalt-PIN im Feld unter der Meldung eingeben – danach wird gespeichert bzw. geschaltet.</p>
+    <form method="dialog"><button type="submit" value="ok" autofocus>OK</button></form>
+  </dialog>
+
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 09.12.26 10:15</span></summary>
+      <summary>Verbindung <span class="sub">· Version 09.12.26 11:30</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4394,11 +4400,16 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     try{ await steuerSenden(daten,ok,undefined,undefined,ui); }finally{ thLaeuft=false; if(knopf){knopf.innerHTML=alt.html; knopf.disabled=alt.dis} }   // Knopf immer zurücksetzen (feste Knöpfe werden nicht neu gezeichnet)
     if(!$(ui.box).hidden){ m.textContent="Bitte Schalt-PIN eingeben – danach wird es ausgeführt.";
       if(m.nextElementSibling!==$(ui.box)) m.after($(ui.box));   // PIN-Feld direkt unter die Meldung (Stephan 09.12.2026: am Computer stand es weit unten und blieb unbemerkt)
-      $(ui.box).scrollIntoView({block:"center",behavior:"smooth"}); $(ui.pin).focus({preventScroll:true}); }
+      $(ui.box).scrollIntoView({block:"center",behavior:"smooth"}); $(ui.pin).focus({preventScroll:true});
+      pinHinweis(ui); }
     else { const t=$(ui.msg).textContent; $(ui.msg).textContent=""; const fehler=/Fehler|falsch|Keine Antwort|ungültig|gesperrt/i.test(t); m.textContent=t?(fehler?"⚠ ":/^Google antwortet langsam/.test(t)?"⏳ ":"✓ ")+t:""; m.hidden=!t;
       if(!fehler){const jetzt=m.textContent; setTimeout(()=>{if(m.textContent===jetzt) m.hidden=true},/^⏳/.test(jetzt)?120e3:8000)} }
     if(STEU) zeichneSteuerung();
   }
+  // Hinweisfenster, wenn der PIN fehlt (Stephan 09.12.2026: «damit ich aufmerksam werde»); nach OK steht der Cursor im PIN-Feld
+  function pinHinweis(ui){const d=$("pinHinweis"); if(!d||d.open) return;
+    d.onclose=()=>{$(ui.box).scrollIntoView({block:"center"}); $(ui.pin).focus({preventScroll:true})};
+    try{d.showModal()}catch(e){}}
   function zeichneThermo(){
     if(!STEU||thLaeuft) return;   // während eine Aktion läuft, Rückmeldung am Knopf stehen lassen
     const c=STEU.cfg, st=STEU.status, th=st&&st.th, aktiv=c.p.wpThermo===1;
