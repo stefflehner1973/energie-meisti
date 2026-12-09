@@ -1242,7 +1242,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 08.12.26 16:55</span></summary>
+      <summary>Verbindung <span class="sub">· Version 09.12.26 10:15</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4392,7 +4392,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(knopf){knopf.disabled=true; knopf.innerHTML=`<i class="spin" aria-hidden="true"></i>${esc(text)} …`}
     thLaeuft=true;
     try{ await steuerSenden(daten,ok,undefined,undefined,ui); }finally{ thLaeuft=false; if(knopf){knopf.innerHTML=alt.html; knopf.disabled=alt.dis} }   // Knopf immer zurücksetzen (feste Knöpfe werden nicht neu gezeichnet)
-    if(!$(ui.box).hidden){ m.textContent="Bitte Schalt-PIN eingeben – danach wird es ausgeführt."; $(ui.box).scrollIntoView({block:"center",behavior:"smooth"}); $(ui.pin).focus({preventScroll:true}); }
+    if(!$(ui.box).hidden){ m.textContent="Bitte Schalt-PIN eingeben – danach wird es ausgeführt.";
+      if(m.nextElementSibling!==$(ui.box)) m.after($(ui.box));   // PIN-Feld direkt unter die Meldung (Stephan 09.12.2026: am Computer stand es weit unten und blieb unbemerkt)
+      $(ui.box).scrollIntoView({block:"center",behavior:"smooth"}); $(ui.pin).focus({preventScroll:true}); }
     else { const t=$(ui.msg).textContent; $(ui.msg).textContent=""; const fehler=/Fehler|falsch|Keine Antwort|ungültig|gesperrt/i.test(t); m.textContent=t?(fehler?"⚠ ":/^Google antwortet langsam/.test(t)?"⏳ ":"✓ ")+t:""; m.hidden=!t;
       if(!fehler){const jetzt=m.textContent; setTimeout(()=>{if(m.textContent===jetzt) m.hidden=true},/^⏳/.test(jetzt)?120e3:8000)} }
     if(STEU) zeichneSteuerung();
