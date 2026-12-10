@@ -498,8 +498,10 @@ button.bsperrknopf:disabled{opacity:.5}
   /* «30 Tage merken»: die ganze Zeile ist die Tippfläche, das Häkchenfeld etwas grösser */
   .kmerk{min-height:44px}.kmerk input[type=checkbox]{width:20px;height:20px;margin:0}
 }
-/* Restzeit-Knöpfe (−1h −15 +15 +1h) am schmalen Bildschirm in zwei Reihen statt vier 19 px schmale Knöpfe nebeneinander */
-@media (max-width:560px){.kzeit{display:grid;grid-template-columns:1fr 1fr;gap:4px}.kchip .kmini{font-size:.74rem;letter-spacing:0}}
+/* Restzeit-Knöpfe (−1h −15 +15 +1h) am schmalen Bildschirm in zwei Reihen statt vier 19 px schmale Knöpfe nebeneinander:
+   oben −15 / +15, unten −1h / +1h (Stephan 10.12.2026); am Computer weiter in einer Reihe −1h −15 +15 +1h */
+@media (max-width:560px){.kzeit{display:grid;grid-template-columns:1fr 1fr;gap:4px}.kchip .kmini{font-size:.74rem;letter-spacing:0}
+  .kmini[data-dm="-15"]{grid-area:1/1}.kmini[data-dm="15"]{grid-area:1/2}.kmini[data-dm="-60"]{grid-area:2/1}.kmini[data-dm="60"]{grid-area:2/2}}
 </style>
 </head>
 <body>
@@ -1272,7 +1274,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 10.12.26 19:56</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 10.12.26 20:58</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -1480,7 +1482,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       else if(v===1&&ende&&ende>Date.now()){const rl=document.createElement("em");rl.className="krest";rl.dataset.ende=ende;rl.textContent=restText(ende);sp.append(document.createElement("br"),rl);
         // Restzeit anpassen: eigene Zeile unter den Knöpfen, schaltet mit neuer Dauer neu ein
         const zeit=document.createElement("div");zeit.className="kzeit";
-        [[-60,"−1h"],[-15,"−15"],[15,"+15"],[60,"+1h"]].forEach(([dm,t])=>{const b=document.createElement("button");b.type="button";b.className="kmini";b.textContent=t;b.title=(Math.abs(dm)===60?"1 Stunde ":"15 Minuten ")+(dm>0?"länger":"kürzer");
+        [[-60,"−1h"],[-15,"−15"],[15,"+15"],[60,"+1h"]].forEach(([dm,t])=>{const b=document.createElement("button");b.type="button";b.className="kmini";b.dataset.dm=dm;b.textContent=t;b.title=(Math.abs(dm)===60?"1 Stunde ":"15 Minuten ")+(dm>0?"länger":"kürzer");
           b.addEventListener("click",()=>{const rest=Math.max(0,ende-Date.now());const neu=Math.min(6*3600,Math.max(300,Math.round(rest/1000)+dm*60));schaltFrage(i,true,n,kb,neu)});zeit.append(b)});
         d.classList.add("mitzeit"); d.append(zeit)}
       box.append(d);
