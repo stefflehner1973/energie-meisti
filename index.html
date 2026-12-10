@@ -118,6 +118,7 @@ h1 .logo{width:30px;height:30px;flex-shrink:0;display:block}
 .krow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .krow input[type=password]{font:inherit;padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:9.5em}
 .kmerk{font-size:.82rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+.kmerk input[type=number]{width:4.5em;font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}   /* Lokalstrom-Anteil (Geld); bis 10.12.2026 im HTML, dort ging die Handy-Schriftgrösse nicht */
 button.ghost{background:transparent;color:var(--accent)}
 .ksub{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:22px}
 .ksub .sub{text-transform:none;letter-spacing:0}
@@ -480,6 +481,25 @@ button.bsperrknopf:disabled{opacity:.5}
 .bsperrzust[data-z=hand] b{color:var(--c-bezug);font-size:1.15rem}.bsperrzust[data-z=hand] i{background:var(--c-bezug);width:14px;height:14px}.bsperrzust[data-z=hand] span{color:var(--fg)}
 .bsperrzust[data-z=auswaerts] i{background:var(--warm)}.bsperrzust[data-z=frei] i{background:var(--ok)}
 .bstat span.an.rot{border-color:var(--c-bezug)}.bstat span.an.rot i{background:var(--c-bezug)}   /* Boiler gesperrt: rot (Stephan 15.11.2026) */
+/* 10.12.2026 (Stephan «Punkt 6», gewählt: «erscheint beim Hochscrollen»): Die Reiterleiste klebt oben. Beim Lesen nach unten verschwindet sie,
+   ein kleines Stück nach oben holt sie zurück (Klasse «weg», gesetzt in 10-reiter.js). Alle Reiter bleiben sichtbar (Entscheid 20.10.2026).
+   Mit Hintergrund, damit darunter nichts durchscheint; wo die Seite den ganzen Bildschirm füllt (Handy), über die ganze Breite. */
+.tabs{position:sticky;top:0;z-index:10;background:var(--bg)}   /* unter den Hinweisfeldern (.tip, .vlbox: 20), über dem Inhalt */
+@media (max-width:720px){.tabs{margin-left:calc(-1*max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(16px,env(safe-area-inset-right,0px)));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+.tabs.weg{transform:translateY(calc(-100% - 2px))}
+@media (prefers-reduced-motion:no-preference){.tabs{transition:transform .2s ease}}
+/* Am Handy (Finger) Knöpfe und Felder mindestens 44 px hoch (Empfehlung für Fingerbedienung), schmale Knöpfe mindestens 44 px breit.
+   Felder mit 16 px Schrift: kleiner vergrössert das iPhone beim Antippen die ganze Seite. */
+@media (pointer:coarse),(max-width:560px){
+  button,details>summary{min-height:44px}
+  button.ghost,button.knopfklein,.seg button,.tabs button,.kpfeil,#sunPrev,#sunNext,#sunToday{min-width:44px}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select:not([multiple]):not([size]),textarea{min-height:44px;font-size:16px}
+  /* «30 Tage merken»: die ganze Zeile ist die Tippfläche, das Häkchenfeld etwas grösser */
+  .kmerk{min-height:44px}.kmerk input[type=checkbox]{width:20px;height:20px;margin:0}
+}
+/* Restzeit-Knöpfe (−1h −15 +15 +1h) am schmalen Bildschirm in zwei Reihen statt vier 19 px schmale Knöpfe nebeneinander */
+@media (max-width:560px){.kzeit{display:grid;grid-template-columns:1fr 1fr;gap:4px}.kchip .kmini{font-size:.74rem;letter-spacing:0}}
 </style>
 </head>
 <body>
@@ -1097,7 +1117,7 @@ button.bsperrknopf:disabled{opacity:.5}
         <p class="sub" style="margin:8px 0 10px">Rp./kWh (Gebühren in CHF pro Monat: Grundpreis + Messtarif inkl. 6 % Konzessionsabgabe und MWST, minus Online-Rabatt; nur für die Spalte „Auszahlung“). Einspeisung bis 30.09.2026 nach Quartals-Referenzmarktpreis (Q2 Mindestvergütung 6,00, Q3 8,54 Rp.), ab 01.10.2026 Fixpreis aus der Tabelle. Bezug inkl. 8,1 % MWST; Einspeisung und Lokalstrom ohne MWST (nicht MWST-pflichtig). Bezugspreis = Energie + Netznutzung + Abgaben + Konzessionsabgabe (AEW Comfort, ohne Grundpreis und Messtarif, die bleiben gleich). Einspeisung laut AEW-Rechnung. Lokalstrom ab 01.11.2026: 80 % des All-In-Preises minus 2 Rp.; welcher Anteil der Einspeisung lokal verbraucht wird, rechnet nur die AEW aus – hier geschätzt (siehe unten).</p>
         <div class="gtabwrap"><table class="gtab" id="gPreisTab"></table></div>
         <div class="krow" style="margin-top:10px">
-          <label class="kmerk" title="Gilt nur für Tage, für die Google noch keine Schätzung je Viertelstunde hat">Lokalstrom-Anteil, falls keine Schätzung <input type="number" id="gLokAnteil" min="0" max="100" step="5" style="width:4.5em;font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)"> %</label>
+          <label class="kmerk" title="Gilt nur für Tage, für die Google noch keine Schätzung je Viertelstunde hat">Lokalstrom-Anteil, falls keine Schätzung <input type="number" id="gLokAnteil" min="0" max="100" step="5"> %</label>
           <button type="button" class="knopfklein ghost" id="gReset">Standardwerte</button>
         </div>
         <div class="thtrenn" style="margin-top:14px">Lokalstrom-Schätzung (Nachbarn)</div>
@@ -1252,7 +1272,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 10.12.26 19:19</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 10.12.26 19:56</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3108,11 +3128,28 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     else if(r==="prognose"){ if(prog) zeichnePrognose(); if(!ohneLaden&&!(prog&&frisch(progZeit))) ladePrognose(true); }
     else {drawAll(); if(!ohneLaden&&typeof loadHist==="function") loadHist(true); if(r==="energie"||r==="auto"||r==="analyse"){ if(GELD) (r==="auto"?zeichneAutoTage:r==="analyse"?zeichneAnalyse:zeichneEB)(); if(!(GELD&&frisch(geldZeit))) ladeGeld(false,true); }}
   }
-  Object.entries(REITER).forEach(([k,[btn]])=>$(btn).addEventListener("click",()=>zeigeReiter(k)));
+  /* 10.12.2026 (Stephan «Punkt 6», gewählt: «erscheint beim Hochscrollen»): Die Leiste klebt oben (stil.css). Beim Lesen nach unten
+     verschwindet sie, schon 12 px nach oben holt sie zurück; im Bereich, wo sie ohnehin steht, ist sie immer sichtbar. */
+  const leiste=document.querySelector(".tabs"), kopf=document.querySelector("header");
+  const LEISTE_SCHWELLE=12;
+  function leisteOben(){ return kopf.offsetTop+kopf.offsetHeight+(parseFloat(getComputedStyle(kopf.parentElement).rowGap)||0) }   // Stelle der Leiste ohne Scrollen
+  function leisteZeigen(an){ leiste.classList.toggle("weg",!an) }
+  let leisteBezug=window.scrollY;
+  window.addEventListener("scroll",()=>{
+    const y=window.scrollY, max=document.documentElement.scrollHeight-window.innerHeight;
+    if(y<0||y>max) return;   // iPhone federt oben und unten nach: das ist keine Richtung
+    if(y<=leisteOben()+leiste.offsetHeight){ leisteZeigen(true); leisteBezug=y; return }
+    if(y>leisteBezug+LEISTE_SCHWELLE){ leisteZeigen(false); leisteBezug=y }
+    else if(y<leisteBezug-LEISTE_SCHWELLE){ leisteZeigen(true); leisteBezug=y }
+  },{passive:true});
+  leiste.addEventListener("focusin",()=>leisteZeigen(true));   // mit der Tastatur zu den Reitern: sichtbar
+  // Weiter unten gewechselt: den neuen Reiter von seinem Anfang an zeigen (direkt unter der Leiste), Leiste bleibt sichtbar
+  function reiterVonOben(){ const o=leisteOben(); if(window.scrollY>o) window.scrollTo(0,o); leisteZeigen(true); leisteBezug=window.scrollY }
+  Object.entries(REITER).forEach(([k,[btn]])=>$(btn).addEventListener("click",()=>{zeigeReiter(k);reiterVonOben()}));
   document.querySelector(".tabs").addEventListener("keydown",e=>{
     if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return;
     const keys=Object.keys(REITER), i=keys.indexOf(reiter), n=keys[(i+(e.key==="ArrowRight"?1:keys.length-1))%keys.length];
-    zeigeReiter(n); $(REITER[n][0]).focus();
+    zeigeReiter(n); reiterVonOben(); $(REITER[n][0]).focus();
   });
 
   /* ---------- Sonnenstand (NOAA-Formeln) für Meisterschwanden ---------- */
