@@ -13,7 +13,10 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!-- 10.12.2026 (Stephan «Punkt 8»): Schriften von Google nachladen, statt mit dem Anzeigen darauf zu warten (bei schlechtem Empfang sonst leere Seite).
+     Bis sie da sind, zeigt die Seite die Ersatzschrift. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
 <style>
 /* Layout: eine Spalte wie ein Regler-Display – Messwert mit Skala oben, Verlauf, dann Einstellungen */
 :root{
@@ -1249,7 +1252,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub">· Version 10.12.26 18:42</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 10.12.26 19:19</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -2317,16 +2320,28 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   const FRISCH=3*6e4;   // so lange gelten geladene Daten als aktuell (Reiterwechsel lädt dann nicht neu)
   const teilFrisch=(t,schl)=>geladen[t]===schl&&(zoom||Date.now()-(teilZeit[t]||0)<FRISCH);
   const VC="tb.vcache";
-  function cacheLesen(){try{return JSON.parse(localStorage.getItem(VC)||"{}")||{}}catch(e){return {}}}
-  function cacheSchreiben(schl,teil,daten,stand){   // stand: neuStand des Teils (seit 27.11.2026, damit nach dem Wiederöffnen nur das Neue kommt)
-    try{const c=cacheLesen(); if(c.schl!==schl){c.schl=schl;c.teile={};c.stand={}} c.teile=c.teile||{}; c.stand=c.stand||{}; c.teile[teil]=daten;
-      if(stand) c.stand[teil]=stand; else delete c.stand[teil]; localStorage.setItem(VC,JSON.stringify(c))}catch(e){}
+  function cacheRoh(){try{return JSON.parse(localStorage.getItem(VC)||"{}")||{}}catch(e){return {}}}
+  // 10.12.2026 (Stephan «Punkt 7»): Der Speicher wurde nach jedem Teil ganz gelesen und ganz neu geschrieben (jede Minute 3-mal).
+  // Jetzt werden die Teile gesammelt und einmal geschrieben: am Ende der Minuten-Runde, sonst am Ende des Ladens, beim Weggehen sofort.
+  const vcOffen=[];
+  function cacheSchreiben(schl,teil,daten,stand){ vcOffen.push([schl,teil,daten,stand]) }   // stand: neuStand des Teils (seit 27.11.2026, damit nach dem Wiederöffnen nur das Neue kommt)
+  function cacheJetzt(){
+    if(!vcOffen.length) return;
+    const liste=vcOffen.splice(0);
+    try{const c=cacheRoh();
+      liste.forEach(([schl,teil,daten,stand])=>{ if(c.schl!==schl){c.schl=schl;c.teile={};c.stand={}} c.teile=c.teile||{}; c.stand=c.stand||{}; c.teile[teil]=daten;
+        if(stand) c.stand[teil]=stand; else delete c.stand[teil] });
+      localStorage.setItem(VC,JSON.stringify(c))}catch(e){}
   }
+  function cacheLesen(){cacheJetzt(); return cacheRoh()}
+  window.addEventListener("pagehide",cacheJetzt);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden) cacheJetzt()});
   const ausSpeicher={};   // je Teil: Zeitraum-Schlüssel, für den die Werte in ROH aus dem Browser-Speicher stammen (mit gespeichertem Stand)
   function ladeSchluessel(){return zoom?"z"+zoom.von+"-"+zoom.bis:"t"+tage}
 
   /* opt.teile: nur diese Teile · opt.still: im Hintergrund, ohne Ladeanzeige und Fehlermeldung
-     opt.rest: danach die übrigen Reiter im Hintergrund laden (Standard ja) · opt.restNeu: diese auch neu holen */
+     opt.rest: danach die übrigen Reiter im Hintergrund laden (Standard ja) · opt.restNeu: diese auch neu holen
+     opt.spaeter: Speicher noch nicht schreiben (die Minuten-Runde schreibt am Ende einmal für alle Teile) */
   const ALLE_TEILE=["mess","ma","fronius"];
   const vorneLaedt=()=>[...laedtSicht].some(t=>(TEILE[reiter]||[]).includes(t));   // 08.11.2026: nur sichtbares Laden macht blass
   const laedtSicht=new Set();
@@ -2349,12 +2364,12 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     geladenSpanne=bisMs-vonMs; ROH=ROH||{};
     // gespeicherte Werte sofort zeigen, wenn noch nichts für diesen Zeitraum da ist
     let ausCache=false;
-    if(!zoom){const c=cacheLesen(); if(c.schl===schl&&c.teile) teile.forEach(t=>{if(geladen[t]!==schl&&c.teile[t]){Object.assign(ROH,c.teile[t]);ausCache=true;
+    if(!zoom&&teile.some(t=>geladen[t]!==schl)){const c=cacheLesen(); if(c.schl===schl&&c.teile) teile.forEach(t=>{if(geladen[t]!==schl&&c.teile[t]){Object.assign(ROH,c.teile[t]);ausCache=true;
       const st=c.stand&&c.stand[t]; if(st&&st.schl===schl&&!laedtTeil.has(t)){neuStand[t]=Object.assign({n:0},st);ausSpeicher[t]=schl}}})}
     teile.forEach(t=>{laedtTeil.add(t); if(opt.still) laedtSicht.delete(t); else laedtSicht.add(t)});
     // 15.11.2026 (Stephan): im Hintergrund nichts neu zeichnen, solange nichts Neues da ist (Seite bleibt, wie sie ist)
     if(!opt.still) laden(true); if(!opt.still||ausCache){zuschneiden(); drawAll()}
-    let fehler=null;
+    let fehler=null; const neu=[];
     await Promise.all(teile.map(async t=>{
       const nr=teilNr[t]=(teilNr[t]||0)+1, uhr=performance.now(); laedtMit[t]=schl;
       // nur das Neue? (gleicher Zeitraum schon ganz da, kurz her, noch nicht 15 min seit dem letzten ganzen Laden)
@@ -2372,16 +2387,20 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
         }
         const nurNeu=!!d;
         if(!d){d={}; FELDER[t].forEach(k=>{if(v[k]!==undefined)d[k]=v[k]})}
-        Object.assign(ROH,d); geladen[t]=schl; teilZeit[t]=Date.now();
+        Object.assign(ROH,d); geladen[t]=schl; teilZeit[t]=Date.now(); neu.push(t);
         deckt[t]=vollMinuten(t,j,d)?{von:vonMs,bis:bisMs}:null;
         neuStand[t]=neuMoeglich(t,j,d)?{schl,bis:bisMs,ganz:nurNeu?st.ganz:jetztL,n:nurNeu?(st.n||0)+1:0}:null; delete ausSpeicher[t];
         if(!zoom) cacheSchreiben(schl,t,d,neuStand[t]);
         logD(`Verlauf ${t}${nurNeu?" (nur das Neue)":""}: ${Math.round(performance.now()-uhr)} ms`+(j.dauer&&j.dauer[t]!=null?` (Google ${j.dauer[t]} ms`+({1:", Minutenwerte",5:", 5-Minuten-Werte",60:", Stundenwerte"}[j.aufloesung]||"")+")":""));
       }catch(e){ if(nr===teilNr[t]) fehler=e; }
       finally{
-        if(nr===teilNr[t]){laedtTeil.delete(t); laedtSicht.delete(t); laden(vorneLaedt()); zuschneiden(); drawAll()}
+        if(nr===teilNr[t]){laedtTeil.delete(t); laedtSicht.delete(t); laden(vorneLaedt()); if(!opt.still){zuschneiden(); drawAll()}}
       }
     }));
+    // 10.12.2026 (Stephan «Punkt 7»): im Hintergrund nicht mehr nach jedem Teil zeichnen (jede Minute 3-mal), sondern einmal, wenn alle
+    // Teile da sind – und nur, wenn der offene Reiter einen davon zeigt. Die übrigen Reiter zeichnen beim Wechsel ohnehin neu.
+    if(opt.still&&neu.length){zuschneiden(); const sicht=TEILE[reiter]; if(!sicht||neu.some(t=>sicht.includes(t))) drawAll()}   // Analyse (kein Eintrag): alle Teile
+    if(!opt.spaeter) cacheJetzt();
     if(opt.still) return;
     if(fehler){$("histhint").textContent=fehler.message; $("histhint").hidden=false}
     else if(!vorneLaedt()){$("histhint").textContent=""; $("histhint").hidden=true}
@@ -4967,22 +4986,22 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
         letzterVerlauf=Date.now();
         if(reiter==="prognose") vorne.push(wetterAlt||!prog?ladePrognose(true,leise):ladeProgIst());
         else if(reiter==="geld") vorne.push(ladeGeld(true,leise));
-        else if(steuerReiter()) vorne.push(loadHist(false,{rest:false,still:leise}));   // Steuerung selbst: unten, jede Minute; hier Boiler-Leistung (mess)
-        else if(reiter!=="sonne") vorne.push(loadHist(false,{rest:false,still:leise}));
+        else if(steuerReiter()) vorne.push(loadHist(false,{rest:false,still:leise,spaeter:true}));   // Steuerung selbst: unten, jede Minute; hier Boiler-Leistung (mess)
+        else if(reiter!=="sonne") vorne.push(loadHist(false,{rest:false,still:leise,spaeter:true}));
       }
       // 30.11.2026: Wartezeit auf die Diagramme des offenen Reiters ebenfalls in der Diagnose (zurück auf der Seite / «Aktualisieren»)
       if((manuell||frisch)&&vorne.length>vorDia) Promise.allSettled(vorne.slice(vorDia)).then(()=>ladezeitDia(Math.round(performance.now()-uhr0)));
       await Promise.allSettled(vorne);
       if(!verlaufAuch||!aktiv()||meine!==runde) return;   // inzwischen eine neuere Runde: die macht den Rest
       // danach alle übrigen Reiter im Hintergrund, damit sie beim Wechsel schon aktuell sind
-      const hinten=[loadHist(false,{teile:ALLE_TEILE.filter(t=>!(TEILE[reiter]||[]).includes(t)),still:true})];
+      const hinten=[loadHist(false,{teile:ALLE_TEILE.filter(t=>!(TEILE[reiter]||[]).includes(t)),still:true,spaeter:true})];
       // 13.11.2026: erst jetzt prüfen, ob das Wetter alt ist – beim Öffnen hat die Batterie-Anzeige die Prognose inzwischen schon geholt (sonst käme alles doppelt)
       const wetterAlt2=Date.now()-progZeit>=15*6e4;
       if(reiter!=="prognose"&&(wetterAlt2||!prog||Date.now()-progIstZeit>=5*6e4)){progIstZeit=Date.now();hinten.push(wetterAlt2||!prog?ladePrognose(true,true):ladeProgIst())}   // 06.11.2026: im Hintergrund höchstens alle 5 min
       if(reiter!=="geld") hinten.push(ladeGeld(Date.now()-geldZeit>=30e3,true));   // eben erst geholt (beim Öffnen im Reiter Energiefluss/Wattpilot): nicht gleich nochmals
       if(!steuerReiter()) hinten.push(ladeSteuerung(true,true));
       await Promise.allSettled(hinten);
-    }finally{ if(meine===runde) laeuft=false }
+    }finally{ if(meine===runde) laeuft=false; cacheJetzt() }   // Verläufe dieser Runde einmal in den Speicher (10.12.2026)
   }
   zeigeReiter(reiter,true);
   auffrischen(true);
@@ -4997,7 +5016,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
      10 Minuten oder länger die zwischengespeicherte alte Seite. Nur auf …github.io, nicht in einer gespeicherten Kopie. */
   const VERS_RE=/Version (\d\d)\.(\d\d)\.(\d\d) (\d\d):(\d\d)/;
   const versZahl=t=>{const m=VERS_RE.exec(t||"");return m?+(m[3]+m[2]+m[1]+m[4]+m[5]):0};   // JJMMTTHHMM
-  const meineVers=versZahl(document.documentElement.innerHTML);
+  // 10.12.2026 (Stephan «Punkt 8»): eigene Version direkt aus der Versionszeile lesen (vorher wurde dafür die ganze Seite in Text umgewandelt)
+  const meineVers=versZahl(($("seiteVersion")||{}).textContent);
   let versGeprueft=0;
   async function neueVersionPruefen(){
     if(!/github\.io$/.test(location.hostname)||!meineVers||document.hidden||Date.now()-versGeprueft<60e3) return;
