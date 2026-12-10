@@ -1274,7 +1274,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 10.12.26 20:58</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 10.12.26 21:50</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -2100,7 +2100,11 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
         const schnell=api({art:"aktuell",schnell:1}).then(j=>{if(!fertig) zeigen(j,"schnell")}).catch(()=>{});
         try{const j=await api({art:"aktuell",frisch:1}); fertig=true; zeigen(j,"frisch")}
         catch(e){fertig=true; await schnell; throw e}
-      }else zeigen(await api({art:"aktuell"}),"");
+      }
+      // 10.12.2026 (Stephan «umsetzen 10a»): stilles Nachladen jede Minute mit der Antwort, die Google nach jeder Fronius-Meldung
+      // vorbereitet (ohne Nachfrage bei der Shelly-Cloud; Schaltzustand vom Messen alle 2 Minuten, nach dem Schalten neu).
+      // Beim Öffnen und wenn die Werte schon alt sind wie bisher (Google fragt den Shelly).
+      else zeigen(await api(leise?{art:"aktuell",vorbereitet:1}:{art:"aktuell"}),"");
     }
     catch(e){msg(e.message,true)}
     finally{frei()}   // eine ältere Runde gibt den Knopf nicht zu früh frei
@@ -4183,18 +4187,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     hit.addEventListener("mousemove",ev=>zeig(pos(ev)));hit.addEventListener("click",ev=>zeig(pos(ev)));
     if(sim){const v=sim.pts.find(p=>p[1]>=99.5);$("readoutBattP").textContent=v?`Voraussichtlich voll: ${fDay(v[0])} ${fTime(v[0])}`:`Höchststand bis morgen Abend ca. ${Math.round(Math.max(...sim.pts.map(p=>p[1])))} %`}
   }
-  // Prognose höchstens einmal pro Stunde an Google schicken (Blatt „Batterie-Prognose“, für die wöchentliche Auswertung der Treffsicherheit).
-  // Nur mit geladenem Lastmodell; schaltet nichts. Ältere Google-Skripte ohne art=prognose antworten mit einem Fehler – wird ignoriert.
-  let progMeldZeit=0;
-  function prognoseMelden(soc,p){
-    if(!p||!p.sim||!p.sim.mitLM||soc==null||!cfg.histurl||!cfg.histtok) return;
-    const jetzt=Date.now(); if(jetzt-progMeldZeit<55*6e4) return;
-    try{const t=+(localStorage.getItem("tb.progmeld")||0); if(jetzt-t<55*6e4){progMeldZeit=t;return}}catch(e){}
-    progMeldZeit=jetzt; try{localStorage.setItem("tb.progmeld",String(jetzt))}catch(e){}
-    const r=x=>x==null?null:Math.round(x*10)/10;
-    fetch(cfg.histurl.trim(),{method:"POST",body:JSON.stringify({art:"prognose",token:cfg.histtok,soc:r(soc),hVoll:p.heute.voll||null,hMax:r(p.heute.max),
-      mVoll:p.morgen?p.morgen.voll||null:null,mMax:p.morgen?r(p.morgen.max):null})}).then(x=>x.text()).then(t=>logD("Prognose an Google: "+redact(t).slice(0,120))).catch(()=>{});
-  }
+  // Bis 10.12.2026 schickte die Seite ihre Prognose höchstens einmal pro Stunde an Google (prognoseMelden, Blatt „Batterie-Prognose“).
+  // Seither rechnet Google dieselbe Prognose jede Stunde selbst (Google-Skript SL15 battPrognoseRechnen_, Stephan «umsetzen 10b»):
+  // so fehlen keine Stunden mehr, wenn die Seite zu ist. Wird battSim oder der PV-Teil geändert, dort gleich nachführen
+  // (die Prüfung «Batterie-Prognose: Google rechnet gleich wie die Seite» schlägt sonst an).
   function battVollZeigen(soc,b){
     if(soc!==undefined) battLetzt={soc,b};
     if(!battLetzt) return;
@@ -4204,7 +4200,6 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(!prog){ if(!battLaedt){battLaedt=true; ladePrognose(false,true)} html=soc==null?"":`<span>Prognose wird geladen …</span>`; }
     else{
       const p=battPrognose(soc), h=new Date().getHours(), teile=[];
-      prognoseMelden(soc,p);
       if(b&&b.vollUm) teile.push(`Heute um <b>${fTime(b.vollUm)}</b> voll geworden.`);
       else if(soc!=null&&soc>=99.5) teile.push(`<b>Voll.</b>`);
       else if(p&&p.heute.voll) teile.push(`Voraussichtlich voll um ca. <b>${fTime(p.heute.voll)}</b>.`);
