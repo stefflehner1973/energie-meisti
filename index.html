@@ -927,6 +927,13 @@ button.bsperrknopf:disabled{opacity:.5}
       <div class="chartbox"><svg id="anV" viewBox="0 0 720 280" role="img" aria-label="Verbrauch: woher der Strom fürs Haus kam (PV, Batterie, Netzbezug)"></svg></div>
       <div class="readout" id="readoutAV"></div>
     </section>
+
+    <section class="panel">
+      <h2 style="margin:0 0 6px"><span class="gilt" data-gilt="anW" hidden></span><span id="anWTitel">Verbrauch WP pro Tag</span></h2>
+      <p class="sub" style="font-size:.74rem;line-height:1.4;margin:0 0 10px">Strom der Wärmepumpe (gemessen mit Shelly U13)</p>
+      <div class="chartbox"><svg id="anW" viewBox="0 0 720 280" role="img" aria-label="Verbrauch der Wärmepumpe"></svg></div>
+      <div class="readout" id="readoutAW"></div>
+    </section>
   </div>
 
   <div id="tabProg" role="tabpanel" aria-labelledby="tabBtnProg" class="tabpanel" hidden>
@@ -1274,7 +1281,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 10.12.26 21:50</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 11.12.26 12:01</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -2915,6 +2922,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const z=[m,b.pv,b.last,b.bez,b.ein,b.lad,b.ent,(b.bis-m)/36e5]; if(lokQ!=null){z[12]=b.ein*lokQ}
     if(g&&mitternacht(g[0])===m&&typeof g[8]==="number") for(let i=8;i<=11;i++) z[i]=g[i];   // Wallbox mit Herkunft PV/Batterie/Netz von Google (Reiter Analyse)
     if(g&&mitternacht(g[0])===m&&typeof g[13]==="number") for(let i=13;i<=21;i++) z[i]=g[i];   // Verlust-Aufteilung von Google (bis 5 min alt)
+    const wpL=(FL.lines.find(l=>l.name==="Wärmepumpe")||{series:[]}).series.filter(p=>p.t>=m);
+    if(b.hat.wp&&wpL[0].t<=m+15*6e4) z[22]=b.wp; else if(g&&mitternacht(g[0])===m&&typeof g[22]==="number") z[22]=g[22];   // Verbrauch Wärmepumpe (Reiter Analyse)
     return z;
   }
   function energieBilanz(){
@@ -3835,13 +3844,14 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   }
   // Energiebilanz pro Tag (Reiter Energiefluss) aus den Tageswerten
   // 15.11.2026: angeklickter Tag (fest) und Tag unter der Maus (maus) bleiben beim Neuzeichnen (Nachladen im Hintergrund) – je Diagramm
-  const EB_ZUST={eb:{fest:null,maus:null},anP:{fest:null,maus:null},anV:{fest:null,maus:null}};
+  const EB_ZUST={eb:{fest:null,maus:null},anP:{fest:null,maus:null},anV:{fest:null,maus:null},anW:{fest:null,maus:null}};
   const ebTageAlle=()=>{const hz=heuteZeile();return GELD.tage.filter(r=>!(r[7]<1)).concat(hz?[hz]:[])};   // Tage ohne Messung weglassen
   // Tage zu Monaten bzw. Jahren zusammenzählen (nur Tage ab j0 und vor j1); z.n = Anzahl Tage mit Daten
   function ebSummen(alle,jahre,j0,j1){const M={};
     alle.filter(r=>r[0]>=j0&&r[0]<j1).forEach(r=>{const d=new Date(r[0]), k=jahre?d.getFullYear():d.getFullYear()*12+d.getMonth(); const z=M[k]||(M[k]=[jahre?new Date(k,0,1).getTime():new Date(d.getFullYear(),d.getMonth(),1).getTime(),0,0,0,0,0,0,0]); for(let i=1;i<=6;i++) z[i]+=r[i]||0; z[7]+=r[7]||0; z.n=(z.n||0)+1;
       for(let i=8;i<=11;i++) if(typeof r[i]==="number") z[i]=(z[i]||0)+r[i];   // Wallbox und Herkunft
-      if(typeof r[13]==="number"){z.nv=(z.nv||0)+1; for(let i=13;i<=21;i++) z[i]=(z[i]||0)+(typeof r[i]==="number"?r[i]:0)}});
+      if(typeof r[13]==="number"){z.nv=(z.nv||0)+1; for(let i=13;i<=21;i++) z[i]=(z[i]||0)+(typeof r[i]==="number"?r[i]:0)}
+      if(typeof r[22]==="number"){z.nw=(z.nw||0)+1; z[22]=(z[22]||0)+r[22]}});   // Verbrauch Wärmepumpe (seit 11.12.2026), z.nw = Tage mit Wert
     return Object.keys(M).sort((a,b)=>a-b).map(k=>M[k])}
   function zeichneEB(){
     if(!$("chartEB")||!GELD) return;
@@ -4006,7 +4016,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
 
 
   /* ---------- Reiter Analyse (Stephan 24.11.2026) ---------- */
-  // Zwei Diagramme wie die Energiebilanz, aber getrennt: oben nur Produktion, unten nur Verbrauch.
+  // Zwei Diagramme wie die Energiebilanz, aber getrennt: oben nur Produktion, unten nur Verbrauch; darunter Verbrauch WP (seit 11.12.2026).
   // Zeitraum: ein Monat (Säule pro Tag, Standard) | ein Jahr (Säule pro Monat) | alle Jahre; Monat und Jahr mit ‹ › blättern.
   const MONATE_LANG=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
   let anModus=store.get("tb.anModus","monat"); if(!["monat","jahr","alle"].includes(anModus)) anModus="monat";
@@ -4050,6 +4060,51 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const gilt=t=>monat||jahr?$("anLabel").textContent:(()=>{const a=new Date(t[0].t).getFullYear(), b=new Date(t[t.length-1].t).getFullYear();return a===b?String(a):a+"–"+b})();
     ebZeichnen({svg:$("anP"),leg:$("anPLegend"),ro:$("readoutAP"),roh,art,nur:"P",zu:EB_ZUST.anP,lab,sicht,max,leerText,gilt});
     ebZeichnen({svg:$("anV"),leg:$("anVLegend"),ro:$("readoutAV"),roh,art,nur:"V",auto:true,zu:EB_ZUST.anV,lab,sicht,max,leerText,gilt});
+    $("anWTitel").textContent="Verbrauch WP pro "+je;
+    wpZeichnen({roh,art,lab,sicht,leerText,gilt});
+  }
+  // Verbrauch Wärmepumpe (Stephan 11.12.2026): Säulen mit derselben x-Achse wie Produktion und Verbrauch (gleiche Breite, Ränder,
+  // Plätze und Beschriftung wie ebZeichnen mit o.nur), eigene Skala. Wert aus den Tageswerten von Google (Spalte 22 «WP kWh»).
+  function wpZeichnen(o){
+    const svg=$("anW"), ro=$("readoutAW"), ZU=EB_ZUST.anW, jahre=o.art==="jahre", monate=o.art==="monate", sum=monate||jahre, jetzt0=new Date(), heute=mitternacht(Date.now());
+    const tage=o.roh.map(r=>{const dt=new Date(r[0]), lauf=jahre?dt.getFullYear()===jetzt0.getFullYear():dt.getMonth()===jetzt0.getMonth()&&dt.getFullYear()===jetzt0.getFullYear();
+      const tm=jahre?((dt.getFullYear()%4===0)?366:365):monate?new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate():0;
+      const wp=typeof r[22]==="number"?r[22]:null;
+      return {t:r[0],wp,haus:r[2]||0,n:r.n,nw:sum?(r.nw||0):(wp==null?0:1),lauf,leer:!!r.leer,teil:!r.leer&&(sum?(r.n<tm&&!lauf):(mitternacht(r[0])!==heute&&typeof r[7]==="number"&&r[7]<20))}});
+    const lab=o.lab||(d=>jahre?new Date(d.t).getFullYear()+(d.teil?"*":""):MONATE[new Date(d.t).getMonth()]+(d.teil?"*":""));
+    const W=Math.round(Math.max(300,Math.min(900,svg.clientWidth||720))), H=290, Lb=40, Rb=10, Tb=22, Bb=28;
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    if(!tage.some(d=>d.wp!=null)){svg.innerHTML="";ro.textContent="Noch keine Werte der Wärmepumpe"+(o.leerText||"")+".";giltSetzen("anW","");return}
+    giltSetzen("anW",o.gilt(tage));
+    const max=Math.max(1,...tage.map(d=>d.wp||0)), step=niceStep(max,4), top=Math.ceil(max/step)*step;
+    const Y=v=>Tb+(top-v)/top*(H-Tb-Bb), n=tage.length, sp=(W-Lb-Rb)/n, bw=Math.max(3,Math.min(30,sp*0.62));
+    let g="";
+    for(let v=0;v<=top+1e-9;v+=step){const y=Y(v).toFixed(1);g+=`<line x1="${Lb}" x2="${W-Rb}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${Lb-8}" y="${(+y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${v}</text>`}
+    g+=`<text x="4" y="12" font-size="11" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">kWh</text>`;
+    const jede=Math.max(1,Math.ceil(n/(W<520?5:10)));
+    tage.forEach((d,i)=>{const cx=Lb+sp*i+sp/2, x=cx-bw/2;
+      g+=`<rect class="ebsel" data-i="${i}" x="${(Lb+sp*i+1).toFixed(1)}" y="${Tb}" width="${(sp-2).toFixed(1)}" height="${(H-Tb-Bb+20).toFixed(1)}" rx="5" fill="var(--muted)" opacity="0"/>`;
+      const h=d.wp==null?0:Y(0)-Y(d.wp);
+      if(h>0.3){const y=Y(0)-h, r=Math.min(2,h/2);
+        g+=`<path class="wpsaeule" data-i="${i}" d="M${x.toFixed(1)},${Y(0).toFixed(1)} V${(y+r).toFixed(1)} q0,-${r.toFixed(1)} ${r.toFixed(1)},-${r.toFixed(1)} H${(x+bw-r).toFixed(1)} q${r.toFixed(1)},0 ${r.toFixed(1)},${r.toFixed(1)} V${Y(0).toFixed(1)} Z" fill="var(--c-wp)"/>`}
+      {const sicht=o.sicht?o.sicht(d,i,W<520):sum||achsSicht(i,n,jede), akt=sum?d.lauf:mitternacht(d.t)===heute, f=akt?"var(--fg)":"var(--muted)";
+       g+=`<text class="ebl" data-i="${i}" data-sicht="${sicht?1:0}" data-f="${f}" x="${cx.toFixed(1)}" y="${H-Bb+16}" text-anchor="middle" font-size="11" fill="${f}" visibility="${sicht?"visible":"hidden"}" font-family="IBM Plex Mono, monospace">${lab(d)}</text>`}
+      g+=`<rect class="ebhit" data-i="${i}" x="${(Lb+sp*i).toFixed(1)}" y="${Tb}" width="${sp.toFixed(1)}" height="${H-Tb-Bb}" fill="transparent"/>`});
+    g+=`<line x1="${Lb}" x2="${W-Rb}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`;
+    svg.innerHTML=g;
+    const k=v=>de(v,Math.abs(v)>=100?0:1);
+    const letzter=(()=>{for(let i=tage.length-1;i>=0;i--) if(!tage[i].leer) return tage[i]; return tage[tage.length-1]})();
+    const zeig=(d,m=true)=>{saeuleMarkieren(svg,m?tage.indexOf(d):-1);
+      const tg=sum?(jahre?"":MONATE[new Date(d.t).getMonth()]+" ")+new Date(d.t).getFullYear()+(d.teil?"*":""):mitternacht(d.t)===heute?"Heute":fDay(d.t)+(d.teil?"*":"");
+      if(d.wp==null){ro.innerHTML=`<div class="ebtab"><b class="c1">${tg}</b><span class="lb" style="color:var(--muted)">keine Werte der Wärmepumpe</span></div>`;return}
+      const ganz=!sum||d.nw===d.n, anteil=ganz&&d.haus>=1?`${Math.round(d.wp/d.haus*100)}&nbsp;% vom Hausverbrauch (${k(d.haus)}&nbsp;kWh)`:"";
+      const fehlt=sum&&d.nw<d.n?` <span style="color:var(--muted)">(nur ${d.nw} von ${d.n} Tagen gemessen)</span>`:"";
+      ro.innerHTML=`<div class="ebtab"><b class="c1">${tg}</b><b class="lb" style="color:var(--c-wp)">Wärmepumpe ${k(d.wp)}&nbsp;kWh</b><span class="lb" style="font-weight:400">${anteil}${fehlt}</span></div>`};
+    let fest=tage.find(d=>d.t===ZU.fest)||null, zur=null;
+    const zurueck=()=>{zur=null; ZU.maus=null; fest&&tage.includes(fest)?zeig(fest):zeig(letzter,false)};
+    svg.querySelectorAll(".ebhit").forEach(h=>{const d=tage[+h.dataset.i];h.addEventListener("mouseenter",()=>{clearTimeout(zur);ZU.maus=d.t;zeig(d)});h.addEventListener("click",()=>{fest=d;ZU.fest=d.t;zeig(d)})});
+    {const m=tage.find(d=>d.t===ZU.maus)||fest; m?zeig(m):zeig(letzter,false)}
+    svg.onmouseleave=()=>{clearTimeout(zur);zur=setTimeout(zurueck,400)};
   }
   $("anSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-an]"); if(!b) return; anModus=b.dataset.an; anRef=null; store.set("tb.anModus",anModus); zeichneAnalyse()});
   $("anSkala").addEventListener("click",()=>{anGleich=!anGleich; store.set("tb.anSkala",anGleich); zeichneAnalyse()});
