@@ -1295,7 +1295,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 11.12.26 12:37</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 11.12.26 12:51</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3860,8 +3860,14 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   // Energiebilanz pro Tag (Reiter Energiefluss) aus den Tageswerten
   // 15.11.2026: angeklickter Tag (fest) und Tag unter der Maus (maus) bleiben beim Neuzeichnen (Nachladen im Hintergrund) – je Diagramm
   const EB_ZUST={eb:{fest:null,maus:null},anP:{fest:null,maus:null},anV:{fest:null,maus:null},anW:{fest:null,maus:null},anB:{fest:null,maus:null},anU:{fest:null,maus:null}};
-  // Übriges eines Tages (Reiter Analyse) = Haus − WP − Boiler − Wallbox, wie die Linie «Übriges» im Verlauf; nur mit WP und Boiler gemessen
-  const uebTag=r=>typeof r[22]==="number"&&typeof r[23]==="number"?Math.max(0,(r[2]||0)-r[22]-r[23]-(typeof r[8]==="number"?r[8]:0)):null;
+  // Übriges eines Tages (Reiter Analyse) = Haus − WP − Boiler − Wallbox, wie die Linie «Übriges» im Verlauf.
+  // Nur wenn alle drei bekannt sind: 0 ist ein Wert, «kein Wert» nicht (Stephan 11.12.2026). Wallbox: Tageswert von Google (0 = gemessen,
+  // nichts geladen), sonst die übernommenen Solar.web-Werte vor dem 23.10.2026 (GELD.wbHist), sonst unbekannt → kein Übriges.
+  let wbHistMap=null, wbHistVon=null;
+  const wbTag=r=>{if(typeof r[8]==="number") return r[8];
+    const h=GELD&&GELD.wbHist||[]; if(wbHistVon!==h){wbHistVon=h; wbHistMap=new Map(h.filter(x=>typeof x[1]==="number").map(x=>[mitternacht(x[0]),x[1]]))}
+    const v=wbHistMap.get(mitternacht(r[0])); return typeof v==="number"?v:null};
+  const uebTag=r=>{if(typeof r[22]!=="number"||typeof r[23]!=="number") return null; const wb=wbTag(r); return wb==null?null:Math.max(0,(r[2]||0)-r[22]-r[23]-wb)};
   const ebTageAlle=()=>{const hz=heuteZeile();return GELD.tage.filter(r=>!(r[7]<1)).concat(hz?[hz]:[])};   // Tage ohne Messung weglassen
   // Tage zu Monaten bzw. Jahren zusammenzählen (nur Tage ab j0 und vor j1); z.n = Anzahl Tage mit Daten
   function ebSummen(alle,jahre,j0,j1){const M={};
@@ -3992,19 +3998,20 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const zeig=(d,m=true)=>{ebI=tage.indexOf(d);markiere(m?ebI:-1);const tg=sum?(jahre?"":MON[new Date(d.t).getMonth()]+" ")+new Date(d.t).getFullYear()+(d.teil?"*":""):mitternacht(d.t)===heute?"Heute":fDay(d.t)+(d.teil?"*":"");if(d.leer){o.ro.innerHTML=`<div class="ebtab"><b class="c1">${tg}</b><span class="lb" style="color:var(--muted)">keine Werte</span></div>`;return}
       o.ro.innerHTML=`<div class="ebtab"><b class="c1">${tg}</b>`+(nur==="V"?"":`<b class="lb">Produktion ${k(d.pv)} kWh</b><span class="pf">→</span>${f(T.direkt,"Haus "+k(d.direkt),"a","P direkt")}${f(T.batt,"Batterie "+k(d.lad),"b","P batt vlb")}${f(T.ein,"Einspeisung "+k(d.ein),"a3","P ein")}`+vlZeile(d))+
       (nur==="P"?"":`<b class="lb${nur?"":" lb2"}">Verbrauch ${k(d.haus)} kWh</b><span class="pf">←</span>${f(T.direkt,"PV "+k(d.direkt),"a","V direkt")}${f(T.batt,"Batterie "+k(d.entH),"b","V batt")}${f(T.netz,"Netzbezug "+k(d.bez),"a3","V netz")}`+(d.au?`<span class="vl" data-ebh="V auto" style="color:var(--c-wb);font-weight:600">davon Auto ${k(d.au.tot)}&nbsp;kWh <span style="font-weight:400">(PV ${k(d.au.pv)} · Batterie ${k(d.au.b)} · Netz ${k(d.au.n)}${d.au.ohne?", teils geschätzt":""})</span></span>`:"")+(nur&&d.vlE>=0.05?`<span class="vl" style="color:${T.vl};font-weight:600">Verluste beim Entladen ${k(d.vlE)}&nbsp;kWh</span>`:""))+`</div>`+(d.teil?`<div style="font-size:.72rem;margin-top:3px">${sum?`* unvollständig${jahre?"es Jahr":"er Monat"} (nur ${d.n} Tage mit Daten)`:`* unvollständiger Messtag (nur ${de(d.dauer,1)} h gemessen)`}</div>`:"")+``};
-    let fest=tage.find(d=>d.t===ZU.fest)||null, zur=null;   // fest = angeklickter Tag
-    const zurueck=()=>{zur=null; ZU.maus=null; fest&&tage.includes(fest)?zeig(fest):zeig(letzter,false)};
-    svg.querySelectorAll(".ebhit").forEach(h=>{const d=tage[+h.dataset.i];h.addEventListener("mouseenter",()=>{clearTimeout(zur);ZU.maus=d.t;zeig(d)});h.addEventListener("click",()=>{fest=d;ZU.fest=d.t;zeig(d)})});
+    clearTimeout(ZU.zur);   // Zeitgeber «Maus weg» vom letzten Zeichnen stoppen (schrieb sonst nach Wechsel Monat/Jahr die alte Zeile; 11.12.2026)
+    let fest=tage.find(d=>d.t===ZU.fest)||null;   // fest = angeklickter Tag
+    const zurueck=()=>{ZU.zur=null; ZU.maus=null; fest&&tage.includes(fest)?zeig(fest):zeig(letzter,false)};
+    svg.querySelectorAll(".ebhit").forEach(h=>{const d=tage[+h.dataset.i];h.addEventListener("mouseenter",()=>{clearTimeout(ZU.zur);ZU.maus=d.t;zeig(d)});h.addEventListener("click",()=>{fest=d;ZU.fest=d.t;zeig(d)})});
     {const m=tage.find(d=>d.t===ZU.maus)||fest; m?zeig(m):zeig(letzter,false)}
-    svg.onmouseleave=()=>{clearTimeout(zur);zur=setTimeout(zurueck,400)};   // Maus weg: wieder heute (bzw. angeklickter Tag); kurz warten, damit man zur Zeile «Verluste» fahren kann
-    const ro=o.ro; ro.onmouseenter=()=>clearTimeout(zur);
+    svg.onmouseleave=()=>{clearTimeout(ZU.zur);ZU.zur=setTimeout(zurueck,400)};   // Maus weg: wieder heute (bzw. angeklickter Tag); kurz warten, damit man zur Zeile «Verluste» fahren kann
+    const ro=o.ro; ro.onmouseenter=()=>clearTimeout(ZU.zur);
     // Werte in der Zeile unten: Maus darauf hebt den passenden Teil der P- bzw. V-Säule des gezeigten Tages hervor (Stephan 14.11.2026; Verluste: wie bisher der Kasten)
     const ebHl=sp=>{const [sd,...ks]=sp?sp.dataset.ebh.split(" "):[], lk=svg.dataset.hlk;svg.classList.toggle("hl",!!sp||lk!=null);   // danach wieder wie in der Legende gewählt
       svg.querySelectorAll("[data-hl]").forEach(e=>{const gl=!!sp&&e.dataset.s===sd&&ks.includes(e.dataset.hl);   // gleicher Teil an den anderen Tagen: etwas hervorgehoben (Stephan 14.11.2026)
         e.classList.toggle("hlon",sp?gl&&+e.dataset.i===ebI:lk!=null&&e.dataset.hl===lk); e.classList.toggle("hlhalb",gl&&+e.dataset.i!==ebI)});
       ro.querySelectorAll("[data-ebh]").forEach(e=>e.classList.toggle("hlon",e===sp))};
     ro.onmouseover=e=>{const sp=e.target.closest&&e.target.closest("[data-ebh]");if(sp)ebHl(sp)};
-    ro.onmouseout=e=>{const sp=e.target.closest&&e.target.closest("[data-ebh]");if(sp&&!sp.contains(e.relatedTarget))ebHl(null)}; ro.onmouseleave=()=>{clearTimeout(zur);zur=setTimeout(zurueck,400)};
+    ro.onmouseout=e=>{const sp=e.target.closest&&e.target.closest("[data-ebh]");if(sp&&!sp.contains(e.relatedTarget))ebHl(null)}; ro.onmouseleave=()=>{clearTimeout(ZU.zur);ZU.zur=setTimeout(zurueck,400)};
   }
   function zeichnePreise(){
     const p=preise(), t=$("gPreisTab"); if(t.dataset.offen==="1") return;
@@ -4123,11 +4130,13 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       const ganz=!sum||d.nw===d.n, anteil=ganz&&d.haus>=1?`${Math.round(d.wp/d.haus*100)}&nbsp;% vom Hausverbrauch (${k(d.haus)}&nbsp;kWh)`:"";
       const fehlt=sum&&d.nw<d.n?` <span style="color:var(--muted)">(nur ${d.nw} von ${d.n} Tagen gemessen)</span>`:"";
       ro.innerHTML=`<div class="ebtab"><b class="c1">${tg}</b><b class="lb" style="color:${c.farbe}">${c.name} ${k(d.wp)}&nbsp;kWh</b><span class="lb" style="font-weight:400">${anteil}${fehlt}</span></div>`};
-    let fest=tage.find(d=>d.t===ZU.fest)||null, zur=null;
-    const zurueck=()=>{zur=null; ZU.maus=null; fest&&tage.includes(fest)?zeig(fest):zeig(letzter,false)};
-    svg.querySelectorAll(".ebhit").forEach(h=>{const d=tage[+h.dataset.i];h.addEventListener("mouseenter",()=>{clearTimeout(zur);ZU.maus=d.t;zeig(d)});h.addEventListener("click",()=>{fest=d;ZU.fest=d.t;zeig(d)})});
+    // Zeitgeber «Maus weg» im Zustand des Diagramms: beim Neuzeichnen (z. B. Wechsel auf «Jahr») stoppen, sonst schreibt er danach die alte Zeile
+    clearTimeout(ZU.zur);
+    let fest=tage.find(d=>d.t===ZU.fest)||null;
+    const zurueck=()=>{ZU.zur=null; ZU.maus=null; fest&&tage.includes(fest)?zeig(fest):zeig(letzter,false)};
+    svg.querySelectorAll(".ebhit").forEach(h=>{const d=tage[+h.dataset.i];h.addEventListener("mouseenter",()=>{clearTimeout(ZU.zur);ZU.maus=d.t;zeig(d)});h.addEventListener("click",()=>{fest=d;ZU.fest=d.t;zeig(d)})});
     {const m=tage.find(d=>d.t===ZU.maus)||fest; m?zeig(m):zeig(letzter,false)}
-    svg.onmouseleave=()=>{clearTimeout(zur);zur=setTimeout(zurueck,400)};
+    svg.onmouseleave=()=>{clearTimeout(ZU.zur);ZU.zur=setTimeout(zurueck,400)};
   }
   $("anSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-an]"); if(!b) return; anModus=b.dataset.an; anRef=null; store.set("tb.anModus",anModus); zeichneAnalyse()});
   $("anSkala").addEventListener("click",()=>{anGleich=!anGleich; store.set("tb.anSkala",anGleich); zeichneAnalyse()});
