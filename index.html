@@ -912,7 +912,7 @@ button.bsperrknopf:disabled{opacity:.5}
     </section>
 
     <section class="panel">
-      <h2 style="margin:0 0 6px"><span class="gilt" data-gilt="anP" hidden></span><span id="anPTitel">Produktion pro Tag</span></h2>
+      <h2 style="margin:0 0 6px"><span class="gilt" data-gilt="anP" hidden></span><span id="anPTitel">Produktion</span></h2>
       <p class="sub" style="font-size:.74rem;line-height:1.4;margin:0 0 10px">Wohin der PV-Strom ging</p>
       <div class="legend" id="anPLegend"></div>
       <div class="chartbox"><svg id="anP" viewBox="0 0 720 280" role="img" aria-label="Produktion: wohin der PV-Strom ging (Haus, Batterie, Einspeisung)"></svg></div>
@@ -920,7 +920,7 @@ button.bsperrknopf:disabled{opacity:.5}
     </section>
 
     <section class="panel">
-      <div class="histhead" style="margin-bottom:6px"><h2 style="margin:0"><span class="gilt" data-gilt="anV" hidden></span><span id="anVTitel">Verbrauch pro Tag</span></h2>
+      <div class="histhead" style="margin-bottom:6px"><h2 style="margin:0"><span class="gilt" data-gilt="anV" hidden></span><span id="anVTitel">Verbrauch Total</span></h2>
         <div class="seg" role="group" aria-label="Skala"><button type="button" id="anSkala" aria-pressed="false" title="Verbrauch mit der gleichen Skala wie die Produktion zeichnen (beide vergleichbar)">gleiche Skala</button></div></div>
       <p class="sub" style="font-size:.74rem;line-height:1.4;margin:0 0 10px">Woher der Strom fürs Haus kam</p>
       <div class="legend" id="anVLegend"></div>
@@ -929,21 +929,21 @@ button.bsperrknopf:disabled{opacity:.5}
     </section>
 
     <section class="panel">
-      <h2 style="margin:0 0 6px"><span class="gilt" data-gilt="anW" hidden></span><span id="anWTitel">Verbrauch WP pro Tag</span></h2>
+      <h2 style="margin:0 0 6px"><span class="gilt" data-gilt="anW" hidden></span><span id="anWTitel">Verbrauch WP</span></h2>
       <p class="sub" style="font-size:.74rem;line-height:1.4;margin:0 0 10px">Strom der Wärmepumpe (gemessen mit Shelly U13)</p>
       <div class="chartbox"><svg id="anW" viewBox="0 0 720 280" role="img" aria-label="Verbrauch der Wärmepumpe"></svg></div>
       <div class="readout" id="readoutAW"></div>
     </section>
 
     <section class="panel">
-      <h2 style="margin:0 0 6px"><span class="gilt" data-gilt="anB" hidden></span><span id="anBTitel">Verbrauch Boiler pro Tag</span></h2>
+      <h2 style="margin:0 0 6px"><span class="gilt" data-gilt="anB" hidden></span><span id="anBTitel">Verbrauch Boiler</span></h2>
       <p class="sub" style="font-size:.74rem;line-height:1.4;margin:0 0 10px">Strom des Boilers (gemessen mit Shelly U12)</p>
       <div class="chartbox"><svg id="anB" viewBox="0 0 720 280" role="img" aria-label="Verbrauch des Boilers"></svg></div>
       <div class="readout" id="readoutAB"></div>
     </section>
 
     <section class="panel">
-      <h2 style="margin:0 0 6px"><span class="gilt" data-gilt="anU" hidden></span><span id="anUTitel">Verbrauch Übriges pro Tag</span></h2>
+      <h2 style="margin:0 0 6px"><span class="gilt" data-gilt="anU" hidden></span><span id="anUTitel">Verbrauch Übriges</span></h2>
       <p class="sub" style="font-size:.74rem;line-height:1.4;margin:0 0 10px">Hausverbrauch ohne Wärmepumpe, Boiler und Auto (Wallbox)</p>
       <div class="chartbox"><svg id="anU" viewBox="0 0 720 280" role="img" aria-label="Verbrauch Übriges: Haus ohne Wärmepumpe, Boiler und Auto"></svg></div>
       <div class="readout" id="readoutAU"></div>
@@ -1295,7 +1295,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 11.12.26 12:23</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 11.12.26 12:37</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4044,9 +4044,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   const anBeginn=(t,modus)=>{const d=new Date(t);return modus==="jahr"?new Date(d.getFullYear(),0,1).getTime():new Date(d.getFullYear(),d.getMonth(),1).getTime()};
   const anStart=()=>anRef!=null?anRef:anBeginn(Date.now(),anModus);
   const GERAETE_AN=[
-    {id:"anW",ro:"readoutAW",titel:"Verbrauch WP",name:"Wärmepumpe",farbe:"var(--c-wp)",i:22,nz:"nw"},
-    {id:"anB",ro:"readoutAB",titel:"Verbrauch Boiler",name:"Boiler",farbe:"var(--c-boiler)",i:23,nz:"nb"},
-    {id:"anU",ro:"readoutAU",titel:"Verbrauch Übriges",name:"Übriges",farbe:"var(--c-ueb)",i:24,nz:"nu",wert:(r,sum)=>sum?(typeof r[24]==="number"?r[24]:null):uebTag(r)}];
+    {id:"anW",ro:"readoutAW",name:"Wärmepumpe",farbe:"var(--c-wp)",i:22,nz:"nw"},
+    {id:"anB",ro:"readoutAB",name:"Boiler",farbe:"var(--c-boiler)",i:23,nz:"nb"},
+    {id:"anU",ro:"readoutAU",name:"Übriges",farbe:"var(--c-ueb)",i:24,nz:"nu",wert:(r,sum)=>sum?(typeof r[24]==="number"?r[24]:null):uebTag(r)}];
   function anBlaettern(r){
     const d=new Date(anStart());
     anRef=anModus==="jahr"?new Date(d.getFullYear()+r,0,1).getTime():new Date(d.getFullYear(),d.getMonth()+r,1).getTime();
@@ -4057,8 +4057,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(!$("anP")||!GELD) return;
     const alle=ebTageAlle(), s=anStart(), d0=new Date(s), monat=anModus==="monat", jahr=anModus==="jahr";
     $("anSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.an===anModus)));
-    const je=monat?"Tag":jahr?"Monat":"Jahr";
-    $("anPTitel").textContent="Produktion pro "+je; $("anVTitel").textContent="Verbrauch pro "+je;
+    // Überschriften fest (Stephan 11.12.2026): Produktion, Verbrauch Total, Verbrauch WP, Verbrauch Boiler, Verbrauch Übriges
     // Blättern: nicht vor den ersten Tageswert, nicht über den laufenden Monat bzw. das laufende Jahr hinaus
     const erster=alle.length?anBeginn(alle[0][0],anModus):s;
     $("anZurueck").disabled=monat||jahr?s<=erster:true; $("anVor").disabled=monat||jahr?anRef==null:true;
@@ -4084,7 +4083,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     ebZeichnen({svg:$("anP"),leg:$("anPLegend"),ro:$("readoutAP"),roh,art,nur:"P",zu:EB_ZUST.anP,lab,sicht,max,leerText,gilt});
     ebZeichnen({svg:$("anV"),leg:$("anVLegend"),ro:$("readoutAV"),roh,art,nur:"V",auto:true,zu:EB_ZUST.anV,lab,sicht,max,leerText,gilt});
     // darunter je ein Diagramm für Wärmepumpe, Boiler und Übriges (Stephan 11.12.2026)
-    GERAETE_AN.forEach(c=>{$(c.id+"Titel").textContent=c.titel+" pro "+je; geraetZeichnen({roh,art,lab,sicht,leerText,gilt},c)});
+    GERAETE_AN.forEach(c=>{geraetZeichnen({roh,art,lab,sicht,leerText,gilt},c)});
   }
   // Verbrauch Wärmepumpe, Boiler, Übriges (Stephan 11.12.2026): Säulen mit derselben x-Achse wie Produktion und Verbrauch (gleiche
   // Breite, Ränder, Plätze und Beschriftung wie ebZeichnen mit o.nur), je eigene Skala. Werte aus den Tageswerten von Google
