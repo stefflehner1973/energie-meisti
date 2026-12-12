@@ -1295,7 +1295,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 11.12.26 12:51</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 12.12.26 08:34</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3867,7 +3867,14 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   const wbTag=r=>{if(typeof r[8]==="number") return r[8];
     const h=GELD&&GELD.wbHist||[]; if(wbHistVon!==h){wbHistVon=h; wbHistMap=new Map(h.filter(x=>typeof x[1]==="number").map(x=>[mitternacht(x[0]),x[1]]))}
     const v=wbHistMap.get(mitternacht(r[0])); return typeof v==="number"?v:null};
-  const uebTag=r=>{if(typeof r[22]!=="number"||typeof r[23]!=="number") return null; const wb=wbTag(r); return wb==null?null:Math.max(0,(r[2]||0)-r[22]-r[23]-wb)};
+  // Hausverbrauch (Fronius) vollständig? Messdauer höchstens 30 min kürzer als der Tag (laufender Tag: bis jetzt). Am 10.12.2026 fehlten
+  // 14:30–18:00 (20,2 h): Haus zu tief, WP und Boiler (Shellys) vollständig → Übriges wäre negativ bzw. 0 (Stephan 12.12.2026)
+  const hausGanz=r=>{const d=new Date(r[0]), ende=Math.min(Date.now(),new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime());
+    return typeof r[7]==="number"&&r[7]>=(ende-r[0])/36e5-0.5};
+  // warum es an diesem Tag kein Übriges gibt ("" = es gibt eines)
+  const uebFehlt=r=>typeof r[22]!=="number"?"Wärmepumpe nicht gemessen":typeof r[23]!=="number"?"Boiler nicht gemessen":wbTag(r)==null?"Auto (Wallbox) nicht gemessen":
+    !hausGanz(r)?"Hausverbrauch unvollständig (Fronius nur "+de(typeof r[7]==="number"?r[7]:0,1)+" h gemessen)":"";
+  const uebTag=r=>uebFehlt(r)?null:Math.max(0,(r[2]||0)-r[22]-r[23]-wbTag(r));
   const ebTageAlle=()=>{const hz=heuteZeile();return GELD.tage.filter(r=>!(r[7]<1)).concat(hz?[hz]:[])};   // Tage ohne Messung weglassen
   // Tage zu Monaten bzw. Jahren zusammenzählen (nur Tage ab j0 und vor j1); z.n = Anzahl Tage mit Daten
   function ebSummen(alle,jahre,j0,j1){const M={};
@@ -4053,7 +4060,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   const GERAETE_AN=[
     {id:"anW",ro:"readoutAW",name:"Wärmepumpe",farbe:"var(--c-wp)",i:22,nz:"nw"},
     {id:"anB",ro:"readoutAB",name:"Boiler",farbe:"var(--c-boiler)",i:23,nz:"nb"},
-    {id:"anU",ro:"readoutAU",name:"Übriges",farbe:"var(--c-ueb)",i:24,nz:"nu",wert:(r,sum)=>sum?(typeof r[24]==="number"?r[24]:null):uebTag(r)}];
+    {id:"anU",ro:"readoutAU",name:"Übriges",farbe:"var(--c-ueb)",i:24,nz:"nu",wert:(r,sum)=>sum?(typeof r[24]==="number"?r[24]:null):uebTag(r),grund:(r,sum)=>sum?"":uebFehlt(r)}];
   function anBlaettern(r){
     const d=new Date(anStart());
     anRef=anModus==="jahr"?new Date(d.getFullYear()+r,0,1).getTime():new Date(d.getFullYear(),d.getMonth()+r,1).getTime();
@@ -4100,7 +4107,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const tage=o.roh.map(r=>{const dt=new Date(r[0]), lauf=jahre?dt.getFullYear()===jetzt0.getFullYear():dt.getMonth()===jetzt0.getMonth()&&dt.getFullYear()===jetzt0.getFullYear();
       const tm=jahre?((dt.getFullYear()%4===0)?366:365):monate?new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate():0;
       const wp=c.wert?c.wert(r,sum):typeof r[c.i]==="number"?r[c.i]:null;
-      return {t:r[0],wp,haus:r[2]||0,n:r.n,nw:sum?(r[c.nz]||0):(wp==null?0:1),lauf,leer:!!r.leer,teil:!r.leer&&(sum?(r.n<tm&&!lauf):(mitternacht(r[0])!==heute&&typeof r[7]==="number"&&r[7]<20))}});
+      return {t:r[0],wp,grund:wp==null&&!r.leer&&c.grund?c.grund(r,sum):"",haus:r[2]||0,n:r.n,nw:sum?(r[c.nz]||0):(wp==null?0:1),lauf,leer:!!r.leer,teil:!r.leer&&(sum?(r.n<tm&&!lauf):(mitternacht(r[0])!==heute&&typeof r[7]==="number"&&r[7]<20))}});
     const lab=o.lab||(d=>jahre?new Date(d.t).getFullYear()+(d.teil?"*":""):MONATE[new Date(d.t).getMonth()]+(d.teil?"*":""));
     const W=Math.round(Math.max(300,Math.min(900,svg.clientWidth||720))), H=290, Lb=40, Rb=10, Tb=22, Bb=28;
     svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
@@ -4126,7 +4133,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const letzter=(()=>{for(let i=tage.length-1;i>=0;i--) if(!tage[i].leer) return tage[i]; return tage[tage.length-1]})();
     const zeig=(d,m=true)=>{saeuleMarkieren(svg,m?tage.indexOf(d):-1);
       const tg=sum?(jahre?"":MONATE[new Date(d.t).getMonth()]+" ")+new Date(d.t).getFullYear()+(d.teil?"*":""):mitternacht(d.t)===heute?"Heute":fDay(d.t)+(d.teil?"*":"");
-      if(d.wp==null){ro.innerHTML=`<div class="ebtab"><b class="c1">${tg}</b><span class="lb" style="color:var(--muted)">keine Werte</span></div>`;return}
+      if(d.wp==null){ro.innerHTML=`<div class="ebtab"><b class="c1">${tg}</b><span class="lb" style="color:var(--muted);white-space:normal;min-width:0">keine Werte${d.grund?": "+escH(d.grund):""}</span></div>`;return}
       const ganz=!sum||d.nw===d.n, anteil=ganz&&d.haus>=1?`${Math.round(d.wp/d.haus*100)}&nbsp;% vom Hausverbrauch (${k(d.haus)}&nbsp;kWh)`:"";
       const fehlt=sum&&d.nw<d.n?` <span style="color:var(--muted)">(nur ${d.nw} von ${d.n} Tagen gemessen)</span>`:"";
       ro.innerHTML=`<div class="ebtab"><b class="c1">${tg}</b><b class="lb" style="color:${c.farbe}">${c.name} ${k(d.wp)}&nbsp;kWh</b><span class="lb" style="font-weight:400">${anteil}${fehlt}</span></div>`};
