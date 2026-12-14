@@ -907,9 +907,9 @@ button.bsperrknopf:disabled{opacity:.5}
   <div id="tabAnalyse" role="tabpanel" aria-labelledby="tabBtnAnalyse" class="tabpanel" hidden>
     <section class="panel">
       <div class="histhead"><h2 style="margin:0">Analyse</h2>
-        <div class="anwahl"><div class="seg" role="group" aria-label="Zeitraum Analyse" id="anSeg"><button type="button" data-an="monat" aria-pressed="true" title="Ein Monat, eine Säule pro Tag">Monat</button><button type="button" data-an="jahr" aria-pressed="false" title="Ein Jahr, eine Säule pro Monat">Jahr</button><button type="button" data-an="alle" aria-pressed="false" title="Alle Jahre, eine Säule pro Jahr">Alle Jahre</button></div>
+        <div class="anwahl"><div class="seg" role="group" aria-label="Zeitraum Analyse" id="anSeg"><button type="button" data-an="monat" aria-pressed="true" title="Eine Säule pro Tag: zuerst die letzten 30 Tage, mit ‹ ganze Monate">Tag</button><button type="button" data-an="jahr" aria-pressed="false" title="Ein Jahr, eine Säule pro Monat">Monat</button><button type="button" data-an="alle" aria-pressed="false" title="Alle Jahre, eine Säule pro Jahr">Jahr</button></div>
           <span class="annav"><button type="button" class="ghost anb" id="anZurueck" aria-label="Früherer Zeitraum" title="Früher">‹</button><b class="zeitlabel" id="anLabel"></b><button type="button" class="ghost anb" id="anVor" aria-label="Späterer Zeitraum" title="Später">›</button></span></div></div>
-      <p class="sub" style="font-size:.74rem;line-height:1.4;margin:0">Produktion und Verbrauch aus den Tageswerten, mit ‹ und › einen Monat bzw. ein Jahr zurück oder vor. Säule antippen hält den Tag fest.</p>
+      <p class="sub" style="font-size:.74rem;line-height:1.4;margin:0">Produktion und Verbrauch aus den Tageswerten. «Tag» zeigt zuerst die letzten 30 Tage, mit ‹ und › ganze Monate; «Monat» ein Jahr, mit ‹ und › ein Jahr zurück oder vor. Säule antippen hält den Tag fest.</p>
     </section>
 
     <section class="panel">
@@ -1296,7 +1296,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 14.12.26 18:30</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 14.12.26 18:46</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4077,7 +4077,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
 
   /* ---------- Reiter Analyse (Stephan 24.11.2026) ---------- */
   // Zwei Diagramme wie die Energiebilanz, aber getrennt: oben nur Produktion, unten nur Verbrauch; darunter Verbrauch WP, Boiler und Übriges (seit 11.12.2026).
-  // Zeitraum: ein Monat (Säule pro Tag, Standard) | ein Jahr (Säule pro Monat) | alle Jahre; Monat und Jahr mit ‹ › blättern.
+  // Zeitraum: Knöpfe «Tag» (Säule pro Tag, Standard) | «Monat» (ein Jahr, Säule pro Monat) | «Jahr» (alle Jahre); intern weiter monat|jahr|alle.
+  // «Tag» zeigt zuerst die letzten 30 Tage bis heute, mit ‹ dann ganze Monate (Stephan 14.12.2026); «Monat» mit ‹ › ein Jahr zurück oder vor.
+  const AN_TAGE=30;
   const MONATE_LANG=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
   let anModus=store.get("tb.anModus","monat"); if(!["monat","jahr","alle"].includes(anModus)) anModus="monat";
   let anGleich=store.get("tb.anSkala",false)===true;   // gleiche Skala für Produktion und Verbrauch
@@ -4104,7 +4106,13 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("anZurueck").disabled=monat||jahr?s<=erster:true; $("anVor").disabled=monat||jahr?anRef==null:true;
     $("anZurueck").style.visibility=$("anVor").style.visibility=monat||jahr?"":"hidden";
     let roh, art, lab=null, sicht=null;
-    if(monat){   // alle Tage des Monats, auch die ohne Werte (leerer Platz)
+    if(monat&&anRef==null){   // letzte 30 Tage bis heute, auch die ohne Werte (leerer Platz) (Stephan 14.12.2026)
+      const M=new Map(alle.map(r=>[mitternacht(r[0]),r])), h=new Date(mitternacht(Date.now())), n=AN_TAGE;
+      roh=[]; for(let i=n-1;i>=0;i--){const t=new Date(h.getFullYear(),h.getMonth(),h.getDate()-i).getTime(); roh.push(M.get(t)||Object.assign([t],{leer:true}))}
+      art="tage"; lab=d=>new Date(d.t).getDate()+(d.teil?"*":"");
+      sicht=(d,i,schmal)=>(n-1-i)%(schmal?5:2)===0;   // vom heutigen Tag aus jeder 2. (Handy jeder 5.), heute immer beschriftet
+      $("anLabel").textContent="letzte "+n+" Tage";
+    }else if(monat){   // alle Tage des Monats, auch die ohne Werte (leerer Platz)
       const n=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate(), M=new Map(alle.map(r=>[mitternacht(r[0]),r]));
       roh=[]; for(let i=1;i<=n;i++){const t=new Date(d0.getFullYear(),d0.getMonth(),i).getTime(); roh.push(M.get(t)||Object.assign([t],{leer:true}))}
       art="tage"; lab=d=>new Date(d.t).getDate()+(d.teil?"*":"");
@@ -4118,7 +4126,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     // Skala: jedes Diagramm eigene (Standard); Knopf «gleiche Skala» beim Verbrauch → beide gleich hoch, vergleichbar (Stephan 24.11.2026)
     const max=anGleich?Math.max(1,...roh.map(r=>Math.max(r[1]||0,r[2]||0))):null;
     $("anSkala").setAttribute("aria-pressed",String(anGleich));
-    const leerText=monat?" in diesem Monat":jahr?" in diesem Jahr":"";
+    const leerText=monat?(anRef==null?" in den letzten "+AN_TAGE+" Tagen":" in diesem Monat"):jahr?" in diesem Jahr":"";
     // oben rechts im Titel: welcher Zeitraum gilt (wie bei den anderen Diagrammen)
     const gilt=t=>monat||jahr?$("anLabel").textContent:(()=>{const a=new Date(t[0].t).getFullYear(), b=new Date(t[t.length-1].t).getFullYear();return a===b?String(a):a+"–"+b})();
     ebZeichnen({svg:$("anP"),leg:$("anPLegend"),ro:$("readoutAP"),roh,art,nur:"P",zu:EB_ZUST.anP,lab,sicht,max,leerText,gilt});
