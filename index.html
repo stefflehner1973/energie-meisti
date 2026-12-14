@@ -330,6 +330,7 @@ h2{font-size:1rem;margin:0 0 12px;font-weight:600}
 .thhand{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:.88rem;margin:8px 0 2px;padding:8px 10px;border-radius:8px;border:1px solid var(--warm);background:color-mix(in srgb,var(--warm) 10%,transparent)}
 .ungespeichert{color:var(--warm)!important}input.ungespeichert,select.ungespeichert{border-color:var(--warm)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--warm) 30%,transparent);font-weight:700}b.ungespeichert{text-decoration:underline dotted;text-underline-offset:4px}button.mitAenderung:not(:disabled){box-shadow:0 0 0 3px color-mix(in srgb,var(--warm) 45%,transparent)}
 .khand{display:block;font-style:normal;font-size:.72rem;color:var(--warm);font-weight:600}
+.kchip button.kauto{display:block;margin-top:5px;padding:4px 10px;font-size:.75rem;line-height:1.2}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
 .zoomweg,.pzoom{padding:6px 11px;font-size:.82rem;margin-left:auto}
 .navb{padding:4px 12px;font-size:1.25rem;line-height:1.1;border:1px solid var(--line);border-radius:8px}
@@ -1295,7 +1296,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 12.12.26 08:34</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 14.12.26 18:30</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -1480,7 +1481,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       d.className="kchip"+(v===1?" an":"");
       const dot=document.createElement("i"); if(v===1) dot.style.background=KFARBE[i];
       const sp=document.createElement("span"); sp.textContent=n;
-      if(k&&k.hand&&k.hand[i]){const h=document.createElement("em");h.className="khand";h.textContent="von Hand · Automatik pausiert";h.title=typeof k.hand[i]==="number"?"Handschaltung erkannt "+fStempel(k.hand[i])+". Fortsetzen im Reiter Steuerung.":"Fortsetzen im Reiter Steuerung.";sp.append(h)}
+      if(k&&k.hand&&k.hand[i]){const h=document.createElement("em");h.className="khand";h.textContent="von Hand · Automatik pausiert";h.title=typeof k.hand[i]==="number"?"Handschaltung erkannt "+fStempel(k.hand[i])+".":"Handschaltung erkannt.";sp.append(h);
+        // Knopf «Automatik wieder ein» gleich darunter (Stephan 14.12.2026, Vorschlag A): hebt die Pause nur für dieses Relais auf
+        const fb=document.createElement("button");fb.type="button";fb.className="knopfklein ghost kauto";fb.textContent="Automatik wieder ein";
+        fb.title="Die Automatik übernimmt "+n+" wieder (Schalt-PIN nötig).";fb.addEventListener("click",()=>schaltFrage(i,null,n,fb,null,true));sp.append(fb)}
       // Boiler MANUELL von der Automatik eingeschaltet? Dann Grund vermerken (Stephan 05.11.2026)
       if(i===1&&v===1&&!(k&&k.hand&&k.hand[1])){const ch=STEU&&STEU.status&&STEU.status.ch&&STEU.status.ch[1], gr=ch&&ch.grund?String(ch.grund):"";
         if(ch&&ch.ist===1&&gr&&!/^nur bei Bedarf|^nicht gesteuert/.test(gr)){
@@ -1521,16 +1525,17 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(auf){const g=pinGemerkt(); if(!$("kPin").value) $("kPin").value=g; $("kMerk").checked=!!g||$("kMerk").checked;}
   }
   // Klick auf ein-/ausschalten: mit gemerktem PIN sofort schalten, sonst PIN-Feld öffnen
-  function schaltFrage(i,ein,name,knopf,dauer){
-    schaltZiel={i,ein,name,knopf,dauer};
+  function schaltFrage(i,ein,name,knopf,dauer,fortsetzen){
+    schaltZiel={i,ein,name,knopf,dauer,fortsetzen:!!fortsetzen};
     const g=pinGemerkt();
     if(g&&$("kSchalt").hidden){senden(g,true);return}
-    $("kFrage").textContent=dauer?`${name}: Restzeit auf ${Math.round(dauer/60)} min setzen?`:`${name} ${ein?"einschalten":"ausschalten"}?`;
+    $("kFrage").textContent=fortsetzen?`${name}: Automatik wieder einschalten?`:dauer?`${name}: Restzeit auf ${Math.round(dauer/60)} min setzen?`:`${name} ${ein?"einschalten":"ausschalten"}?`;
     $("kMeldung").textContent=""; $("kOk").disabled=false; $("kOk").textContent="Schalten"; formAuf(true);
     if(!$("kPin").value) $("kPin").focus();
   }
   async function senden(pin,merken){
     const z=schaltZiel; if(!z) return;
+    if(z.fortsetzen) return fortsetzen(z,pin,merken);
     if(z.knopf){z.knopf.disabled=true; z.knopf.textContent="…"}
     $("kOk").disabled=true; $("kMeldung").textContent="schaltet …";
     let j=null;
@@ -1547,6 +1552,28 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       if(z.knopf){z.knopf.disabled=false; z.knopf.textContent=z.ein?"AUS":"EIN"}
       $("kFrage").textContent=`${z.name} ${z.ein?"einschalten":"ausschalten"}?`;
       $("kMeldung").textContent=(j&&j.error)||"Fehler"; $("kOk").disabled=false; formAuf(true);
+    }
+  }
+  // «Automatik wieder ein» bei einem Relais: Pause nach Handschaltung nur für dieses Relais aufheben (Google: Steuerung, aktion pauseWeg mit ausgang)
+  async function fortsetzen(z,pin,merken){
+    const alt=z.knopf?z.knopf.textContent:"";
+    if(z.knopf){z.knopf.disabled=true; z.knopf.textContent="…"}
+    $("kOk").disabled=true; $("kMeldung").textContent="speichert …";
+    let j=null;
+    try{const r=await fetch(cfg.histurl.trim(),{method:"POST",body:JSON.stringify({art:"steuerung",token:cfg.histtok,pin,aktion:"pauseWeg",ausgang:z.i})});j=JSON.parse(await r.text())}
+    catch(e){j={ok:false,error:"Keine Antwort von der Web-App."}}
+    if(j&&j.ok){
+      try{if(merken)localStorage.setItem(PINK,JSON.stringify({pin,bis:Date.now()+30*864e5}));else localStorage.removeItem(PINK)}catch(e){}
+      if(j.cfg){STEU=j; try{localStorage.setItem("tb.steuer",JSON.stringify(j))}catch(e){}}
+      if(k14Jetzt&&k14Jetzt.hand) k14Jetzt.hand[z.i]=null;
+      $("kMeldung").textContent=`${z.name}: Automatik wieder ein`; $("kOk").disabled=false;
+      renderK14(k14Jetzt); zeichneK14(); schaltZiel=null;
+      setTimeout(()=>{if(!schaltZiel&&$("kPin")!==document.activeElement) formAuf(false)},1500);
+    }else{
+      if(j&&j.pinFalsch){try{localStorage.removeItem(PINK)}catch(e){} $("kPin").value="";}
+      if(z.knopf){z.knopf.disabled=false; z.knopf.textContent=alt}
+      $("kFrage").textContent=`${z.name}: Automatik wieder einschalten?`;
+      $("kMeldung").textContent=(j&&j.error)||"Fehler"; $("kOk").disabled=false; $("kOk").textContent="Automatik ein"; formAuf(true);
     }
   }
   $("kPfeil").addEventListener("click",()=>{const auf=$("kSchalt").hidden; if(auf&&!schaltZiel){$("kFrage").textContent="PIN zum Schalten";$("kMeldung").textContent="";$("kOk").textContent="PIN merken"} formAuf(auf)});
