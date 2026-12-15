@@ -1323,7 +1323,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 15.12.26 14:31</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 15.12.26 15:26</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3767,9 +3767,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   // [erster Tag, letzter Tag, Betrag CHF (+ Gutschrift / − zu zahlen), Rechnungsnummer]. Claude trägt jede neue Rechnung ein (alles, was die AEW
   // für das Quartal abrechnet: Bezug, Gebühren, Einspeisung, Lokalstrom). 1090073430 (01.01.–30.06.2026) fehlt absichtlich: Tageswerte erst ab 16.06.2026.
   const RECHNUNGEN=[["2026-07-01","2026-09-30",409.20,"1060204327"]];
-  // Amortisation (Stephan 15.12.2026): Kosten der Anlage etwa CHF 54'000 (genauer Wert folgt), PV-Ertrag pro Jahr nur für die Hochrechnung,
+  // Amortisation (Stephan 15.12.2026): Kosten der Anlage CHF 53'600 (Auftrag PlanPro CHF 59'896 minus Pronovo-Einmalvergütung CHF 6'300, Stephan 15.12.2026), PV-Ertrag pro Jahr nur für die Hochrechnung,
   // solange noch kein ganzes Jahr Daten da ist. Gespeichert werden nur Werte, die Stephan selbst ändert (tb.anlage).
-  const ANLAGE_STD={kosten:54000,pvJahr:16000};
+  const ANLAGE_STD={kosten:53600,pvJahr:16000};
   function anlage(){const e=store.get("tb.anlage",{}),r=Object.assign({},ANLAGE_STD);if(e&&typeof e==="object")Object.keys(ANLAGE_STD).forEach(k=>{const v=+e[k];if(e[k]!=null&&isFinite(v)&&v>=0)r[k]=v});return r}
   let GELD=null, geldZeit=0, geldNr=0, geldEinteilung=store.get("tb.geldein","tag");
   // alte gespeicherte Einspeisevergütung 8,54 Rp → neuer Standard 8,2 Rp (einmalig)
@@ -4029,7 +4029,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     else if(proJahr>0&&A.kosten>0){const j=rest/proJahr, bis=new Date(Date.now()+j*365.25*864e5).getFullYear();
       prog=`Nutzen pro Jahr etwa <b>${chf0(proJahr)}</b> → Anlage bezahlt etwa <b>${bis}</b> (in rund ${de(j,j>=10?0:1)} Jahren).`}
     $("gAmort").innerHTML=`<div class="gkpi" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="k"><b>${chf0(s.tot)}</b><span>Nutzen seit ${fDay(erst)}${String(new Date(erst).getFullYear()).slice(2)}</span><em>gespart + Vergütung</em></div>`+
-      `<div class="k"><b>${chf0(A.kosten)}</b><span>Kosten Anlage</span><em>${A.kosten===ANLAGE_STD.kosten?"ungefähr":"eigener Wert"}</em></div><div class="k"><b>${de(pz,pz>=10?0:1)} %</b><span>bezahlt gemacht</span><em>noch ${chf0(rest)}</em></div></div>`+
+      `<div class="k"><b>${chf0(A.kosten)}</b><span>Kosten Anlage</span><em>${A.kosten===ANLAGE_STD.kosten?"nach Einmalvergütung":"eigener Wert"}</em></div><div class="k"><b>${de(pz,pz>=10?0:1)} %</b><span>bezahlt gemacht</span><em>noch ${chf0(rest)}</em></div></div>`+
       `<div style="height:10px;border-radius:5px;background:var(--line);margin:12px 0 8px;overflow:hidden"><div id="gAmortBalken" style="height:100%;width:${pz.toFixed(2)}%;background:var(--g1)"></div></div>`+
       `<p class="readout" style="font-family:inherit;margin:0">${prog||"Noch zu wenig Daten für eine Hochrechnung."}</p>`+
       `<p class="sub" style="font-size:.72rem;line-height:1.4;margin:6px 0 0">${wie?escH(anfGross(wie))+". ":""}Ohne Zinsen, Unterhalt, Ersatz von Wechselrichter oder Batterie und Steuerersparnis; Strompreise wie heute.</p>`;
