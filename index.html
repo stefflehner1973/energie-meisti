@@ -1118,6 +1118,7 @@ button.bsperrknopf:disabled{opacity:.5}
           <button type="button" data-g="tag" aria-pressed="true">Tage</button>
           <button type="button" data-g="woche" aria-pressed="false">Wochen</button>
           <button type="button" data-g="monat" aria-pressed="false">Monate</button>
+          <button type="button" data-g="quartal" aria-pressed="false">Quartale</button>
         </div>
       </div>
       <div class="legend" id="gLegend"></div>
@@ -1132,8 +1133,30 @@ button.bsperrknopf:disabled{opacity:.5}
       <div class="readout" id="readoutG2"></div>
     </section>
     <section class="panel">
+      <div class="histhead"><h2><span class="gilt" data-gilt="chartG3" hidden></span>Abrechnung AEW pro <span id="gEinheit3">Tag</span></h2></div>
+      <p class="sub" style="font-size:.74rem;line-height:1.4;margin:-6px 0 10px">Nur Geld, das wirklich fliesst (geschätzt) · oben: was die AEW zahlt · unten: was du der AEW zahlst · Strich: Saldo (über null = Gutschrift, unter null = Rechnung)</p>
+      <div class="legend" id="gLegend3"></div>
+      <div class="chartbox"><svg id="chartG3" viewBox="0 0 720 280" role="img" aria-label="Abrechnung AEW pro Zeitabschnitt: Vergütung positiv, Netzbezug und Gebühren negativ, Saldo"></svg></div>
+      <div class="readout" id="readoutG3"></div>
+    </section>
+    <section class="panel">
+      <div class="histhead"><h2><span class="gilt" data-gilt="chartG4" hidden></span>Stand mit der AEW seit 1. Januar</h2></div>
+      <p class="sub" style="font-size:.74rem;line-height:1.4;margin:-6px 0 10px">Saldo der Abrechnung AEW Tag für Tag zusammengezählt (geschätzt): über null bekommst du Geld zurück, unter null musst du zahlen</p>
+      <div class="chartbox"><svg id="chartG4" viewBox="0 0 720 240" role="img" aria-label="Stand mit der AEW seit 1. Januar"></svg></div>
+      <div class="readout" id="readoutG4"></div>
+    </section>
+    <section class="panel">
+      <h2><span class="gilt" data-gilt="gQTab" hidden></span>Abrechnung AEW pro Quartal</h2>
+      <p class="sub" style="font-size:.74rem;line-height:1.4;margin:-6px 0 10px">Die AEW rechnet pro Quartal ab. «Laut Rechnung» trägt Claude ein, sobald du eine Rechnung hochlädst (+ = Gutschrift, − = zu zahlen).</p>
+      <div class="gtabwrap"><table class="gtab monat" id="gQTab"></table></div>
+    </section>
+    <section class="panel">
       <h2><span class="gilt" data-gilt="gTab" hidden></span>Nach Monat</h2>
       <div class="gtabwrap"><table class="gtab monat" id="gTab"></table></div>
+    </section>
+    <section class="panel">
+      <h2><span class="gilt" data-gilt="gAmort" hidden></span>Amortisation der Anlage</h2>
+      <div id="gAmort"></div>
     </section>
     <section class="panel">
       <details id="gPreise">
@@ -1143,6 +1166,10 @@ button.bsperrknopf:disabled{opacity:.5}
         <div class="krow" style="margin-top:10px">
           <label class="kmerk" title="Gilt nur für Tage, für die Google noch keine Schätzung je Viertelstunde hat">Lokalstrom-Anteil, falls keine Schätzung <input type="number" id="gLokAnteil" min="0" max="100" step="5"> %</label>
           <button type="button" class="knopfklein ghost" id="gReset">Standardwerte</button>
+        </div>
+        <div class="krow" style="margin-top:10px">
+          <label class="kmerk" title="Was die Anlage gekostet hat (nach Abzug der Einmalvergütung). Nur für «Amortisation».">Kosten Anlage <input type="number" id="gAnlKosten" min="0" step="100" style="width:7em"> CHF</label>
+          <label class="kmerk" title="Nur für die Hochrechnung, solange noch kein ganzes Jahr Daten da ist.">PV-Ertrag pro Jahr <input type="number" id="gAnlPv" min="0" step="500" style="width:6em"> kWh</label>
         </div>
         <div class="thtrenn" style="margin-top:14px">Lokalstrom-Schätzung (Nachbarn)</div>
         <p class="hint" style="margin-top:4px">Je Viertelstunde zählt als Lokalstrom der kleinere Wert von unserer Einspeisung und dem geschätzten Bedarf der Nachbarn: Haushalt nach Standard-Tagesprofil + Wärmepumpe nach Aussentemperatur (Wetterstation, Heizgradtage). Google rechnet es für jeden Tag ab 01.11.2026.</p>
@@ -1296,7 +1323,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 14.12.26 18:46</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 15.12.26 14:31</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3736,6 +3763,14 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   const EIN_PERIODEN=[[new Date(2026,4,18).getTime(),new Date(2026,6,1).getTime(),6.00],[new Date(2026,6,1).getTime(),new Date(2026,9,1).getTime(),8.54]];
   function einFuer(t,p){const j=new Date(t).getFullYear(), e=preiseEigen();if(e[j]&&e[j].ein!==undefined)return p.ein;const x=EIN_PERIODEN.find(([a,b])=>t>=a&&t<b);return x?x[2]:p.ein}
   const LOK_AB=new Date(2026,10,1).getTime();
+  // AEW-Rechnungen für den Vergleich «laut Rechnung» (Reiter $$$, Abrechnung AEW pro Quartal; Stephan 15.12.2026):
+  // [erster Tag, letzter Tag, Betrag CHF (+ Gutschrift / − zu zahlen), Rechnungsnummer]. Claude trägt jede neue Rechnung ein (alles, was die AEW
+  // für das Quartal abrechnet: Bezug, Gebühren, Einspeisung, Lokalstrom). 1090073430 (01.01.–30.06.2026) fehlt absichtlich: Tageswerte erst ab 16.06.2026.
+  const RECHNUNGEN=[["2026-07-01","2026-09-30",409.20,"1060204327"]];
+  // Amortisation (Stephan 15.12.2026): Kosten der Anlage etwa CHF 54'000 (genauer Wert folgt), PV-Ertrag pro Jahr nur für die Hochrechnung,
+  // solange noch kein ganzes Jahr Daten da ist. Gespeichert werden nur Werte, die Stephan selbst ändert (tb.anlage).
+  const ANLAGE_STD={kosten:54000,pvJahr:16000};
+  function anlage(){const e=store.get("tb.anlage",{}),r=Object.assign({},ANLAGE_STD);if(e&&typeof e==="object")Object.keys(ANLAGE_STD).forEach(k=>{const v=+e[k];if(e[k]!=null&&isFinite(v)&&v>=0)r[k]=v});return r}
   let GELD=null, geldZeit=0, geldNr=0, geldEinteilung=store.get("tb.geldein","tag");
   // alte gespeicherte Einspeisevergütung 8,54 Rp → neuer Standard 8,2 Rp (einmalig)
   (()=>{const p=store.get("tb.preise",null);if(p&&typeof p==="object"){let ge=false;Object.keys(p).forEach(j=>{if(p[j]&&+p[j].ein===8.54){p[j].ein=8.2;ge=true}});if(ge)store.set("tb.preise",p)}})();
@@ -3804,12 +3839,12 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("gStand").textContent=fStempel(geldZeit||jetzt);
     giltSetzen("gTab",spanTage(tage[0].t,tage[tage.length-1].t));
     // Balken je Zeitabschnitt
-    const gruppe={tag:d=>mitternacht(d.t),woche:d=>wochenStart(d.t),monat:d=>new Date(new Date(d.t).getFullYear(),new Date(d.t).getMonth(),1).getTime()}[geldEinteilung];
+    const gruppe={tag:d=>mitternacht(d.t),woche:d=>wochenStart(d.t),monat:d=>new Date(new Date(d.t).getFullYear(),new Date(d.t).getMonth(),1).getTime(),quartal:d=>quartStart(d.t)}[geldEinteilung]||(d=>mitternacht(d.t));
     const map=new Map(); tage.forEach(d=>{const k=gruppe(d);if(!map.has(k))map.set(k,[]);map.get(k).push(d)});
     let perioden=[...map.entries()].sort((a,b)=>a[0]-b[0]).map(([k,l])=>Object.assign({k},summe(l)));
-    perioden=perioden.slice(-({tag:31,woche:26,monat:24}[geldEinteilung]));
-    $("gEinheit").textContent={tag:"Tag",woche:"Woche",monat:"Monat"}[geldEinteilung];
-    {const gb=perioden.length?spanTage(Math.max(perioden[0].k,tage[0].t),tage[tage.length-1].t):""; giltSetzen("chartG",gb); giltSetzen("chartG2",gb);}
+    perioden=perioden.slice(-({tag:31,woche:26,monat:24,quartal:12}[geldEinteilung]||31));
+    $("gEinheit").textContent=EINHEIT[geldEinteilung]||"Tag";
+    {const gb=perioden.length?spanTage(Math.max(perioden[0].k,tage[0].t),tage[tage.length-1].t):""; ["chartG","chartG2","chartG3"].forEach(id=>giltSetzen(id,gb));}
     const mitLok=perioden.some(p=>p.fLok>0);
     const serien=[["fSelbst","Selbst genutzt (gesparter Bezug)","var(--g1)"],["fEin","Einspeisung an AEW","var(--g2)"]].concat(mitLok?[["fLok","Lokalstrom an Nachbarn (Schätzung)","var(--g3)"]]:[]);
     $("gLegend").innerHTML=serien.map(([k,n,c])=>`<span data-hl="${k}"><i style="width:10px;height:10px;border-radius:2px;background:${c};display:inline-block"></i>${n}</span>`).join("");
@@ -3820,7 +3855,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     let g="";
     for(let v=0;v<=top+1e-9;v+=step){const y=Y(v).toFixed(1);g+=`<line x1="${Lg}" x2="${W-Rg}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${Lg-8}" y="${(+y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${v>=10||Number.isInteger(v)?Math.round(v):de(v,v<1?2:1)}</text>`}
     g+=`<text x="4" y="12" font-size="11" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">CHF</text>`;
-    const lab=p=>geldEinteilung==="tag"?(p.k===mitternacht(Date.now())?"heute":fDay(p.k)):geldEinteilung==="woche"?"KW "+kw(p.k):MONATE[new Date(p.k).getMonth()]+" "+String(new Date(p.k).getFullYear()).slice(2);
+    const lab=p=>geldEinteilung==="tag"?(p.k===mitternacht(Date.now())?"heute":fDay(p.k)):geldEinteilung==="woche"?"KW "+kw(p.k):geldEinteilung==="quartal"?quartLab(p.k):MONATE[new Date(p.k).getMonth()]+" "+String(new Date(p.k).getFullYear()).slice(2);
     const jede=Math.max(1,Math.ceil(n/(W<520?6:12)));
     perioden.forEach((p,i)=>{
       const cx=Lg+sp*i+sp/2, x=cx-bw/2; let y0=Y(0);
@@ -3834,11 +3869,15 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     g+=`<line x1="${Lg}" x2="${W-Rg}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`;
     svg.innerHTML=g; hlVerbinden($("gLegend"),svg);
     const zeig=(p,m=true,mit=true)=>{saeuleMarkieren(svg,m?perioden.indexOf(p):-1);$("readoutG").textContent=`${anfGross(lab(p))} · ${chf(p.tot)} = ${chf(p.fSelbst)} gespart (${kwhK(p.selbst)} selbst genutzt) + ${chf(p.fEin+p.fLok)} Einspeisung (${kwhK(p.ein)})`;
-      if(mit&&geldZeig[1]) geldZeig[1](p,m,false)};   // 06.11.2026: gleiche Säule im Bilanz-Diagramm mitwählen
+      if(mit) geldMit(0,p,m)};   // 06.11.2026: gleiche Säule im Bilanz-Diagramm mitwählen (seit 15.12.2026 auch in «Abrechnung AEW»)
     geldZeig[0]=zeig;
     svg.querySelectorAll(".ghit").forEach(h=>{const p=perioden[+h.dataset.i];h.addEventListener("mouseenter",()=>zeig(p));h.addEventListener("click",()=>zeig(p))});
     if(perioden.length){zeig(perioden[perioden.length-1],false); svg.onmouseleave=()=>zeig(perioden[perioden.length-1],false)}
     zeichneBilanz(perioden,lab);
+    zeichneAew(perioden,lab);
+    zeichneAewJahr(tage);
+    zeichneAewQuartale(tage);
+    zeichneAmort(tage);
     // Tabelle nach Monat
     const mm=new Map(); tage.forEach(d=>{const k=new Date(new Date(d.t).getFullYear(),new Date(d.t).getMonth(),1).getTime();if(!mm.has(k))mm.set(k,[]);mm.get(k).push(d)});
     const zeilen=[...mm.entries()].sort((a,b)=>b[0]-a[0]).map(([k,l])=>Object.assign({k},summe(l))), tot=summe(tage);
@@ -3850,10 +3889,14 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       zeilen.map(z=>zr(MONATE[new Date(z.k).getMonth()]+" "+String(new Date(z.k).getFullYear()).slice(2),z)).join("")+zr("Total",tot,"summe")+"</tbody>";
     zeichnePreise();
   }
-  const geldZeig=[null,null];   // Pro Tag ↔ Bilanz: gewählte Säule gemeinsam
+  const geldZeig=[null,null,null];   // Pro Tag ↔ Bilanz ↔ Abrechnung AEW: gewählte Säule gemeinsam
+  const geldMit=(ich,p,m)=>geldZeig.forEach((f,j)=>{if(j!==ich&&f)f(p,m,false)});
+  const EINHEIT={tag:"Tag",woche:"Woche",monat:"Monat",quartal:"Quartal"};
+  const quartStart=t=>{const d=new Date(t);return new Date(d.getFullYear(),Math.floor(d.getMonth()/3)*3,1).getTime()};
+  const quartLab=k=>{const d=new Date(k);return "Q"+(Math.floor(d.getMonth()/3)+1)+" "+String(d.getFullYear()).slice(2)};
   // Bilanz: Ertrag (gespart + Vergütung) nach oben, Kosten Netzbezug nach unten, Saldo als Strich
   function zeichneBilanz(perioden,lab){
-    $("gEinheit2").textContent={tag:"Tag",woche:"Woche",monat:"Monat"}[geldEinteilung];
+    $("gEinheit2").textContent=EINHEIT[geldEinteilung]||"Tag";
     $("gLegend2").innerHTML=`<span data-hl="ertrag"><i style="width:10px;height:10px;border-radius:2px;background:var(--g1);display:inline-block"></i>Ertrag (gespart + Vergütung)</span>`+
       `<span data-hl="kosten"><i style="width:10px;height:10px;border-radius:2px;background:var(--hot);display:inline-block"></i>Kosten Netzbezug</span>`+
       `<span data-hl="saldo"><i style="width:14px;border-top:3px solid var(--fg);display:inline-block"></i><span style="font-weight:700">Saldo</span></span>`;
@@ -3879,10 +3922,118 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     });
     g+=`<line x1="${Lg}" x2="${W-Rg}" y1="${y0}" y2="${y0}" stroke="var(--muted)"/>`;
     svg.innerHTML=g; hlVerbinden($("gLegend2"),svg);
-    const zeig=(p,m=true,mit=true)=>{if(mit&&geldZeig[0]) geldZeig[0](p,m,false); saeuleMarkieren(svg,m?perioden.indexOf(p):-1);$("readoutG2").innerHTML=`${escH(anfGross(lab(p)))} · Ertrag ${chf(p.tot)} − Netzbezug ${chf(p.fBez)} (${kwhK(p.bez)}) = <b>Saldo ${chf(p.netto)}</b>`};
+    const zeig=(p,m=true,mit=true)=>{if(mit) geldMit(1,p,m); saeuleMarkieren(svg,m?perioden.indexOf(p):-1);$("readoutG2").innerHTML=`${escH(anfGross(lab(p)))} · Ertrag ${chf(p.tot)} − Netzbezug ${chf(p.fBez)} (${kwhK(p.bez)}) = <b>Saldo ${chf(p.netto)}</b>`};
     geldZeig[1]=zeig;
     svg.querySelectorAll(".ghit2").forEach(h=>{const p=perioden[+h.dataset.i];h.addEventListener("mouseenter",()=>zeig(p));h.addEventListener("click",()=>zeig(p))});
     if(perioden.length){zeig(perioden[perioden.length-1],false); svg.onmouseleave=()=>zeig(perioden[perioden.length-1],false)}
+  }
+  // Abrechnung AEW (Stephan 15.12.2026): nur Geld, das wirklich fliesst – Vergütung Einspeisung und Lokalstrom nach oben,
+  // Kosten Netzbezug und feste Gebühren nach unten, Strich = Saldo (s.aus, wie Spalte «Auszahlung»). Gesparter Bezug zählt hier nicht.
+  function zeichneAew(perioden,lab){
+    $("gEinheit3").textContent=EINHEIT[geldEinteilung]||"Tag";
+    const mitLok=perioden.some(p=>p.fLok>0), fk=(c,n,k)=>`<span data-hl="${k}"><i style="width:10px;height:10px;border-radius:2px;background:${c};display:inline-block"></i>${n}</span>`;
+    $("gLegend3").innerHTML=fk("var(--g2)","Vergütung Einspeisung","ein")+(mitLok?fk("var(--g3)","Lokalstrom (Schätzung)","lok"):"")+fk("var(--hot)","Kosten Netzbezug","bez")+fk("var(--muted)","Gebühren (Grundpreis, Messtarif)","grund")+
+      `<span data-hl="saldo"><i style="width:14px;border-top:3px solid var(--fg);display:inline-block"></i><span style="font-weight:700">Saldo</span></span>`;
+    const svg=$("chartG3"), W=Math.round(Math.max(300,Math.min(900,svg.clientWidth||720))), H=280, Lg=44, Rg=10, Tg=22, Bg=28;
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    const hi=Math.max(0.5,...perioden.map(p=>p.fEin+p.fLok)), lo=Math.max(0.5,...perioden.map(p=>p.fBez+p.fGrund));
+    const step=niceStep(hi+lo,5), top=Math.ceil(hi/step)*step, bot=Math.ceil(lo/step)*step;
+    const Y=v=>Tg+(top-v)/(top+bot)*(H-Tg-Bg), n=perioden.length, sp=(W-Lg-Rg)/Math.max(1,n), bw=Math.max(3,Math.min(38,sp*0.7));
+    let g="";
+    for(let v=-bot;v<=top+1e-9;v+=step){const y=Y(v).toFixed(1);g+=`<line x1="${Lg}" x2="${W-Rg}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${Lg-8}" y="${(+y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${Math.abs(v)<1e-9?0:(v<0?"−":"")+(Math.abs(v)>=10||Number.isInteger(v)?Math.round(Math.abs(v)):de(Math.abs(v),Math.abs(v)<1?2:1))}</text>`}
+    g+=`<text x="4" y="12" font-size="11" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">CHF</text>`;
+    const jede=Math.max(1,Math.ceil(n/(W<520?6:12))), y0=Y(0);
+    // Teile einer Säule stapeln (r = 1 nach oben, −1 nach unten); der äusserste Teil bekommt runde Ecken
+    const stapel=(x,teile,r)=>{let a=0;const da=teile.filter(([v])=>v>0.0005);da.forEach(([v,c,k],i)=>{const ya=Y(r*a), yb=Y(r*(a+v)); a+=v; if(Math.abs(yb-ya)<=0.3) return;
+      const aussen=i===da.length-1, y1=Math.min(ya,yb), y2=Math.max(ya,yb);
+      g+=aussen?(r>0?`<path data-hl="${k}" d="M${x.toFixed(1)},${(y2-(i?0:1)).toFixed(1)} V${(y1+3).toFixed(1)} q0,-3 3,-3 H${(x+bw-3).toFixed(1)} q3,0 3,3 V${(y2-(i?0:1)).toFixed(1)} Z" fill="${c}"/>`
+        :`<path data-hl="${k}" d="M${x.toFixed(1)},${(y1+(i?0:1)).toFixed(1)} V${(y2-3).toFixed(1)} q0,3 3,3 H${(x+bw-3).toFixed(1)} q3,0 3,-3 V${(y1+(i?0:1)).toFixed(1)} Z" fill="${c}"/>`)
+        :`<rect data-hl="${k}" x="${x.toFixed(1)}" y="${(y1+(r>0||i?0:1)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,y2-y1-(i?0:1)).toFixed(1)}" fill="${c}"/>`})};
+    perioden.forEach((p,i)=>{
+      const cx=Lg+sp*i+sp/2, x=cx-bw/2;
+      g+=`<rect class="ebsel" data-i="${i}" x="${(Lg+sp*i+1).toFixed(1)}" y="${Tg}" width="${(sp-2).toFixed(1)}" height="${(H-Tg-Bg+20).toFixed(1)}" rx="5" fill="var(--muted)" opacity="0"/>`;
+      stapel(x,[[p.fEin,"var(--g2)","ein"],[p.fLok,"var(--g3)","lok"]],1);
+      stapel(x,[[p.fBez,"var(--hot)","bez"],[p.fGrund,"var(--muted)","grund"]],-1);
+      const yn=Y(p.aus).toFixed(1);
+      g+=`<g data-hl="saldo"><line x1="${(x-2).toFixed(1)}" x2="${(x+bw+2).toFixed(1)}" y1="${yn}" y2="${yn}" stroke="var(--panel)" stroke-width="5" stroke-linecap="round"/><line x1="${(x-2).toFixed(1)}" x2="${(x+bw+2).toFixed(1)}" y1="${yn}" y2="${yn}" stroke="var(--fg)" stroke-width="3" stroke-linecap="round"/></g>`;
+      g+=`<text class="ebl" data-i="${i}" data-sicht="${achsSicht(i,n,jede)?1:0}" data-f="${lab(p)==="heute"?"var(--fg)":"var(--muted)"}" x="${cx.toFixed(1)}" y="${H-Bg+17}" text-anchor="middle" font-size="11" fill="${lab(p)==="heute"?"var(--fg)":"var(--muted)"}" visibility="${achsSicht(i,n,jede)?"visible":"hidden"}" font-family="IBM Plex Mono, monospace">${achsKw(lab(p))}</text>`+achsKwVor(lab(p),i,n,jede,cx,H-Bg+17);
+      g+=`<rect class="ghit3" data-i="${i}" x="${(Lg+sp*i).toFixed(1)}" y="${Tg}" width="${sp.toFixed(1)}" height="${H-Tg-Bg}" fill="transparent"><title>${lab(p)}: ${aewText(p.aus)}</title></rect>`;
+    });
+    g+=`<line x1="${Lg}" x2="${W-Rg}" y1="${y0}" y2="${y0}" stroke="var(--muted)"/>`;
+    svg.innerHTML=g; hlVerbinden($("gLegend3"),svg);
+    const zeig=(p,m=true,mit=true)=>{if(mit) geldMit(2,p,m); saeuleMarkieren(svg,m?perioden.indexOf(p):-1);
+      $("readoutG3").innerHTML=`${escH(anfGross(lab(p)))} · Vergütung ${chf(p.fEin+p.fLok)}${p.fLok>0?` (davon Lokalstrom ${chf(p.fLok)})`:""} − Netzbezug ${chf(p.fBez)} − Gebühren ${chf(p.fGrund)} = <b>${aewText(p.aus)}</b>`};
+    geldZeig[2]=zeig;
+    svg.querySelectorAll(".ghit3").forEach(h=>{const p=perioden[+h.dataset.i];h.addEventListener("mouseenter",()=>zeig(p));h.addEventListener("click",()=>zeig(p))});
+    if(perioden.length){zeig(perioden[perioden.length-1],false); svg.onmouseleave=()=>zeig(perioden[perioden.length-1],false)}
+  }
+  // Saldo AEW in Worten: positiv = Gutschrift, negativ = zu zahlen
+  const aewText=v=>Math.abs(v)<0.005?"Saldo CHF 0.00":v>0?"Gutschrift "+chf(v):"zu zahlen "+chf(-v);
+  const chf0=v=>"CHF "+Math.round(v).toLocaleString("de-CH");
+  // Stand mit der AEW seit 1. Januar (Stephan 15.12.2026): Saldo der Abrechnung AEW Tag für Tag zusammengezählt, als Linie
+  function zeichneAewJahr(tage){
+    const svg=$("chartG4"), ro=$("readoutG4"), j0=new Date(new Date().getFullYear(),0,1).getTime();
+    const L=tage.filter(d=>d.t>=j0); let c=0; const P=L.map(d=>{const a=d.fEin+d.fLok-d.fBez-d.fGrund; c+=a; return {t:d.t,v:c,a}});
+    if(!P.length){svg.innerHTML="";ro.textContent="Noch keine Tageswerte in diesem Jahr.";giltSetzen("chartG4","");return}
+    giltSetzen("chartG4",spanTage(P[0].t,P[P.length-1].t));
+    const W=Math.round(Math.max(300,Math.min(900,svg.clientWidth||720))), H=240, Lg=52, Rg=12, Tg=18, Bg=28;
+    svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+    const mx=Math.max(0,...P.map(p=>p.v)), mn=Math.min(0,...P.map(p=>p.v)), step=niceStep(Math.max(1,mx-mn),4), top=Math.ceil(mx/step)*step, bot=Math.floor(mn/step)*step;
+    const ta=P[0].t, tb=Math.max(P[P.length-1].t,ta+864e5), X=t=>Lg+(t-ta)/(tb-ta)*(W-Lg-Rg), Y=v=>Tg+(top-v)/Math.max(step,top-bot)*(H-Tg-Bg), y0=Y(0);
+    let g=`<defs><clipPath id="g4o"><rect x="0" y="0" width="${W}" height="${y0.toFixed(1)}"/></clipPath><clipPath id="g4u"><rect x="0" y="${y0.toFixed(1)}" width="${W}" height="${(H-y0).toFixed(1)}"/></clipPath></defs>`;
+    for(let v=bot;v<=top+1e-9;v+=step){const y=Y(v).toFixed(1);g+=`<line x1="${Lg}" x2="${W-Rg}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${Lg-8}" y="${(+y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${Math.abs(v)<1e-9?0:(v<0?"−":"")+Math.round(Math.abs(v)).toLocaleString("de-CH")}</text>`}
+    g+=`<text x="4" y="12" font-size="11" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">CHF</text>`;
+    // Monatsanfänge auf der x-Achse (bei wenigen Tagen: erster und letzter Tag)
+    const ms=[]; {const d=new Date(ta); d.setDate(1); d.setHours(0,0,0,0); if(d.getTime()<ta) d.setMonth(d.getMonth()+1); for(;d.getTime()<=tb;d.setMonth(d.getMonth()+1)) ms.push(d.getTime())}
+    const jede=Math.max(1,Math.ceil(ms.length/(W<520?4:8)));
+    if(ms.length>=2) ms.forEach((t,i)=>{if(i%jede) return; const x=X(t).toFixed(1); g+=`<line x1="${x}" x2="${x}" y1="${H-Bg}" y2="${H-Bg+4}" stroke="var(--muted)"/><text x="${x}" y="${H-Bg+17}" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${MONATE[new Date(t).getMonth()]}</text>`});
+    else [P[0].t,P[P.length-1].t].filter((t,i,a)=>i===0||t!==a[0]).forEach((t,i)=>{g+=`<text x="${X(t).toFixed(1)}" y="${H-Bg+17}" text-anchor="${i?"end":"start"}" font-size="11" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${fDay(t)}</text>`});
+    const pts=P.map(p=>`${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`), fl=`M${X(P[0].t).toFixed(1)},${y0.toFixed(1)} L${pts.join(" L")} L${X(P[P.length-1].t).toFixed(1)},${y0.toFixed(1)} Z`;
+    g+=`<path d="${fl}" fill="var(--g1)" opacity=".18" clip-path="url(#g4o)"/><path d="${fl}" fill="var(--hot)" opacity=".18" clip-path="url(#g4u)"/>`;
+    g+=`<line x1="${Lg}" x2="${W-Rg}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--muted)"/>`;
+    g+=`<path class="g4linie" d="M${pts.join(" L")}" fill="none" stroke="var(--fg)" stroke-width="2" stroke-linejoin="round"/>`;
+    g+=`<line class="g4hov" x1="0" x2="0" y1="${Tg}" y2="${H-Bg}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/><circle class="g4pkt" r="4" fill="var(--fg)" cx="${X(P[P.length-1].t).toFixed(1)}" cy="${Y(P[P.length-1].v).toFixed(1)}"/>`;
+    g+=`<rect class="g4hit" x="${Lg}" y="${Tg}" width="${W-Lg-Rg}" height="${H-Tg-Bg}" fill="transparent"/>`;
+    svg.innerHTML=g;
+    const seit=P[0].t>j0?` (Daten ab ${fDay(P[0].t)})`:"";
+    const zeig=(p,m)=>{const x=X(p.t).toFixed(1), hv=svg.querySelector(".g4hov"), pk=svg.querySelector(".g4pkt");
+      hv.setAttribute("x1",x);hv.setAttribute("x2",x);hv.setAttribute("visibility",m?"visible":"hidden");pk.setAttribute("cx",x);pk.setAttribute("cy",Y(p.v).toFixed(1));
+      ro.innerHTML=`${mitternacht(p.t)===mitternacht(Date.now())?"Heute":fDay(p.t)+new Date(p.t).getFullYear()} · seit 1. Januar${seit}: <b>${aewText(p.v)}</b> · an diesem Tag ${aewText(p.a).replace(/^Saldo /,"")}`};
+    const hit=svg.querySelector(".g4hit"), naechst=e=>{const r=svg.getBoundingClientRect(), xs=(e.clientX-r.left)*W/Math.max(1,r.width);let b=P[0];P.forEach(p=>{if(Math.abs(X(p.t)-xs)<Math.abs(X(b.t)-xs))b=p});return b};
+    hit.addEventListener("mousemove",e=>zeig(naechst(e),true)); hit.addEventListener("click",e=>zeig(naechst(e),true));
+    svg.onmouseleave=()=>zeig(P[P.length-1],false); zeig(P[P.length-1],false);
+  }
+  // Abrechnung AEW pro Quartal mit Vergleich «laut Rechnung» (RECHNUNGEN; Stephan 15.12.2026)
+  function zeichneAewQuartale(tage){
+    const M=new Map(); tage.forEach(d=>{const k=quartStart(d.t);if(!M.has(k))M.set(k,[]);M.get(k).push(d)});
+    const ke=t=>{const m=/^(.*\S) (kWh|MWh)$/.exec(t);return m?`${m[1]}<span class="einh">${m[2]}</span>`:t}, kc=t=>t.replace(/^CHF /,'<span class="einh vor">CHF</span>'), kf=v=>kc(chf(v));
+    const jetzt=Date.now(), erst=tage[0].t;
+    const zeilen=[...M.entries()].sort((a,b)=>b[0]-a[0]).map(([k,l])=>{const s=summe(l), d=new Date(k), ende=new Date(d.getFullYear(),d.getMonth()+3,1).getTime();
+      const re=RECHNUNGEN.find(r=>r[0]===isoTag(k)&&r[1]===isoTag(ende-864e5)), lauf=ende>jetzt, teil=erst>k;
+      const n=quartLab(k)+(lauf?" (läuft)":teil?"*":"");
+      return `<tr><td>${n}</td><td>${ke(kwhK(s.ein))}</td><td>${kf(s.fEin+s.fLok)}</td><td>${ke(kwhK(s.bez))}</td><td>${kf(-s.fBez)}</td><td>${kf(-s.fGrund)}</td><td><b>${kf(s.aus)}</b></td>`+
+        (re?`<td title="AEW-Rechnung ${re[3]}">${kf(re[2])}</td><td${teil?' title="nicht vergleichbar: Quartal hat nicht an allen Tagen Daten"':""}>${teil?"–":kf(s.aus-re[2])}</td>`:`<td>–</td><td></td>`)+`</tr>`});
+    $("gQTab").innerHTML=`<thead><tr><th>Quartal</th><th>Eingespeist</th><th>Vergütung</th><th>Netzbezug</th><th>Kosten Bezug</th><th>Gebühren</th><th title="Vergütung − Kosten Bezug − Gebühren, geschätzt">Geschätzt</th><th>Laut Rechnung</th><th title="Geschätzt − laut Rechnung">Abweichung</th></tr></thead><tbody>${zeilen.join("")}</tbody>`+
+      (erst>quartStart(erst)?`<caption style="caption-side:bottom;text-align:left;font-size:.72rem;color:var(--muted);padding-top:6px">* Tageswerte erst ab ${fDay(erst)}${new Date(erst).getFullYear()} – Quartal unvollständig.</caption>`:"");
+    giltSetzen("gQTab",spanTage(erst,tage[tage.length-1].t));
+  }
+  // Amortisation (Stephan 15.12.2026): Nutzen seit Beginn (gespart + Vergütung) gegen die Kosten der Anlage
+  function zeichneAmort(tage){
+    const A=anlage(), s=summe(tage), erst=tage[0].t, letzt=tage[tage.length-1].t, nTage=Math.round((mitternacht(letzt)-mitternacht(erst))/864e5)+1;
+    let proJahr=null, wie="";
+    if(nTage>=365){proJahr=summe(tage.filter(d=>d.t>mitternacht(letzt)-365*864e5)).tot; wie="Nutzen der letzten 365 Tage"}
+    else if(s.pv>1){proJahr=s.tot/s.pv*A.pvJahr; wie=`grob hochgerechnet: bisher ${de(s.tot/s.pv*100,1)} Rp. Nutzen je kWh PV × ${A.pvJahr.toLocaleString("de-CH")} kWh PV pro Jahr (Annahme, unter «Preise und Annahmen» änderbar), bis ein ganzes Jahr Daten da ist`}
+    const pz=A.kosten>0?Math.min(100,s.tot/A.kosten*100):0, rest=Math.max(0,A.kosten-s.tot);
+    let prog="";
+    if(A.kosten>0&&rest<=0) prog="Die Anlage hat sich bezahlt gemacht.";
+    else if(proJahr>0&&A.kosten>0){const j=rest/proJahr, bis=new Date(Date.now()+j*365.25*864e5).getFullYear();
+      prog=`Nutzen pro Jahr etwa <b>${chf0(proJahr)}</b> → Anlage bezahlt etwa <b>${bis}</b> (in rund ${de(j,j>=10?0:1)} Jahren).`}
+    $("gAmort").innerHTML=`<div class="gkpi" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="k"><b>${chf0(s.tot)}</b><span>Nutzen seit ${fDay(erst)}${String(new Date(erst).getFullYear()).slice(2)}</span><em>gespart + Vergütung</em></div>`+
+      `<div class="k"><b>${chf0(A.kosten)}</b><span>Kosten Anlage</span><em>${A.kosten===ANLAGE_STD.kosten?"ungefähr":"eigener Wert"}</em></div><div class="k"><b>${de(pz,pz>=10?0:1)} %</b><span>bezahlt gemacht</span><em>noch ${chf0(rest)}</em></div></div>`+
+      `<div style="height:10px;border-radius:5px;background:var(--line);margin:12px 0 8px;overflow:hidden"><div id="gAmortBalken" style="height:100%;width:${pz.toFixed(2)}%;background:var(--g1)"></div></div>`+
+      `<p class="readout" style="font-family:inherit;margin:0">${prog||"Noch zu wenig Daten für eine Hochrechnung."}</p>`+
+      `<p class="sub" style="font-size:.72rem;line-height:1.4;margin:6px 0 0">${wie?escH(anfGross(wie))+". ":""}Ohne Zinsen, Unterhalt, Ersatz von Wechselrichter oder Batterie und Steuerersparnis; Strompreise wie heute.</p>`;
+    giltSetzen("gAmort",spanTage(erst,letzt));
   }
   // Energiebilanz pro Tag (Reiter Energiefluss) aus den Tageswerten
   // 15.11.2026: angeklickter Tag (fest) und Tag unter der Maus (maus) bleiben beim Neuzeichnen (Nachladen im Hintergrund) – je Diagramm
@@ -4056,6 +4207,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       i.addEventListener("change",()=>{const e=preiseEigen(),j=i.dataset.j,k=i.dataset.k,v=+i.value||0,st=(PREIS_STD[j]||{})[k];
         e[j]=e[j]||{}; if(v===st)delete e[j][k]; else e[j][k]=v; if(!Object.keys(e[j]).length)delete e[j]; store.set("tb.preise2",e);zeichneGeld()})});
     $("gLokAnteil").value=lokAnteil(); zeichneLokParam();
+    {const A=anlage(), e=store.get("tb.anlage",{})||{}; [["gAnlKosten","kosten"],["gAnlPv","pvJahr"]].forEach(([id,k])=>{const i=$(id); i.value=A[k]; i.style.fontWeight=e[k]!=null?"700":""; i.title=e[k]!=null?"selbst geändert (Standard: "+ANLAGE_STD[k]+")":""})}
   }
   const LOK_PARAM=[["lokHH","Haushalte","",1,"Anzahl Haushalte, die Lokalstrom beziehen (ohne uns)."],["lokKwh","Verbrauch je Haushalt","kWh/J",100,"Stromverbrauch pro Haushalt und Jahr, inklusive Wärmepumpe."],["lokWp","davon Wärmepumpe","kWh/J",100,"Anteil der Wärmepumpe am Jahresverbrauch. Wird nach Aussentemperatur verteilt: je kälter, desto mehr; im Sommer fast nichts."]];
   let gLokEdit=false;
@@ -4067,7 +4219,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   $("gLokSpeichern").addEventListener("click",async()=>{const p={}; document.querySelectorAll("#gLokBox input").forEach(i=>{if(i.value!=="")p[i.dataset.gl]=+i.value});
     await knopfSenden($("gLokSpeichern"),"Wird gespeichert",{aktion:"einstellungen",p},"Gespeichert – Google schätzt die Tage ab 01.11. neu (innerhalb etwa einer Stunde)","gLokMeld",UI_G)});
   $("gLokAnteil").addEventListener("change",()=>{store.set("tb.lokanteil",Math.min(100,Math.max(0,+$("gLokAnteil").value||0)));zeichneGeld()});
-  $("gReset").addEventListener("click",()=>{store.set("tb.preise2",{});store.set("tb.lokanteil",LOK_STD);$("gLokAnteil").value=LOK_STD;zeichneGeld()});
+  // Kosten Anlage / PV-Ertrag pro Jahr: gespeichert wird nur, was vom Standard abweicht
+  [["gAnlKosten","kosten"],["gAnlPv","pvJahr"]].forEach(([id,k])=>$(id).addEventListener("change",()=>{const e=store.get("tb.anlage",{})||{}, v=Math.max(0,+$(id).value||0);
+    if(v===ANLAGE_STD[k]) delete e[k]; else e[k]=v; store.set("tb.anlage",e); zeichneGeld()}));
+  $("gReset").addEventListener("click",()=>{store.set("tb.preise2",{});store.del("tb.anlage");store.set("tb.lokanteil",LOK_STD);$("gLokAnteil").value=LOK_STD;zeichneGeld()});
   document.querySelectorAll(".gsel button").forEach(b=>b.addEventListener("click",()=>{geldEinteilung=b.dataset.g;store.set("tb.geldein",geldEinteilung);
     document.querySelectorAll(".gsel button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));zeichneGeld()}));
   document.querySelectorAll(".gsel button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.g===geldEinteilung)));
