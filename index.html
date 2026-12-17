@@ -314,6 +314,7 @@ h2{font-size:1rem;margin:0 0 12px;font-weight:600}
 .thzu button.an{border-color:var(--c-wp);background:color-mix(in srgb,var(--c-wp) 10%,transparent);color:var(--c-wp)}
 .thzudat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%;box-sizing:border-box}
 .thzudat span{flex-basis:100%;font-size:.9rem}.thzudat input{font:inherit;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg);max-width:100%}
+.thzu button.leer{opacity:.45}
 .thzuhin{margin:0;font-size:.8rem;color:var(--muted)}
 .thmeld{font-size:.86rem;margin:4px 0;color:var(--fg)}.thmeld .spin,button .spin{display:inline-block;margin-right:6px;vertical-align:-2px}
 .thbetrieb{margin:10px 0 4px}
@@ -1333,7 +1334,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 17.12.26 10:30</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 17.12.26 11:00</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4786,8 +4787,34 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   function thHaltBis(th){ if(!th) return null; return th.danach&&th.danach.zeit?th.danach.zeit:th.wechsel; }
   // «Zuhause» (Stephan 17.12.2026): Tag durch Komfort (Samstag-Zeiten; nur heute / bis Datum / bis Zurücksetzen) und +1 h ab jetzt
   let zuOffen=false, zuDatumOffen=false, zuDatumWert="";
-  function zuAktiv(cth){ const z=cth&&cth.zu, j=Date.now(); if(!z||(cth.betrieb||"plan")!=="plan") return null;
-    const tag=z.tag&&(z.tag.bis===null||z.tag.bis>j)?z.tag:null, plus=z.plus>j?z.plus:null; return tag||plus?{tag,plus}:null }
+  // «+1 h / −1 h» (Stephan 17.12.2026): jeder Druck zeigt sofort; gesendet wird 2 s nach dem letzten Druck, alles in einem Auftrag
+  let zuPlusOffen=0, zuPlusUhr=null, zuPlusSendet=false;
+  const ZU_PLUS_WARTE=()=>window.TB_ZU_WARTE||2000;
+  function zuAktiv(cth){ const z=(cth&&cth.zu)||{}, j=Date.now(); if((cth&&cth.betrieb||"plan")!=="plan"&&!zuPlusOffen) return null;
+    const tag=z.tag&&(z.tag.bis===null||z.tag.bis>j)&&(cth.betrieb||"plan")==="plan"?z.tag:null; let plus=z.plus>j?z.plus:null;
+    if(zuPlusOffen){const e=Math.min((plus||j)+zuPlusOffen*36e5,j+48*36e5); plus=e>j+6e4?e:null}
+    return tag||plus?{tag,plus}:null }
+  function zuNeuZeichnen(){ zeichneThermo(true); zeichneWochenbalken() }
+  function zuPlusDruck(d){
+    const cth=(STEU&&STEU.cfg.th)||{}, z=zuAktiv(cth), j=Date.now();
+    if(d<0&&!(z&&z.plus)) return;                       // nichts mehr wegzunehmen
+    if(d>0&&z&&z.plus&&z.plus>=j+47*36e5) return;        // höchstens 48 h
+    zuPlusOffen+=d; zuNeuZeichnen();
+    const m=$("thMeld"); m.hidden=false; m.textContent="noch nicht gespeichert · wird in 2 s gespeichert";
+    clearTimeout(zuPlusUhr); zuPlusUhr=setTimeout(zuPlusSenden,ZU_PLUS_WARTE());
+  }
+  async function zuPlusSenden(){
+    zuPlusUhr=null; if(!zuPlusOffen) {const m=$("thMeld"); if(/noch nicht gespeichert/.test(m.textContent)) m.hidden=true; return}
+    if(zuPlusSendet||thLaeuft){zuPlusUhr=setTimeout(zuPlusSenden,800);return}   // ein Auftrag nach dem anderen
+    const n=zuPlusOffen, z=zuAktiv((STEU&&STEU.cfg.th)||{}), ok=z&&z.plus?"Gespeichert: Zuhause, Komfort bis "+zeitMitTag(z.plus):"Gespeichert: +1 h aufgehoben";
+    zuPlusSendet=true;
+    try{ await thSenden(null,"wird gespeichert",{aktion:"thermo",th:{zu:{plus:n}}},ok) }
+    finally{ zuPlusSendet=false; zuPlusOffen-=n; zuNeuZeichnen() }   // jetzt steht es in STEU (oder es ging nicht: gespeicherter Stand)
+  }
+  // andere Zuhause-Knöpfe: noch nicht gesendete Stunden gleich mitschicken
+  async function zuSenden(b,text,zu,ok){ clearTimeout(zuPlusUhr); zuPlusUhr=null; const n=zuPlusOffen;
+    const d=zu===null?null:Object.assign({},zu,n?{plus:n}:{});
+    try{ await thSenden(b,text,{aktion:"thermo",th:{zu:d}},ok) } finally{ zuPlusOffen-=n; if(zu===null) zuPlusOffen=0; zuNeuZeichnen() } }
   const zuDauer=g=>g.bis===null?"immer":mitternacht(g.bis-12*36e5)===mitternacht(Date.now())?"heute":"datum";
   const zeitMitTag=t=>(mitternacht(t)===mitternacht(Date.now())?"":fDay(t)+" ")+fTime(t);
   function zuText(zu){ const t=[];
@@ -4800,17 +4827,19 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const kn=(txt,klein,an,fn,id)=>{const b=document.createElement("button");b.type="button";b.className="knopfklein ghost"+(an?" an":"");if(id)b.id=id;b.innerHTML=`${esc(txt)}${klein?`<small>${esc(klein)}</small>`:""}`;b.addEventListener("click",()=>fn(b));return b};
     const r1=document.createElement("div"); r1.className="krow";
     r1.append(
-      kn("Tag durch Komfort",`Samstag-Zeiten ${sa.tag}–${sa.nacht}`,!!(zu&&zu.tag),b=>thSenden(b,"Tag durch Komfort wird gesetzt",{aktion:"thermo",th:{zu:{tag:"heute"}}},"Zuhause: Tag durch Komfort nur heute"),"thZuTag"),
-      kn("Zuhause +1 h",zu&&zu.plus?`Komfort bis ${zeitMitTag(zu.plus)} · nochmals: +1 h`:"Komfort ab jetzt 1 Stunde",!!(zu&&zu.plus),b=>thSenden(b,"+1 h wird gesetzt",{aktion:"thermo",th:{zu:{plus:1}}},"Zuhause +1 h"),"thZuPlus"),
-      kn("Zurücksetzen","normaler Zeitplan",false,b=>{zuDatumOffen=false;thSenden(b,"Zuhause wird zurückgesetzt",{aktion:"thermo",th:{zu:null}},"Zurück zum Zeitplan")},"thZuWeg"));
+      kn("Tag durch Komfort",`Samstag-Zeiten ${sa.tag}–${sa.nacht}`,!!(zu&&zu.tag),b=>zuSenden(b,"Tag durch Komfort wird gesetzt",{tag:"heute"},"Zuhause: Tag durch Komfort nur heute"),"thZuTag"),
+      kn("Zuhause +1 h",zu&&zu.plus?`Komfort bis ${zeitMitTag(zu.plus)} · nochmals: +1 h`:"Komfort ab jetzt 1 Stunde",!!(zu&&zu.plus),()=>zuPlusDruck(1),"thZuPlus"),
+      kn("−1 h","weniger",false,()=>zuPlusDruck(-1),"thZuMinus"),
+      kn("Zurücksetzen","normaler Zeitplan",false,b=>{zuDatumOffen=false;zuSenden(b,"Zuhause wird zurückgesetzt",null,"Zurück zum Zeitplan")},"thZuWeg"));
+    { const m=r1.querySelector("#thZuMinus"); m.setAttribute("aria-label","1 Stunde weniger"); if(!(zu&&zu.plus)) m.classList.add("leer") }
     d.append(r1);
     if(zu&&zu.tag){
       const du=zuDauer(zu.tag), r2=document.createElement("div"); r2.className="krow thzudauer";
       const l=document.createElement("span"); l.textContent="Tag durch gilt:";
       r2.append(l,
-        kn("nur heute","",du==="heute",b=>{zuDatumOffen=false;thSenden(b,"Nur heute wird gesetzt",{aktion:"thermo",th:{zu:{tag:"heute"}}},"Tag durch Komfort nur heute")},"thZuHeute"),
+        kn("nur heute","",du==="heute",b=>{zuDatumOffen=false;zuSenden(b,"Nur heute wird gesetzt",{tag:"heute"},"Tag durch Komfort nur heute")},"thZuHeute"),
         kn(du==="datum"?"bis "+fDay(zu.tag.bis-12*36e5):"Datum","",du==="datum",()=>{zuDatumOffen=!zuDatumOffen;zeichneThermo()},"thZuDatumKnopf"),
-        kn("bis ich zurücksetze","",du==="immer",b=>{zuDatumOffen=false;thSenden(b,"Bis Zurücksetzen wird gesetzt",{aktion:"thermo",th:{zu:{tag:"immer"}}},"Tag durch Komfort bis Zurücksetzen")},"thZuImmer"));
+        kn("bis ich zurücksetze","",du==="immer",b=>{zuDatumOffen=false;zuSenden(b,"Bis Zurücksetzen wird gesetzt",{tag:"immer"},"Tag durch Komfort bis Zurücksetzen")},"thZuImmer"));
       d.append(r2);
       if(zuDatumOffen){
         // eigenes kleines Feld mit Datumswahl (wie bei «Auswärts»; am iPhone der Kalender des Telefons) – passt immer in den Rahmen
@@ -4821,18 +4850,18 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
         inp.min=iso(Date.now()); inp.value=zuDatumWert||(du==="datum"?iso(zu.tag.bis-12*36e5):iso(Date.now()+2*864e5));
         inp.addEventListener("input",()=>{zuDatumWert=inp.value});
         const ok=kn("Übernehmen","",false,b=>{const v=inp.value; if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<iso(Date.now())){const m=$("thMeld");m.hidden=false;m.textContent="⚠ Bitte ein Datum ab heute wählen.";return}
-          zuDatumOffen=false; zuDatumWert=""; thSenden(b,"Datum wird gesetzt",{aktion:"thermo",th:{zu:{tag:v}}},"Tag durch Komfort bis "+v.split("-").reverse().slice(0,2).join(".")+".")},"thZuDatumOk");
+          zuDatumOffen=false; zuDatumWert=""; zuSenden(b,"Datum wird gesetzt",{tag:v},"Tag durch Komfort bis "+v.split("-").reverse().slice(0,2).join(".")+".")},"thZuDatumOk");
         ok.className="knopfklein";
         const ab=kn("Abbrechen","",false,()=>{zuDatumOffen=false;zuDatumWert="";zeichneThermo()});
         f.append(s,inp,ok,ab); d.append(f);
       }
     }
     const h=document.createElement("p"); h.className="thzuhin";
-    h.textContent=zu&&zu.tag&&zu.tag.bis===null?"Tag durch gilt, bis du zurücksetzt. Nach 2 Tagen kommt eine Erinnerung per Telegram, danach alle 2 Tage.":zu&&zu.tag?"Tag durch endet von selbst, danach normaler Zeitplan. «+1 h» zählt ab jetzt.":"«+1 h» zählt ab jetzt, jeder weitere Druck gibt 1 h dazu (auch über Mitternacht). Zurücksetzen nimmt alles weg.";
+    h.textContent=zu&&zu.tag&&zu.tag.bis===null?"Tag durch gilt, bis du zurücksetzt. Nach 2 Tagen kommt eine Erinnerung per Telegram, danach alle 2 Tage.":zu&&zu.tag?"Tag durch endet von selbst, danach normaler Zeitplan. «+1 h» zählt ab jetzt.":"«+1 h» zählt ab jetzt, jeder weitere Druck gibt 1 h dazu (auch über Mitternacht), «−1 h» nimmt eine weg. Schnell mehrmals drücken geht: gespeichert wird 2 s nach dem letzten Druck.";
     d.append(h); return d;
   }
-  function zeichneThermo(){
-    if(!STEU||thLaeuft) return;
+  function zeichneThermo(sofort){
+    if(!STEU||(thLaeuft&&!sofort)) return;   // sofort: Zuhause ±1 h auch während gesendet wird
     if(document.activeElement&&document.activeElement.id==="thZuDatum") return;   // Datumswahl offen: nicht neu aufbauen   // während eine Aktion läuft, Rückmeldung am Knopf stehen lassen
     const c=STEU.cfg, st=STEU.status, th=st&&st.th, aktiv=c.p.wpThermo===1;
     document.querySelectorAll("#thPanel [data-th]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.th===(aktiv?1:0))));
@@ -4858,7 +4887,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       l.innerHTML=`<span class="punkt" aria-hidden="true"></span>${n}<small>${txt}</small>`;
       if(i===2) l.addEventListener("click",()=>ausFormZeigen());
       else if(betr==="aus") l.addEventListener("click",()=>planEin(l));
-      else if(zuZeile) l.addEventListener("click",()=>thSenden(l,"Zuhause wird zurückgesetzt",{aktion:"thermo",th:{zu:null}},"Zurück zum Zeitplan"));
+      else if(zuZeile) l.addEventListener("click",()=>zuSenden(l,"Zuhause wird zurückgesetzt",null,"Zurück zum Zeitplan"));
       else if(abKnopf) l.addEventListener("click",()=>{
         if(th.quelle==="abweichung") thSenden(l,"Zurück zum Zeitplan wird gesetzt",{aktion:"thermo",th:{abw:null}},"Zurück zum Zeitplan");
         else thSenden(l,"Bleibt abgesenkt wird gesetzt",{aktion:"thermo",th:{abw:{mod:1,halten:true}}},"Bleibt abgesenkt – nächstes Vorheizen und Komfort fallen aus")});
@@ -4893,11 +4922,12 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const nx="danach" in th?(th.danach&&{zeit:th.danach.zeit,mod:th.danach.mod}):th.wechsel&&{zeit:th.wechsel,mod:th.mod===0?1:0};
     const naechst=nx&&nx.zeit?` · ${th.quelle==="auswärts"?"Komfort":MN[nx.mod]} ab ${fDay(nx.zeit)===fDay(Date.now())?"":fDay(nx.zeit)+" "}${fTime(nx.zeit)}${th.quelle==="auswärts"?" (Vorheizen)":""}`:"";
     const haltenJetzt=th.quelle==="abweichung"&&(th.halten||(cth.abw&&cth.abw.halten)), hbz=thHaltBis(th), q2=haltenJetzt?`bleibt abgesenkt bis ${fDay(hbz)} ${fTime(hbz)} – nächstes Vorheizen und Komfort fallen aus`:zu?`Zuhause: ${zuText(zu)}${th.quelle==="vorheizen"?" · Vorheizen":""}`:q;
-    $("thStatus").innerHTML=(typeof th.mod==="number"?`<b class="tc-wp">${MN[th.mod]}</b> (${q2})${naechst}<br>`:"")+`${raum} · ${soll} · WP jetzt <b>${istT}</b><br><span class="sub" style="text-transform:none;letter-spacing:0">${regel}</span>`;
+    const modAnz=zuPlusOffen&&zu&&zu.plus?0:th.mod;   // noch nicht gesendetes +1 h: gleich als Komfort zeigen
+    $("thStatus").innerHTML=(typeof th.mod==="number"?`<b class="tc-wp">${MN[modAnz]}</b> (${q2})${zuPlusOffen?"":naechst}<br>`:"")+`${raum} · ${soll} · WP jetzt <b>${istT}</b><br><span class="sub" style="text-transform:none;letter-spacing:0">${regel}</span>`;
     const ab=$("thAbw"); ab.innerHTML="";
     if((cth.betrieb||"plan")==="plan"&&typeof th.mod==="number"){
       if(zu){const t=document.createElement("span");t.className="sub";t.style.textTransform="none";t.textContent="Zuhause: "+zuText(zu);
-        const b=document.createElement("button");b.type="button";b.className="knopfklein thknopf";b.textContent="Zurücksetzen";b.addEventListener("click",()=>thSenden(b,"Zuhause wird zurückgesetzt",{aktion:"thermo",th:{zu:null}},"Zurück zum Zeitplan"));ab.append(t,b)}
+        const b=document.createElement("button");b.type="button";b.className="knopfklein thknopf";b.textContent="Zurücksetzen";b.addEventListener("click",()=>zuSenden(b,"Zuhause wird zurückgesetzt",null,"Zurück zum Zeitplan"));ab.append(t,b)}
       else if(th.quelle==="abweichung"){const t=document.createElement("span");t.className="sub";t.style.textTransform="none";t.textContent=haltenJetzt?`Bleibt abgesenkt bis ${fDay(hbz)} ${fTime(hbz)} – nächstes Vorheizen und Komfort fallen aus`:`Abweichung vom Zeitplan bis ${fDay(th.wechsel)} ${fTime(th.wechsel)}`;
         const b=document.createElement("button");b.type="button";b.className="knopfklein thknopf";b.textContent=haltenJetzt?"Zurück zum Zeitplan":"Abweichung aufheben";b.addEventListener("click",()=>thSenden(b,"Abweichung wird aufgehoben",{aktion:"thermo",th:{abw:null}},"Zurück zum Zeitplan"));ab.append(t,b)}
       else{const z=th.mod===0?1:0, b=document.createElement("button");b.type="button";b.className="knopfklein thknopf";b.textContent=`Jetzt ${MN[z]} bis zum nächsten Wechsel`;
@@ -4971,7 +5001,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     // «Zuhause»: oben (dick) was mit Zuhause gilt – Komfort orange, unten bleibt der Zeitplan (Stephan 17.12.2026)
     const zuW=zuAktiv(cth);
     if(zuW){ const vhS=(STEU&&STEU.cfg.p&&STEU.cfg.p.vorheiz)||0, ende=Math.max(zuW.plus||0,zuW.tag?(zuW.tag.bis===null?d00+NR*864e5:zuW.tag.bis):0);
-      thZuStuecke(cth,vhS,jetzt,ende).forEach(([a,b,m,v])=>dick(a,b,m===0?"var(--warm)":"var(--accent)",m===0?(v?.45:.95):.75)) }
+      thZuStuecke(Object.assign({},cth,{zu:{tag:zuW.tag,plus:zuW.plus}}),vhS,jetzt,ende).forEach(([a,b,m,v])=>dick(a,b,m===0?"var(--warm)":"var(--accent)",m===0?(v?.45:.95):.75)) }
     const nachAus=cth.abw&&cth.abw.bis>jetzt?[]:thNachAus(cth,STEU?vhAus(STEU.cfg):0).filter(([a,b])=>b>jetzt);
     nachAus.forEach(([a,b,m,v])=>{a=Math.max(a,jetzt); if(b>a) dick(a,b,"var(--warm)",v?.45:.9)});
     const abAkt=ab&&ab.bis>ab.von?ab:null, vhInfo=(()=>{const l=STEU&&STEU.cfg.lern, v=l&&l.vhAus&&l.vhAus.bis===cth.ausBis?l.vhAus:null; return v?`, Vorheizen ${dez(v.h)} h berechnet (Raum ${dez(v.raum)} °C, aussen Ø ${dez(v.ta)} °C)`:""})(), rueck=nachAus.length?` (Rückkehr ${fDay(cth.ausBis)} ${fTime(cth.ausBis)}${vhInfo||", vorher vorheizen"})`:"";
