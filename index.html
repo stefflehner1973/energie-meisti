@@ -1334,7 +1334,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 17.12.26 11:00</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 17.12.26 11:45</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3226,6 +3226,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   function zeigeReiter(r,ohneLaden){
     if(reiter!==r){   // beim Reiterwechsel alle aufgeklappten Bereiche wieder schliessen (Stephan 04.11.2026)
       document.querySelectorAll("details[open]").forEach(d=>{d.open=false});
+      zuZuklappen();   // Feld «Zuhause» im Raumthermostat (Stephan 17.12.2026)
       if($("kSchalt")&&!$("kSchalt").hidden){$("kSchalt").hidden=true;$("kPfeil").setAttribute("aria-expanded","false");$("kPfeil").textContent="▾ PIN"}
     }
     reiter=r; store.set("tb.reiter",r);
@@ -4795,6 +4796,14 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(zuPlusOffen){const e=Math.min((plus||j)+zuPlusOffen*36e5,j+48*36e5); plus=e>j+6e4?e:null}
     return tag||plus?{tag,plus}:null }
   function zuNeuZeichnen(){ zeichneThermo(true); zeichneWochenbalken() }
+  // Feld «Zuhause» wieder zuklappen (Stephan 17.12.2026): nach 30 s ohne Tippen darin, beim Tippen ausserhalb, beim Reiterwechsel.
+  // Noch nicht gesendete ±1 h werden trotzdem gespeichert (eigene Uhr).
+  let zuZuUhr=null; const ZU_ZU_MS=()=>window.TB_ZU_ZU||30000;
+  function zuZuklappen(){ clearTimeout(zuZuUhr); zuZuUhr=null; if(!zuOffen) return; zuOffen=false; zuDatumOffen=false; zuDatumWert=""; if(STEU) zeichneThermo(true) }
+  function zuZuUhrNeu(){ clearTimeout(zuZuUhr); zuZuUhr=zuOffen?setTimeout(()=>{ const a=document.activeElement; if(a&&a.id==="thZuDatum"){zuZuUhrNeu();return} zuZuklappen() },ZU_ZU_MS()):null }
+  const zuImFeld=e=>!!(e&&e.closest&&e.closest("#thZu,#thZuKnopf"));
+  document.addEventListener("pointerdown",e=>{ if(!zuOffen) return; if(zuImFeld(e.target)) zuZuUhrNeu(); else zuZuklappen() },true);
+  ["keydown","input"].forEach(a=>document.addEventListener(a,e=>{ if(zuOffen&&zuImFeld(e.target)) zuZuUhrNeu() },true));
   function zuPlusDruck(d){
     const cth=(STEU&&STEU.cfg.th)||{}, z=zuAktiv(cth), j=Date.now();
     if(d<0&&!(z&&z.plus)) return;                       // nichts mehr wegzunehmen
@@ -4905,7 +4914,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     { // «Zuhause» unter «Auswärts»: antippen klappt die Knöpfe auf (Stephan 17.12.2026)
       const zl=document.createElement("button"); zl.type="button"; zl.id="thZuKnopf"; zl.className="thmod klick"+(zu?" an":""); zl.setAttribute("aria-expanded",String(zuOffen));
       zl.innerHTML=`<span class="punkt" aria-hidden="true"></span>Zuhause<small>${zu?"gilt jetzt: "+esc(zuText(zu)):"antippen: Tag durch Komfort oder +1 h"}</small>`;
-      zl.addEventListener("click",()=>{zuOffen=!zuOffen; if(!zuOffen) zuDatumOffen=false; zeichneThermo()});
+      zl.addEventListener("click",()=>{zuOffen=!zuOffen; if(!zuOffen) zuDatumOffen=false; zuZuUhrNeu(); zeichneThermo(true)});
       box.append(zl,document.createElement("span"));
       const alt=$("thZu"); if(alt) alt.remove();
       if(zuOffen) box.after(zuPanel(zu,cth));   // unter den Zeilen (nicht im Raster: das ist am Handy breiter als der Rahmen)
