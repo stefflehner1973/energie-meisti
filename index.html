@@ -1323,7 +1323,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 17.12.26 09:00</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 17.12.26 09:20</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4753,6 +4753,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   function pinHinweis(ui){const d=$("pinHinweis"); if(!d||d.open) return;
     d.onclose=()=>{$(ui.box).scrollIntoView({block:"center"}); $(ui.pin).focus({preventScroll:true})};
     try{d.showModal()}catch(e){}}
+  // «bleibt abgesenkt»: anschreiben, wann tatsächlich wieder etwas anderes gilt (nächstes Vorheizen), nicht das interne Ende der Abweichung –
+  // danach wäre ja nach Zeitplan ohnehin abgesenkt (Stephan 17.12.2026)
+  function thHaltBis(th){ if(!th) return null; return th.danach&&th.danach.zeit?th.danach.zeit:th.wechsel; }
   function zeichneThermo(){
     if(!STEU||thLaeuft) return;   // während eine Aktion läuft, Rückmeldung am Knopf stehen lassen
     const c=STEU.cfg, st=STEU.status, th=st&&st.th, aktiv=c.p.wpThermo===1;
@@ -4767,9 +4770,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       const l=document.createElement("button");l.type="button";l.className="thmod klick"+(i===mod?" an":"");
       // «bleibt abgesenkt» (Stephan 17.12.2026): Abgesenkt antippen, während nach Zeitplan abgesenkt ist → nächstes Vorheizen und Komfort fallen aus;
       // nochmals antippen (oder während einer anderen Abweichung nach Abgesenkt) → zurück zum Zeitplan
-      const halten=!!(th&&th.quelle==="abweichung"&&(th.halten||(cth.abw&&cth.abw.halten))), abKnopf=betr==="plan"&&i===1&&mod===1&&th&&(th.quelle==="zeitplan"||th.quelle==="abweichung");
+      const halten=!!(th&&th.quelle==="abweichung"&&(th.halten||(cth.abw&&cth.abw.halten))), abKnopf=betr==="plan"&&i===1&&mod===1&&th&&(th.quelle==="zeitplan"||th.quelle==="abweichung"), hb=thHaltBis(th);
       let txt=i===mod?"gilt jetzt":"&nbsp;";
-      if(abKnopf) txt=halten?"bleibt abgesenkt bis "+fDay(th.wechsel)+" "+fTime(th.wechsel)+" · antippen: zurück zum Zeitplan":th.quelle==="abweichung"?"gilt jetzt · antippen: zurück zum Zeitplan":"gilt jetzt · antippen: nächstes Komfort auslassen";
+      if(abKnopf) txt=halten?"bleibt abgesenkt bis "+fDay(hb)+" "+fTime(hb)+" · antippen: zurück zum Zeitplan":th.quelle==="abweichung"?"gilt jetzt · antippen: zurück zum Zeitplan":"gilt jetzt · antippen: nächstes Komfort auslassen";
       else if(knopf) txt=th&&th.quelle==="abweichung"?"antippen: zurück zum Zeitplan":"antippen: bis zum nächsten Wechsel";
       else if(i<2&&betr==="aus") txt="antippen: zurück zum Zeitplan";
       else if(i===2) txt=i===mod?"gilt jetzt"+(cth.ausBis?" bis "+fDay(cth.ausBis)+" "+fTime(cth.ausBis):" bis du zurückstellst"):"antippen: Rückkehr wählen";
@@ -4801,11 +4804,11 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     // nächster echter Wechsel («danach», Google-Skript ab Stand 50); bei älterem Skript wie bisher «wechsel»
     const nx="danach" in th?(th.danach&&{zeit:th.danach.zeit,mod:th.danach.mod}):th.wechsel&&{zeit:th.wechsel,mod:th.mod===0?1:0};
     const naechst=nx&&nx.zeit?` · ${th.quelle==="auswärts"?"Komfort":MN[nx.mod]} ab ${fDay(nx.zeit)===fDay(Date.now())?"":fDay(nx.zeit)+" "}${fTime(nx.zeit)}${th.quelle==="auswärts"?" (Vorheizen)":""}`:"";
-    const haltenJetzt=th.quelle==="abweichung"&&(th.halten||(cth.abw&&cth.abw.halten)), q2=haltenJetzt?`bleibt abgesenkt bis ${fDay(th.wechsel)} ${fTime(th.wechsel)} – nächstes Vorheizen und Komfort fallen aus`:q;
+    const haltenJetzt=th.quelle==="abweichung"&&(th.halten||(cth.abw&&cth.abw.halten)), hbz=thHaltBis(th), q2=haltenJetzt?`bleibt abgesenkt bis ${fDay(hbz)} ${fTime(hbz)} – nächstes Vorheizen und Komfort fallen aus`:q;
     $("thStatus").innerHTML=(typeof th.mod==="number"?`<b class="tc-wp">${MN[th.mod]}</b> (${q2})${naechst}<br>`:"")+`${raum} · ${soll} · WP jetzt <b>${istT}</b><br><span class="sub" style="text-transform:none;letter-spacing:0">${regel}</span>`;
     const ab=$("thAbw"); ab.innerHTML="";
     if((cth.betrieb||"plan")==="plan"&&typeof th.mod==="number"){
-      if(th.quelle==="abweichung"){const t=document.createElement("span");t.className="sub";t.style.textTransform="none";t.textContent=haltenJetzt?`Bleibt abgesenkt bis ${fDay(th.wechsel)} ${fTime(th.wechsel)} – nächstes Vorheizen und Komfort fallen aus`:`Abweichung vom Zeitplan bis ${fDay(th.wechsel)} ${fTime(th.wechsel)}`;
+      if(th.quelle==="abweichung"){const t=document.createElement("span");t.className="sub";t.style.textTransform="none";t.textContent=haltenJetzt?`Bleibt abgesenkt bis ${fDay(hbz)} ${fTime(hbz)} – nächstes Vorheizen und Komfort fallen aus`:`Abweichung vom Zeitplan bis ${fDay(th.wechsel)} ${fTime(th.wechsel)}`;
         const b=document.createElement("button");b.type="button";b.className="knopfklein thknopf";b.textContent=haltenJetzt?"Zurück zum Zeitplan":"Abweichung aufheben";b.addEventListener("click",()=>thSenden(b,"Abweichung wird aufgehoben",{aktion:"thermo",th:{abw:null}},"Zurück zum Zeitplan"));ab.append(t,b)}
       else{const z=th.mod===0?1:0, b=document.createElement("button");b.type="button";b.className="knopfklein thknopf";b.textContent=`Jetzt ${MN[z]} bis zum nächsten Wechsel`;
         b.addEventListener("click",()=>thSenden(b,`Jetzt ${MN[z]} wird gesetzt`,{aktion:"thermo",th:{abw:{mod:z}}},`Jetzt ${MN[z]} bis zum nächsten Wechsel`));ab.append(b)}
@@ -4862,7 +4865,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       if(e>24) stueck(row+1,0,e-24,"var(--warm)",.9)}
     // Laufende Abweichung / Auswärts: oben (dick) was tatsächlich gilt, unten (dünn) bleibt der Zeitplan sichtbar
     const cth=(STEU&&STEU.cfg&&STEU.cfg.th)||{}, jetzt=Date.now(); let ab=null;
-    if(cth.abw&&cth.abw.bis>jetzt) ab={von:jetzt,bis:cth.abw.bis,mod:cth.abw.mod};
+    if(cth.abw&&cth.abw.bis>jetzt) ab={von:jetzt,bis:cth.abw.halten?Math.max(cth.abw.bis,thHaltBis(STEU.status&&STEU.status.th)||0):cth.abw.bis,mod:cth.abw.mod};
     else if(cth.betrieb==="aus") ab={von:jetzt,bis:cth.ausBis?cth.ausBis-vhAus(STEU.cfg)*3600e3:jetzt+7*864e5,mod:2};
     const dick=(von,bis,f,op)=>{ const hoch=Math.round(lane*.62);
       for(let d0=mitternacht(von);d0<Math.min(bis,d00+NR*864e5);d0=mitternacht(d0+36e5*30)){
