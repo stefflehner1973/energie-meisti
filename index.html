@@ -1323,7 +1323,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 15.12.26 15:26</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 17.12.26 09:00</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -1670,7 +1670,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       // laufende Abweichung / Auswärts darüberlegen
       const jetzt=Date.now(); let ab=null;
       if(th.betrieb==="aus"){const v=setzZeit(/Raumthermostat: auswärts/i); ab={von:v||jetzt,bis:th.ausBis?th.ausBis-vhAus(c)*36e5:Infinity,mod:2}}
-      else if(th.abw&&th.abw.bis>jetzt){const v=setzZeit(/Seite: Jetzt (Komfort|zu Hause|abgesenkt)/i); ab={von:v||jetzt,bis:th.abw.bis,mod:th.abw.mod}}
+      else if(th.abw&&th.abw.bis>jetzt){const v=setzZeit(/Seite: (Jetzt (Komfort|zu Hause|abgesenkt)|Bleibt abgesenkt)/i); ab={von:v||jetzt,bis:th.abw.bis,mod:th.abw.mod}}
       if(!ab) return voll;
       const res=[]; voll.forEach(([a,b,m,v])=>{ if(b<=ab.von||a>=ab.bis){res.push([a,b,m,v]);return}
         if(a<ab.von) res.push([a,ab.von,m,v]); if(b>ab.bis) res.push([ab.bis,b,m,v]) });
@@ -4765,13 +4765,20 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     TH_SOLL.forEach(([k,n],i)=>{
       const betr=cth.betrieb||"plan", imPlan=betr==="plan"&&i<2&&mod>=0&&mod<2, knopf=imPlan&&i!==mod;   // Komfort / Abgesenkt antippen = bis zum nächsten Wechsel
       const l=document.createElement("button");l.type="button";l.className="thmod klick"+(i===mod?" an":"");
+      // «bleibt abgesenkt» (Stephan 17.12.2026): Abgesenkt antippen, während nach Zeitplan abgesenkt ist → nächstes Vorheizen und Komfort fallen aus;
+      // nochmals antippen (oder während einer anderen Abweichung nach Abgesenkt) → zurück zum Zeitplan
+      const halten=!!(th&&th.quelle==="abweichung"&&(th.halten||(cth.abw&&cth.abw.halten))), abKnopf=betr==="plan"&&i===1&&mod===1&&th&&(th.quelle==="zeitplan"||th.quelle==="abweichung");
       let txt=i===mod?"gilt jetzt":"&nbsp;";
-      if(knopf) txt=th&&th.quelle==="abweichung"?"antippen: zurück zum Zeitplan":"antippen: bis zum nächsten Wechsel";
+      if(abKnopf) txt=halten?"bleibt abgesenkt bis "+fDay(th.wechsel)+" "+fTime(th.wechsel)+" · antippen: zurück zum Zeitplan":th.quelle==="abweichung"?"gilt jetzt · antippen: zurück zum Zeitplan":"gilt jetzt · antippen: nächstes Komfort auslassen";
+      else if(knopf) txt=th&&th.quelle==="abweichung"?"antippen: zurück zum Zeitplan":"antippen: bis zum nächsten Wechsel";
       else if(i<2&&betr==="aus") txt="antippen: zurück zum Zeitplan";
       else if(i===2) txt=i===mod?"gilt jetzt"+(cth.ausBis?" bis "+fDay(cth.ausBis)+" "+fTime(cth.ausBis):" bis du zurückstellst"):"antippen: Rückkehr wählen";
       l.innerHTML=`<span class="punkt" aria-hidden="true"></span>${n}<small>${txt}</small>`;
       if(i===2) l.addEventListener("click",()=>ausFormZeigen());
       else if(betr==="aus") l.addEventListener("click",()=>planEin(l));
+      else if(abKnopf) l.addEventListener("click",()=>{
+        if(th.quelle==="abweichung") thSenden(l,"Zurück zum Zeitplan wird gesetzt",{aktion:"thermo",th:{abw:null}},"Zurück zum Zeitplan");
+        else thSenden(l,"Bleibt abgesenkt wird gesetzt",{aktion:"thermo",th:{abw:{mod:1,halten:true}}},"Bleibt abgesenkt – nächstes Vorheizen und Komfort fallen aus")});
       else if(imPlan) l.addEventListener("click",()=>{ if(i===mod){const m=$("thMeld");m.hidden=false;m.textContent=`✓ ${n} gilt bereits.`;setTimeout(()=>{if(m.textContent===`✓ ${n} gilt bereits.`)m.hidden=true},4000);return}
         if(th.quelle==="abweichung") thSenden(l,"Abweichung wird aufgehoben",{aktion:"thermo",th:{abw:null}},"Zurück zum Zeitplan");   // das andere ist der Zeitplan
         else thSenden(l,`Jetzt ${n} wird gesetzt`,{aktion:"thermo",th:{abw:{mod:i}}},`Jetzt ${n} bis zum nächsten Wechsel`)});
@@ -4794,11 +4801,12 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     // nächster echter Wechsel («danach», Google-Skript ab Stand 50); bei älterem Skript wie bisher «wechsel»
     const nx="danach" in th?(th.danach&&{zeit:th.danach.zeit,mod:th.danach.mod}):th.wechsel&&{zeit:th.wechsel,mod:th.mod===0?1:0};
     const naechst=nx&&nx.zeit?` · ${th.quelle==="auswärts"?"Komfort":MN[nx.mod]} ab ${fDay(nx.zeit)===fDay(Date.now())?"":fDay(nx.zeit)+" "}${fTime(nx.zeit)}${th.quelle==="auswärts"?" (Vorheizen)":""}`:"";
-    $("thStatus").innerHTML=(typeof th.mod==="number"?`<b class="tc-wp">${MN[th.mod]}</b> (${q})${naechst}<br>`:"")+`${raum} · ${soll} · WP jetzt <b>${istT}</b><br><span class="sub" style="text-transform:none;letter-spacing:0">${regel}</span>`;
+    const haltenJetzt=th.quelle==="abweichung"&&(th.halten||(cth.abw&&cth.abw.halten)), q2=haltenJetzt?`bleibt abgesenkt bis ${fDay(th.wechsel)} ${fTime(th.wechsel)} – nächstes Vorheizen und Komfort fallen aus`:q;
+    $("thStatus").innerHTML=(typeof th.mod==="number"?`<b class="tc-wp">${MN[th.mod]}</b> (${q2})${naechst}<br>`:"")+`${raum} · ${soll} · WP jetzt <b>${istT}</b><br><span class="sub" style="text-transform:none;letter-spacing:0">${regel}</span>`;
     const ab=$("thAbw"); ab.innerHTML="";
     if((cth.betrieb||"plan")==="plan"&&typeof th.mod==="number"){
-      if(th.quelle==="abweichung"){const t=document.createElement("span");t.className="sub";t.style.textTransform="none";t.textContent=`Abweichung vom Zeitplan bis ${fDay(th.wechsel)} ${fTime(th.wechsel)}`;
-        const b=document.createElement("button");b.type="button";b.className="knopfklein thknopf";b.textContent="Abweichung aufheben";b.addEventListener("click",()=>thSenden(b,"Abweichung wird aufgehoben",{aktion:"thermo",th:{abw:null}},"Zurück zum Zeitplan"));ab.append(t,b)}
+      if(th.quelle==="abweichung"){const t=document.createElement("span");t.className="sub";t.style.textTransform="none";t.textContent=haltenJetzt?`Bleibt abgesenkt bis ${fDay(th.wechsel)} ${fTime(th.wechsel)} – nächstes Vorheizen und Komfort fallen aus`:`Abweichung vom Zeitplan bis ${fDay(th.wechsel)} ${fTime(th.wechsel)}`;
+        const b=document.createElement("button");b.type="button";b.className="knopfklein thknopf";b.textContent=haltenJetzt?"Zurück zum Zeitplan":"Abweichung aufheben";b.addEventListener("click",()=>thSenden(b,"Abweichung wird aufgehoben",{aktion:"thermo",th:{abw:null}},"Zurück zum Zeitplan"));ab.append(t,b)}
       else{const z=th.mod===0?1:0, b=document.createElement("button");b.type="button";b.className="knopfklein thknopf";b.textContent=`Jetzt ${MN[z]} bis zum nächsten Wechsel`;
         b.addEventListener("click",()=>thSenden(b,`Jetzt ${MN[z]} wird gesetzt`,{aktion:"thermo",th:{abw:{mod:z}}},`Jetzt ${MN[z]} bis zum nächsten Wechsel`));ab.append(b)}
     }
@@ -4872,7 +4880,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const abAkt=ab&&ab.bis>ab.von?ab:null, vhInfo=(()=>{const l=STEU&&STEU.cfg.lern, v=l&&l.vhAus&&l.vhAus.bis===cth.ausBis?l.vhAus:null; return v?`, Vorheizen ${dez(v.h)} h berechnet (Raum ${dez(v.raum)} °C, aussen Ø ${dez(v.ta)} °C)`:""})(), rueck=nachAus.length?` (Rückkehr ${fDay(cth.ausBis)} ${fTime(cth.ausBis)}${vhInfo||", vorher vorheizen"})`:"";
     $("thWocheAbw").hidden=!abAkt&&!nachAus.length;
     const klein=t=>`<span style="font-size:.82em">${t}</span>`;
-    if(abAkt) $("thWocheAbw").innerHTML=`${["Jetzt Komfort","Jetzt Abgesenkt","Auswärts"][abAkt.mod]} bis ${abAkt.bis-jetzt>6*864e5&&!cth.ausBis?"du zurückstellst":fDay(abAkt.bis)+" "+fTime(abAkt.bis)}${klein((abAkt.mod===2?rueck:"")+": oben (dick) gilt jetzt, unten (dünn) wäre der Zeitplan.")}`;
+    if(abAkt) $("thWocheAbw").innerHTML=`${abAkt.mod===1&&cth.abw&&cth.abw.halten?"Bleibt abgesenkt (nächstes Vorheizen und Komfort fallen aus)":["Jetzt Komfort","Jetzt Abgesenkt","Auswärts"][abAkt.mod]} bis ${abAkt.bis-jetzt>6*864e5&&!cth.ausBis?"du zurückstellst":fDay(abAkt.bis)+" "+fTime(abAkt.bis)}${klein((abAkt.mod===2?rueck:"")+": oben (dick) gilt jetzt, unten (dünn) wäre der Zeitplan.")}`;
     else if(nachAus.length) $("thWocheAbw").innerHTML=`Vorheizen bis zur Rückkehr ${fDay(cth.ausBis)} ${fTime(cth.ausBis)}${klein(vhInfo+", danach normaler Zeitplan: oben (dick) gilt jetzt, unten (dünn) wäre der Zeitplan.")}`;
     { // gestern und heute bis jetzt: tatsächlicher Verlauf (mitgeschrieben), nicht neu gerechnet
       const mo=d00;
