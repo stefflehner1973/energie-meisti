@@ -1334,7 +1334,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 21.12.26 16:12</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 21.12.26 22:15</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -2080,6 +2080,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   /* ---------- Mobile Alerts ---------- */
   const sCol=i=>`var(--s${i%6+1})`;
   let maInfo=[];
+  // 21.12.2026 (Stephan): Die Station im Schlafzimmer empfängt denselben Aussenfühler wie die Wetterstation. «Aussen» (zweiter
+  // Fühler) darum nur von der Wetterstation zeigen – in Kacheln, Verlauf und Warnungen.
+  const maAussen=id=>String(id||"").toUpperCase().replace(/:2$/,"")==="074C399C4513";
   // kleine Symbole je nach Sensorname (Strichzeichnungen, Farbe der Schrift)
   const MA_ICO={
     haus:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
@@ -2106,7 +2109,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     {const neu=Math.max(0,...list.map(x=>x.zeit||0)); $("maStand").textContent=neu?fStempel(neu):"";}
     // zweiter Fühler (z. B. Aussenfühler der Wetterstation) als eigene Kachel, gleiche Reihenfolge wie im Verlauf
     const kacheln=[]; list.forEach(x=>{kacheln.push(Object.assign({},x,{t2:undefined}));
-      if(typeof x.t2==="number") kacheln.push({id:x.id+":2",name:"Aussen",t1:x.t2,h:x.h2,zeit:x.zeit,lowbat:x.lowbat})});
+      if(typeof x.t2==="number"&&maAussen(x.id)) kacheln.push({id:x.id+":2",name:"Aussen",t1:x.t2,h:x.h2,zeit:x.zeit,lowbat:x.lowbat})});
     kacheln.forEach((x,i)=>{
       const d=document.createElement("div"); d.className="matile";
       { const roh=String(x.id||""), zwei=/:2$/.test(roh); d.dataset.mwk=roh.replace(/:2$/,"").toUpperCase()+(zwei?"_t2":"_t1"); if(typeof x.t1==="number") d.dataset.wert=x.t1; }
@@ -2372,7 +2375,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     CH.temp.series=toSeries(v.temp&&v.temp.rows);
     CH.boiler.series=toSeries(v.boiler&&v.boiler.rows);
     CH.wp.series=toSeries(v.wp&&v.wp.rows);
-    MA.lines=(v.ma||[]).map((x,i)=>({name:x.name||x.id,col:sCol(i),series:toSeries(x.rows)}));
+    MA.lines=(v.ma||[]).filter(x=>!/:2$/.test(x.id)||maAussen(x.id)).map((x,i)=>({name:x.name||x.id,col:sCol(i),series:toSeries(x.rows)}));
     const fr=(v.fronius&&v.fronius.rows)||[];
     const spalte=k=>fr.filter(r=>typeof r[k]==="number").map(r=>({t:r[0],v:r[k],mn:r[k],mx:r[k]}));
     // dünnere, leicht transparente Linien (PV als Fläche, Netz gestrichelt), damit übereinanderliegende Kurven sichtbar bleiben
@@ -5139,7 +5142,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     let h=`<span class="k">Sensor</span><span class="k">Min °C</span><span class="k">Max °C</span><span class="k">Dauer min</span>`;
     let nr=0;   // gleiche Reihenfolge und Farben wie Kacheln und Verlauf (Aussen = eigene Farbe)
     d.sensoren.forEach(x=>["t1","t2"].forEach(kan=>{
-      if(kan==="t2"&&x.t2===null) return; const col=sCol(nr++);
+      if(kan==="t2"&&(x.t2===null||!maAussen(x.id))) return; const col=sCol(nr++);
       const key=x.id+"_"+kan, c=cfg[key]||{}, wert=x[kan], hat=c.min!=null||c.max!=null;
       const st=seit[key]?`<small class="aus">ausserhalb seit ${fTime(seit[key])}</small>`:`<small>${wert!==null?dez(wert)+" °C":"–"}${hat?" · im Bereich":""}</small>`;
       const f=(feld,v,step)=>`<input type="number" step="${step}" min="-100000" data-mw="${key}" data-feld="${feld}" value="${v!=null?v:""}" aria-label="${esc(x.name)} ${feld}">`;
