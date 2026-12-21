@@ -1334,7 +1334,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 17.12.26 11:45</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 21.12.26 15:18</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4380,7 +4380,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
          seit 09.11.2026 aus den letzten 28 Tagen ohne «auswärts» (vorher fest 16 °C, ältere Antworten ohne heizgrenze → 16 °C);
          verteilt auf die freien Zeiten der Steuerung (Automatik), sonst nach dem gemessenen Stundenprofil.
      Boiler: Temperatur wird mitgerechnet (Abkühlung pro Stunde, Aufheizen mit Überschuss, wenn die Batterie voll ist
-         und der Boiler nicht gesperrt ist); vor dem Heimkommen „Boiler MANUELL“, falls unter dem Minimum. */
+         und der Boiler nicht gesperrt ist); vor dem Heimkommen „Boiler MANUELL“, falls unter dem Minimum.
+     Batterie: entlädt nur bis zur Reserve am Fronius (LM.batt.reserve, von Google aus den Messwerten; Stephan 21.12.2026). */
   let LM=null, lmZeit=0, lmLaedt=false, aktLetzt=null;
   const BOILER_KWH_PRO_K=0.5, BOILER_P_STD=5100, WP_K_STD=2.0, BATT_LADE_MAX=10000;   // Boiler: gemessen 0,5 kWh pro Kelvin am Fühler (aussen oben am Boiler, nicht Wassertemperatur) und 5,1 kW Heizleistung (Auswertung 26.10.2026); WP-Annahme bis genug Messtage
   async function ladeLastmodell(neu){
@@ -4434,6 +4435,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     let tb=aktLetzt&&aktLetzt.temp&&typeof aktLetzt.temp.t==="number"?aktLetzt.temp.t:null;
     const gesperrt=!!(aktLetzt&&aktLetzt.k14&&aktLetzt.k14.a&&aktLetzt.k14.a[0]===1);
     const boost={};   // Ankunft → schon eingeplant
+    // Untergrenze: Reserve des Fronius (Google lastmodell batt.reserve, seit 21.12.2026; aus den Messwerten, ältere Antworten ohne → 0 %)
+    const unten=Math.min(soc,(LM&&LM.batt&&LM.batt.reserve)||0)/100*cap;
     let e=soc/100*cap; const pts=[[t0,soc,0,0,tb]];
     for(let t=t0;t<ende;t+=schritt){
       const tm=t+schritt/2, s=szenarioBei(tm), dt=Math.min(schritt,ende-t)/36e5, d=tm<m0+864e5?tage[0]:tage[1];
@@ -4445,7 +4448,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
         if(s.art==="heim"&&s.ankunft&&tm>=s.ankunft-60*6e4&&tm<s.ankunft&&(boost[s.ankunft]||tb<minB)){boost[s.ankunft]=true; b=pmax; tb+=pmax/1000*dt/BOILER_KWH_PRO_K}
       }
       const last=g+w+b; let ueber=pv(tm)-last, laden=Math.max(-8000,Math.min(BATT_LADE_MAX,ueber));
-      const neu=Math.min(cap,Math.max(0,e+laden*dt/1000));
+      const neu=Math.min(cap,Math.max(unten,e+laden*dt/1000));
       // Überschuss, der nicht mehr in die Batterie passt: heizt den Boiler (Fronius-Lastmanagement), falls nicht gesperrt
       const rest=ueber>0?ueber*dt/1000-(neu-e):0;
       if(rest>0&&!gesperrt&&tb!=null&&tb<75){const kw=Math.min(rest/dt,pmax/1000); tb+=kw*dt/BOILER_KWH_PRO_K}
