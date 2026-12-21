@@ -1334,7 +1334,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 21.12.26 15:18</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 21.12.26 16:12</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4823,6 +4823,21 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     try{ await thSenden(null,"wird gespeichert",{aktion:"thermo",th:{zu:{plus:n}}},ok) }
     finally{ zuPlusSendet=false; zuPlusOffen-=n; zuNeuZeichnen() }   // jetzt steht es in STEU (oder es ging nicht: gespeicherter Stand)
   }
+  // Seite verlassen (App/Tab weg, Seite zu) während ±1 h noch nicht gesendet ist (Stephan 21.12.2026, Code-Check): sofort senden,
+  // mit keepalive, damit der Auftrag auch beim Schliessen noch rausgeht. Nur mit gemerktem PIN (ohne PIN kann ohnehin nichts gesendet werden).
+  // Zurück auf der Seite: Stand der Steuerung neu holen (zeigt dann, was Google gespeichert hat).
+  let zuWegGesendet=false;
+  function zuPlusSofort(){
+    if(!zuPlusUhr||!zuPlusOffen||zuPlusSendet||thLaeuft) return;
+    const pin=pinGemerkt(); if(!pin||!cfg.histurl||!cfg.histurl.trim()) return;
+    clearTimeout(zuPlusUhr); zuPlusUhr=null; const n=zuPlusOffen;
+    try{ fetch(cfg.histurl.trim(),{method:"POST",keepalive:true,body:JSON.stringify({art:"steuerung",token:cfg.histtok,pin,aktion:"thermo",th:{zu:{plus:n}}})}).catch(()=>{}) }catch(e){ return }
+    zuPlusOffen-=n; zuWegGesendet=true;
+    const m=$("thMeld"); if(/noch nicht gespeichert/.test(m.textContent)){ m.textContent="✓ beim Verlassen der Seite gespeichert"; }
+  }
+  window.addEventListener("pagehide",zuPlusSofort);
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden) zuPlusSofort();
+    else if(zuWegGesendet){ zuWegGesendet=false; Promise.resolve(ladeSteuerung(true,true)).then(()=>zuNeuZeichnen()).catch(()=>{}) } });
   // andere Zuhause-Knöpfe: noch nicht gesendete Stunden gleich mitschicken
   async function zuSenden(b,text,zu,ok){ clearTimeout(zuPlusUhr); zuPlusUhr=null; const n=zuPlusOffen;
     const d=zu===null?null:Object.assign({},zu,n?{plus:n}:{});
