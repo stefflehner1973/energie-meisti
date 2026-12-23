@@ -1383,7 +1383,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 21:33</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 22:37</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4972,6 +4972,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(!bstEdit&&z){$("bstMin").value=z.min??"";$("bstMax").value=z.max??""}
     const geaendert=!!z&&(bstZahl("bstMin")!==z.min||bstZahl("bstMax")!==z.max); if(!geaendert) bstEdit=false;
     $("bstSpeichern").disabled=!geaendert||stumm||!ist; $("bstVerwerfen").hidden=!geaendert; $("bstAbbr").hidden=!vor||geaendert||!!b.netz;
+    // orange «noch nicht gespeichert» nur, solange der Wert vom gespeicherten abweicht (blieb nach dem Speichern stehen, Stephan 23.12.2026)
+    if(z) [["bstMin",z.min],["bstMax",z.max]].forEach(([id,v])=>{const i=$(id); i.dataset.gesp=String(v??""); if(bstZahl(id)===v){i.classList.remove("ungespeichert"); i.title=""}});
     // Vorschlag der Automatik
     const v=b.vorschlag, st=b.stufen||[];
     $("bstVor").textContent=(v&&v.tag+864e5>j?`Automatik für ${fDay(v.tag)}: ${dez(v.kwh)} kWh Sonne erwartet → Min ${v.min} %, Max ${v.max} %${v.voll?" (einmal pro Woche ganz voll)":""}`+(c.art==="auto"?".":" – nur angezeigt."):"Die Automatik rechnet ab 20 Uhr, was für morgen passt.")+(typeof b.pvMorgen==="number"&&!(v&&v.tag>j)?` Erwartet für morgen: ${dez(b.pvMorgen)} kWh.`:"");
@@ -4994,19 +4996,20 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const b=STEU&&STEU.batt; if(!b||!b.ist) return;
     const min=bstZahl("bstMin"), max=bstZahl("bstMax"), m=$("bstMeld"), nein=t=>{m.hidden=false;m.textContent="⚠ "+t};
     if(min===null||max===null||min<b.handMin||max>100||max<min+5){nein(`Min ab ${b.handMin} %, Max bis 100 % und mindestens 5 % über Min.`);return}
-    m.hidden=true; const batt={min,max};
-    if(min<b.warnMin){
+    m.hidden=true; const batt={min,max}, minNeu=!b.ziel||min!==b.ziel.min;   // nur Max geändert: keine Rückfragen zum Minimum (Stephan 23.12.2026)
+    if(!minNeu){batt.netz=!!b.netz; if(min<b.warnMin) batt.tief=true}
+    if(minNeu&&min<b.warnMin){
       if(!await bstFragen(`Minimum nur ${min} %?`,`Unter ${b.warnMin} % bleibt bei einem Stromausfall fast keine Reserve, und die Batterie kann zu tief entladen werden. Dann lädt sie sich selbst aus dem Netz nach.`,[[true,`Trotzdem auf ${min} % stellen`,""]])) return;
       batt.tief=true; }
     const soc=bstSoc();
-    if(min>b.ist.min&&(soc===null||min>soc)){
+    if(minNeu&&min>b.ist.min&&(soc===null||min>soc)){
       const kwh=soc===null?null:(min-soc)/100*BST_KWH*BST_VERL;
       const w=await bstFragen("Minimum liegt über dem Ladestand",`Jetzt ${soc===null?"unbekannt":dez(soc)+" %"}, neues Minimum ${min} %. Wie soll erhöht werden?`,[
         ["sonne","Nur mit Sonne",`Min wächst mit dem Ladestand mit und stoppt bei ${min} %`],
         ["netz","Sofort, auch mit Netz",kwh===null?"Der Fronius lädt bis zum Minimum aus dem Netz":`Bis zu ${de(kwh,1)} kWh, etwa CHF ${de(kwh*BST_RP/100,2)}, rund ${Math.max(1,Math.round(kwh*1000/BST_LADE_W))} h`]]);
       if(!w) return;
       batt.netz=w==="netz"; }
-    if(await knopfSenden($("bstSpeichern"),"Wird gespeichert",{aktion:"batterie",batt},batt.netz===false?`Vorgemerkt: Min wächst mit der Sonne bis ${min} %.`:"Gespeichert, wird am Fronius eingestellt.","bstMeld",UI_B)){bstEdit=false;zeichneBatt()}
+    if(await knopfSenden($("bstSpeichern"),"Wird gespeichert",{aktion:"batterie",batt},minNeu&&batt.netz===false?`Vorgemerkt: Min wächst mit der Sonne bis ${min} %.`:"Gespeichert, wird am Fronius eingestellt.","bstMeld",UI_B)){bstEdit=false;zeichneBatt()}
   }
   document.querySelectorAll("#bstArt button").forEach(x=>x.addEventListener("click",()=>{
     const b=STEU&&STEU.batt; if(!b||b.cfg.art===x.dataset.ba) return;
