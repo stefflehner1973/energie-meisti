@@ -1337,7 +1337,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 14:55</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 15:25</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -1511,6 +1511,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   let k14Jetzt=null, kStand="", kBereich="";
   const kAgeZeigen=()=>{$("kAge").textContent=[kStand,kBereich&&"Verlauf "+kBereich].filter(Boolean).join(" · ")};
   function steuerModusAuto(){ let c=STEU; if(!c){try{c=JSON.parse(localStorage.getItem("tb.steuer")||"null")}catch(e){c=null}} return !!(c&&c.cfg&&c.cfg.modus==="auto") }
+  // Ausserhalb «Auswärts» steuert die Automatik «Boiler SPERREN» nicht (null: Einstellungen noch nicht geladen)
+  function o1OhneAutomatik(){ let c=STEU; if(!c){try{c=JSON.parse(localStorage.getItem("tb.steuer")||"null")}catch(e){c=null}} c=c&&c.cfg;
+    if(!c||!c.th) return null; const ende=c.th.ausBis?c.th.ausBis-vhAus(c)*36e5:null;
+    return c.th.betrieb!=="aus"||!!(ende&&Date.now()>=ende) }
   function renderK14(k){
     k14Jetzt=k||null; if(typeof zeichneRelais==="function"&&STEU){ zeichneRelais(); zeichneBoilerStatus(); }
     if(typeof zeichneBoilerSperre==="function") zeichneBoilerSperre();
@@ -1522,10 +1526,13 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       d.className="kchip"+(v===1?" an":"");
       const dot=document.createElement("i"); if(v===1) dot.style.background=KFARBE[i];
       const sp=document.createElement("span"); sp.textContent=n;
-      if(k&&k.hand&&k.hand[i]){const h=document.createElement("em");h.className="khand";h.textContent="von Hand · Automatik pausiert";h.title=typeof k.hand[i]==="number"?"Handschaltung erkannt "+fStempel(k.hand[i])+".":"Handschaltung erkannt.";sp.append(h);
+      // Boiler SPERREN ausserhalb «Auswärts» (Stephan 23.12.2026): ausgeschaltet ist dort nichts pausiert; eingeschaltet heisst
+      // «Automatik wieder ein» ausschalten – vorher hob der Knopf nur die Pause auf und der Boiler blieb unbemerkt gesperrt
+      const o1Frei=i===0&&o1OhneAutomatik()===true;
+      if(k&&k.hand&&k.hand[i]&&!(o1Frei&&v!==1)){const h=document.createElement("em");h.className="khand";h.textContent="von Hand · Automatik pausiert";h.title=typeof k.hand[i]==="number"?"Handschaltung erkannt "+fStempel(k.hand[i])+".":"Handschaltung erkannt.";sp.append(h);
         // Knopf «Automatik wieder ein» gleich darunter (Stephan 14.12.2026, Vorschlag A): hebt die Pause nur für dieses Relais auf
         const fb=document.createElement("button");fb.type="button";fb.className="knopfklein ghost kauto";fb.textContent="Automatik wieder ein";
-        fb.title="Die Automatik übernimmt "+n+" wieder (Schalt-PIN nötig).";fb.addEventListener("click",()=>schaltFrage(i,null,n,fb,null,true));sp.append(fb)}
+        fb.title=o1Frei?"Schaltet Boiler SPERREN aus, der Boiler ist wieder frei (Schalt-PIN nötig).":"Die Automatik übernimmt "+n+" wieder (Schalt-PIN nötig).";fb.addEventListener("click",()=>o1Frei?schaltFrage(0,false,n,null):schaltFrage(i,null,n,fb,null,true));sp.append(fb)}
       // Boiler MANUELL von der Automatik eingeschaltet? Dann Grund vermerken (Stephan 05.11.2026)
       if(i===1&&v===1&&!w&&!(k&&k.hand&&k.hand[1])){const ch=STEU&&STEU.status&&STEU.status.ch&&STEU.status.ch[1], gr=ch&&ch.grund?String(ch.grund):"";
         if(ch&&ch.ist===1&&gr&&!/^nur bei Bedarf|^nicht gesteuert/.test(gr)){
@@ -1575,7 +1582,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   /* EIN/AUS (Stephan 23.12.2026, Vorschlag A): Der Knopf springt sofort um («wird geschaltet …»), der Befehl läuft im Hintergrund.
      soll[i] = {ein, ende, name, nr, sendet} gilt nur für die Anzeige der Felder; k14Jetzt bleibt der gemeldete Zustand.
      Es ist immer nur ein Befehl unterwegs (sonst könnten sich EIN und AUS überholen); der letzte Druck gilt. */
-  const soll={}; let sollNr=0, unterwegs=null;
+  const soll={}; let sollNr=0, unterwegs=null, befehlZeit=0;
+  // Antwort von vor dem letzten Schalten (Google war langsam oder hatte sie schon vorbereitet): der Zustand hier ist neuer
+  const k14Veraltet=(k,seit)=>!!(k&&k14Jetzt&&(seit<befehlZeit||(k.zeit||0)<(k14Jetzt.zeit||0)));
   // gewünschter Zustand eines Ausgangs; Boiler SPERREN und MANUELL schliessen sich aus (das Gegenstück geht mit aus)
   function sollVon(i){ const s=soll[i], g=i<2?soll[1-i]:null;
     if(g&&g.ein&&(s?s.nr<g.nr:k14Jetzt&&k14Jetzt.a&&k14Jetzt.a[i]===1)) return {ein:false};
@@ -1597,9 +1606,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const r=[0,1,2].find(i=>rest[i]&&!rest[i].uhr&&!rest[i].sendet&&!rest[i].form); if(r!==undefined) return restSenden(r);
   }
   const sollAuftrag=(i,pin,ein)=>JSON.stringify({art:"schalten",token:cfg.histtok,pin,ausgang:i,ein});
-  async function befehl(body){
-    try{const a=await fetch(cfg.histurl.trim(),{method:"POST",keepalive:true,body});return JSON.parse(await a.text())}
+  async function befehl(body){   // höchstens 60 s warten, sonst blieben alle weiteren Befehle hängen
+    try{const a=await fetch(cfg.histurl.trim(),{method:"POST",keepalive:true,body,signal:AbortSignal.timeout(6e4)});return JSON.parse(await a.text())}
     catch(e){return {ok:false,error:"Keine Antwort von der Web-App."}}
+    finally{befehlZeit=performance.now()}
   }
   // nicht gegangen: Anzeige ist schon zurück, Meldung mit «Schalten» zum Wiederholen
   function befehlFehler(ziel,j){
@@ -2133,7 +2143,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     return b;
   }
 
-  function renderAktuell(a){
+  function renderAktuell(a,seit){   // seit: wann die Abfrage begann (performance.now)
+    if(k14Veraltet(a.k14,seit)) a.k14=k14Jetzt;
     renderK14(a.k14); lmJetzt=a.lm||null;
     const tb=a.temp||{}, bo=a.boiler||{}, wp=a.wp||{};
     // Boiler-Temperatur
@@ -2313,7 +2324,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     // 30.11.2026 (Stephan: «lädt… bleibt sehr lange»): Knopf frei, sobald die Werte da sind – nicht erst, wenn auch der Schaltzustand
     // vom Shelly zurück ist (das dauert bei Google manchmal 5–20 s)
     const frei=()=>{if(nr===aktNr) bs.forEach(b=>{b.disabled=false; b.classList.remove("laeuft")})};
-    const zeigen=(j,art)=>{if(nr<aktGezeigtNr) return; frei(); aktGezeigtNr=nr; const dauer=Math.round(performance.now()-uhr); if(!leise) logD(`Werte ${art}: ${dauer} ms`); if(frisch) ladezeitMerken(nr,art,dauer); renderAktuell(j.aktuell); aktBlass(false); aktZeit=Date.now();
+    const zeigen=(j,art)=>{if(nr<aktGezeigtNr) return; frei(); aktGezeigtNr=nr; const dauer=Math.round(performance.now()-uhr); if(!leise) logD(`Werte ${art}: ${dauer} ms`); if(frisch) ladezeitMerken(nr,art,dauer); renderAktuell(j.aktuell,uhr); aktBlass(false); aktZeit=Date.now();
       try{localStorage.setItem("tb.akt",JSON.stringify({zeit:Date.now(),a:j.aktuell}))}catch(e){}};
     try{
       if(frisch){
