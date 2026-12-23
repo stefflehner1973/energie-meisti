@@ -192,7 +192,11 @@ button.ghost{background:transparent;color:var(--accent)}
 .bstbalken .soc{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c-batt)}
 .bstbalken .m{position:absolute;top:-4px;height:24px;border-left:2px solid var(--fg)} .bstbalken .m.vor{border-left-style:dashed;border-color:var(--warm-t)}
 .bstbalken .t{position:absolute;top:21px;font-size:.7rem;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
-.bstein label{display:flex;align-items:center;gap:6px;font-size:.9rem} .bstein input{width:72px}
+.bstfelder{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 24px;margin:16px 0 14px} .bstfelder label{font-weight:600;font-size:1rem} .bstfelder small{color:var(--muted);font-size:.8rem}
+#bstPanel .bstf input{font-size:1.6rem} .bstgross+.krow{margin-top:12px}
+.bstf{display:flex;align-items:center;gap:8px;margin:6px 0 4px} .bstf button{width:52px;height:52px;padding:0;font-size:1.5rem;line-height:1} .bstf input{width:92px;height:52px;font-size:1.6rem;font-weight:600;text-align:center;appearance:textfield;-moz-appearance:textfield} .bstf input::-webkit-inner-spin-button,.bstf input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0} .bstf span{font-size:1.1rem;color:var(--muted)}
+.bstgross{width:100%;min-height:52px;font-size:1.1rem}
+.battw{flex:1;min-width:0} .bgr{position:relative;height:20px} .bgr i{position:absolute;top:-32px;height:36px;border-left:2px solid var(--fg)} .bgr i.s{border-left-style:dashed;border-color:var(--warm-t)} .bgr span{position:absolute;top:6px;line-height:14px;font-size:.72rem;color:var(--muted);white-space:nowrap} .bgr.zwei{height:35px} .bgr span.s{top:21px;color:var(--warm-t);font-weight:600}
 #bstArt button{padding:8px 12px}
 .bstwahl{display:flex;flex-direction:column;gap:8px} .bstwahl button{width:100%;text-align:left;min-height:44px} .bstwahl small{display:block;font-weight:400;opacity:.85}
 .uezust[data-z="fremd"],.uezust[data-z="pause"]{background:color-mix(in srgb,var(--accent) 11%,transparent)} .uezust[data-z="fremd"] i,.uezust[data-z="pause"] i{background:var(--accent)}
@@ -290,7 +294,7 @@ h2{font-size:1rem;margin:0 0 12px;font-weight:600}
 .zwei .wpv{margin:0;font-size:clamp(2.3rem,10vw,3.6rem);white-space:nowrap}
 .zwei .wpv small{font-size:.42em}
 .klein{display:block;margin-top:4px;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.battbar{flex:1;min-width:0;height:26px;border-radius:6px;background:var(--tube);overflow:hidden;position:relative}
+.battbar{height:26px;border-radius:6px;background:var(--tube);overflow:hidden;position:relative}
 .battbar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--panel) calc(10% - 1px) 10%);opacity:.6}
 /* Farbverlauf über die ganze Skala: unten 0–20 % rot → orange → gelb → grün (bei 20 % ganz grün), oben gespiegelt ab 80 % */
 #socfill{height:100%;width:0;background:linear-gradient(90deg,var(--hot) 0%,var(--warm) 7%,#e0c020 13%,var(--ok) 20%,var(--ok) 80%,#e0c020 87%,var(--warm) 93%,var(--hot) 100%);background-repeat:no-repeat}
@@ -599,7 +603,7 @@ button.bsperrknopf:disabled{opacity:.5}
     </div>
     <div class="battrow">
       <div class="big2"><span id="soc">–</span><span class="zehntel" id="socZ"></span><small>%</small></div>
-      <div class="battbar" aria-hidden="true"><div id="socfill"></div></div>
+      <div class="battw"><div class="battbar" aria-hidden="true"><div id="socfill"></div></div><div id="bGrenzen" class="bgr" hidden></div></div>
     </div>
     <div class="meta">
       <div><b id="bKwh">–</b><span>Inhalt</span></div>
@@ -1102,12 +1106,12 @@ button.bsperrknopf:disabled{opacity:.5}
       <p class="hint" id="bstArtText" style="margin-top:8px"></p>
       <div class="bstbalken" id="bstBalken" role="img" aria-label="Ladestand der Batterie"></div>
       <div class="uezust" id="bstZust" data-z="aus" aria-live="polite"><div class="z1"><i aria-hidden="true"></i><b id="bstTitel">–</b></div><span id="bstText"></span></div>
-      <div class="krow bstein">
-        <label for="bstMin">Min <input id="bstMin" type="number" min="5" max="95" step="1" inputmode="numeric"> %</label>
-        <label for="bstMax">Max <input id="bstMax" type="number" min="10" max="100" step="1" inputmode="numeric"> %</label>
-        <button type="button" class="knopfklein" id="bstSpeichern" disabled>Einstellen</button><button type="button" class="knopfklein ghost" id="bstVerwerfen" hidden>Verwerfen</button>
-        <button type="button" class="knopfklein ghost" id="bstAbbr" hidden>Vormerkung löschen</button>
+      <div class="bstfelder">
+        <div><label for="bstMin">Minimum</label><div class="bstf"><button type="button" class="ghost" data-bst="bstMin" data-d="-1" aria-label="Minimum 1 % weniger">−</button><input id="bstMin" type="number" min="5" max="95" step="1" inputmode="numeric"><span>%</span><button type="button" class="ghost" data-bst="bstMin" data-d="1" aria-label="Minimum 1 % mehr">+</button></div><small id="bstMinIst"></small></div>
+        <div><label for="bstMax">Maximum</label><div class="bstf"><button type="button" class="ghost" data-bst="bstMax" data-d="-1" aria-label="Maximum 1 % weniger">−</button><input id="bstMax" type="number" min="10" max="100" step="1" inputmode="numeric"><span>%</span><button type="button" class="ghost" data-bst="bstMax" data-d="1" aria-label="Maximum 1 % mehr">+</button></div><small id="bstMaxIst"></small></div>
       </div>
+      <button type="button" class="bstgross" id="bstSpeichern" disabled>Einstellen</button>
+      <div class="krow"><button type="button" class="knopfklein ghost" id="bstVerwerfen" hidden>Verwerfen</button><button type="button" class="knopfklein ghost" id="bstAbbr" hidden>Vormerkung löschen</button></div>
       <p class="thmeld" id="bstMeld" aria-live="polite" hidden></p>
       <p class="hint" id="bstVor" style="margin-top:10px"></p>
       <form class="krow spinbox" id="bstPinBox" hidden autocomplete="off">
@@ -1383,7 +1387,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 22:37</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 23:06</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -2218,7 +2222,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("bUpd").textContent=socZeit?fTime(socZeit):"–"; $("bAge").textContent=socZeit?fStempel(socZeit):"";
     $("bHint").textContent=soc==null?"Kein Ladestand in der Tabelle. Läuft auf dem Shelly U12 das Skript „Fronius nach Google“?":"";
     $("bHint").hidden=soc!=null;
-    aktLetzt=a; battVollZeigen(soc,a.batt||null);
+    bstBalkenZeigen(a.bst); aktLetzt=a; battVollZeigen(soc,a.batt||null);
     if(steuerReiter()&&STEU){zeichneUeb();zeichneBatt()}   // Boiler mit Überschuss: „jetzt“ mit den frischen Minutenwerten
     // Wärmepumpe
     const wpP=typeof wp.p==="number"?Math.max(0,wp.p):null;
@@ -2602,7 +2606,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   }
   function neuZusammen(t,v,von){   // Antwort «nur das Neue» mit dem Vorhandenen (ROH) zusammensetzen; gibt null, wenn das nicht sauber geht
     const d={};
-    if(t==="mess"){ ["temp","boiler","wp"].forEach(k=>{d[k]=neuAnhaengen(ROH[k],v[k],von)}); ["k14","lm","th"].forEach(k=>{if(v[k]!==undefined)d[k]=v[k]}) }
+    if(t==="mess"){ ["temp","boiler","wp"].forEach(k=>{d[k]=neuAnhaengen(ROH[k],v[k],von)}); ["k14","lm","th","bst"].forEach(k=>{if(v[k]!==undefined)d[k]=v[k]}) }
     else if(t==="fronius") d.fronius=neuAnhaengen(ROH.fronius,v.fronius,von);
     else{ const alt=ROH.ma||[], neu=v.ma||[]; if(neu.some(x=>!alt.some(y=>y.id===x.id))) return null;   // neuer Sensor: Reihenfolge unklar → ganz laden
       d.ma=alt.map(y=>neuAnhaengen(y,neu.find(x=>x.id===y.id),von)) }
@@ -2622,7 +2626,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
      Jeder Teil wird gezeichnet, sobald er da ist. Die letzte Antwort je Teil bleibt im Browser
      gespeichert und erscheint beim nächsten Öffnen sofort. */
   const TEILE={uebersicht:["mess","fronius"],temperatur:["ma"],energie:["fronius","mess"],auto:["fronius"],sonne:[],prognose:[],steuerung:["mess","ma"],boiler:["mess"],geld:[]};   // Steuerung: Boiler-Leistung für „geladen“ bei Boiler mit Überschuss
-  const FELDER={mess:["temp","boiler","wp","k14","lm","th"],ma:["ma"],fronius:["fronius"]};
+  const FELDER={mess:["temp","boiler","wp","k14","lm","th","bst"],ma:["ma"],fronius:["fronius"]};
   const laedtTeil=new Set(), geladen={}, teilNr={}, laedtMit={}, teilZeit={};
   const FRISCH=3*6e4;   // so lange gelten geladene Daten als aktuell (Reiterwechsel lädt dann nicht neu)
   const teilFrisch=(t,schl)=>geladen[t]===schl&&(zoom||Date.now()-(teilZeit[t]||0)<FRISCH);
@@ -2795,7 +2799,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const fs=(c,x)=>`<span style="color:${textFarbe(c)};font-weight:600">${escH(x)}</span>`;
     $("pvSumme").innerHTML=PVS.lines.length?`Im gewählten Zeitraum: ${fs(PVS.lines[0].col,PVS.lines[0].name+" "+k(eo))}, ${fs(PVS.lines[1].col,PVS.lines[1].name+" "+k(ew))}`+(eo+ew>0?` (${Math.round(eo/(eo+ew)*100)} % / ${Math.round(ew/(eo+ew)*100)} %), ${fs(PVS.lines[2]?PVS.lines[2].col:"var(--warm)","gesamt "+k(eg))}.`:"."):"";
   }
-  const FS={teil:"fronius",svg:"chartS",ro:"readoutS",series:[],geo:null,col:"var(--c-batt)",fix:[0,100],step:20,
+  const FS={teil:"fronius",svg:"chartS",ro:"readoutS",series:[],geo:null,col:"var(--c-batt)",fix:[0,100],step:20,grenzen:true,zusatz:t=>escH(bstTextBei(t)),
     zonen:[[100,.22],[90,.13],[80,.05],[79.9,0],[20.1,0],[20,.05],[10,.13],[0,.22]],
     fmt:v=>Math.round(v)+" %", axis:v=>v+" %", zero:false, band:false, stats(){}};
   const FS2=Object.assign({},FS,{svg:"chartS2",ro:"readoutS2",geo:null,gruppe:"ueb"});   // gleicher Ladestand-Verlauf auf der Übersicht
@@ -2958,6 +2962,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
         const pts=s.map(p=>`${X(p.t).toFixed(1)},${Y(p.v).toFixed(1)}`);
         g+=`<polygon points="${X(s[0].t).toFixed(1)},${Y(0).toFixed(1)} ${pts.join(" ")} ${X(s[s.length-1].t).toFixed(1)},${Y(0).toFixed(1)}" fill="${col}" opacity=".22"/>`}
     }
+    if(c.grenzen) g+=bstLinien(X,Y,t0,t1,W);
     let d="";for(const s of segs){s.forEach((p,i)=>{d+=(i?"L":"M")+X(p.t).toFixed(1)+","+Y(p.v).toFixed(1)})}
     g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
     const last=series[series.length-1];
@@ -4940,6 +4945,34 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   let bstEdit=false, bstUhr=null;
   const bstSoc=()=>{const f=aktLetzt&&aktLetzt.fronius; return f&&f.zeit&&Date.now()-f.zeit<10*6e4&&typeof f.soc==="number"?f.soc:null};
   const bstZahl=id=>{const v=parseInt($(id).value,10); return isFinite(v)?v:null};
+  /** Übersicht: Striche für Min, Max (gilt am Fronius) und Soll (Wunsch, nur wenn er abweicht) im Balken. */
+  function bstBalkenZeigen(b){
+    const el=$("bGrenzen"); if(!el) return; el.hidden=!b; if(!b){el.innerHTML="";return}
+    const sm=b.smin!==b.min, sx=b.smax!==b.max;
+    el.innerHTML=`<i style="left:${b.min}%"></i><i style="left:calc(${b.max}% - 2px)"></i>`+(sm?`<i class="s" style="left:${b.smin}%"></i>`:"")+(sx?`<i class="s" style="left:calc(${b.smax}% - 2px)"></i>`:"")+
+      `<span style="left:clamp(0px,calc(${b.min}% - 26px),calc(100% - 120px))">Min ${b.min} %</span><span style="right:clamp(0px,calc(${100-b.max}% - 26px),calc(100% - 120px))">Max ${b.max} %</span>`+
+      (sm?`<span class="s" style="left:clamp(0px,calc(${b.smin}% - 26px),calc(100% - 120px))">Soll ${b.smin} %</span>`:"")+(sx?`<span class="s" style="right:clamp(0px,calc(${100-b.smax}% - 26px),calc(100% - 120px))">Soll ${b.smax} %</span>`:"");
+    el.classList.toggle("zwei",sm||sx);
+    el.title=`Minimum ${b.min} %, Maximum ${b.max} % am Fronius`+(sm||sx?`; eingestellt: Min ${b.smin} %, Max ${b.smax} %`:"");
+  }
+  /** Zeilen [Zeit, Min, Max, Soll Min, Soll Max] für die Diagramme; der letzte Stand gilt bis jetzt. */
+  function bstReihe(){
+    const l=((ROH&&ROH.bst&&ROH.bst.rows)||[]).slice(), a=aktLetzt&&aktLetzt.bst;
+    if(a){const v=l[l.length-1]; if(!v||v[1]!==a.min||v[2]!==a.max||v[3]!==a.smin||v[4]!==a.smax) l.push([Math.max(v?v[0]:0,a.zeit),a.min,a.max,a.smin,a.smax])}
+    return l;
+  }
+  /** Linien im Ladestand-Verlauf (Stephan 23.12.2026, Variante A): Min/Max als Treppe, Soll orange gestrichelt, solange es abweicht. Vor der ersten Aufzeichnung nichts. */
+  function bstLinien(X,Y,t0,t1,W){
+    const l=bstReihe(), ende=Math.min(t1,Date.now()); if(!l.length||ende<=t0) return "";
+    const st=l.map((r,i)=>({a:Math.max(t0,r[0]),e:Math.min(ende,i+1<l.length?l[i+1][0]:ende),r})).filter(s=>s.e>s.a); if(!st.length) return "";
+    const y=v=>Y(v).toFixed(1), x=t=>X(t).toFixed(1), treppe=k=>"M"+st.map(s=>`${x(s.a)},${y(s.r[k])}L${x(s.e)},${y(s.r[k])}`).join("L");
+    let soll=""; [[3,1],[4,2]].forEach(([s,k])=>st.forEach(q=>{if(q.r[s]!=null&&q.r[s]!==q.r[k]) soll+=`M${x(q.a)},${y(q.r[s])}L${x(q.e)},${y(q.r[s])}`}));
+    const r=st[st.length-1].r, xe=X(ende), rechts=xe>W/2, txt=(v,s,dy,f)=>`<text x="${(rechts?xe-8:xe+8).toFixed(1)}" y="${(Y(v)+dy).toFixed(1)}" text-anchor="${rechts?"end":"start"}" font-size="11" fill="${f}" font-family="IBM Plex Sans, sans-serif">${s}</text>`;
+    return `<g class="bstlin"><path d="${treppe(1)}" fill="none" stroke="var(--fg)" stroke-width="1.3" opacity=".8"/><path d="${treppe(2)}" fill="none" stroke="var(--fg)" stroke-width="1.3" opacity=".8"/>`+(soll?`<path class="soll" d="${soll}" fill="none" stroke="var(--warm-t)" stroke-width="1.8" stroke-dasharray="5 4"/>`:"")+
+      txt(r[1],`Min ${r[1]} %`,16,"var(--fg)")+txt(r[2],`Max ${r[2]} %`,r[2]>90?14:-6,"var(--fg)")+(r[3]!=null&&r[3]!==r[1]?txt(r[3],`Soll ${r[3]} %`,-8,"var(--warm-t)"):"")+`</g>`;
+  }
+  /** Text beim Darüberfahren: « · Min 28 % (Soll 30 %) · Max 100 %» */
+  function bstTextBei(t){const l=bstReihe(); let r=null; for(const q of l){if(q[0]>t)break; r=q} return r?` · Min ${r[1]} %${r[3]!=null&&r[3]!==r[1]?` (Soll ${r[3]} %)`:""} · Max ${r[2]} %`:""}
   function zeichneBatt(){
     const p=$("bstPanel"), b=STEU&&STEU.batt; if(!p) return;
     p.hidden=!b; if(!b) return;   // Google-Skript kennt die Funktion noch nicht
@@ -4969,6 +5002,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(b.netzLaedt&&!b.netz) text+=` Achtung: Die Batterie lädt seit ${fTime(b.netzLaedt)} aus dem Netz.`;
     $("bstZust").dataset.z=zs; $("bstTitel").textContent=titel; $("bstText").textContent=text;
     // Felder
+    $("bstMinIst").textContent=ist?`am Fronius jetzt ${ist.min} %`:""; $("bstMaxIst").textContent=ist?`am Fronius jetzt ${ist.max} %`:"";
     if(!bstEdit&&z){$("bstMin").value=z.min??"";$("bstMax").value=z.max??""}
     const geaendert=!!z&&(bstZahl("bstMin")!==z.min||bstZahl("bstMax")!==z.max); if(!geaendert) bstEdit=false;
     $("bstSpeichern").disabled=!geaendert||stumm||!ist; $("bstVerwerfen").hidden=!geaendert; $("bstAbbr").hidden=!vor||geaendert||!!b.netz;
@@ -5016,6 +5050,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     document.querySelectorAll("#bstArt button").forEach(y=>y.setAttribute("aria-pressed",String(y===x)));
     knopfSenden(x,"Wird umgestellt",{aktion:"batterie",batt:{art:x.dataset.ba}},"Batterie: "+x.textContent,"bstMeld",UI_B)}));
   ["bstMin","bstMax"].forEach(id=>$(id).addEventListener("input",()=>{bstEdit=true;zeichneBatt()}));
+  document.querySelectorAll("#bstPanel [data-bst]").forEach(k=>k.addEventListener("click",()=>{const i=$(k.dataset.bst), v=bstZahl(i.id); if(v===null||i.disabled) return;
+    i.value=Math.max(+i.min,Math.min(+i.max,v+ +k.dataset.d)); i.dispatchEvent(new Event("input",{bubbles:true}))}));
   $("bstSpeichern").addEventListener("click",bstEinstellen);
   $("bstVerwerfen").addEventListener("click",()=>{bstEdit=false;$("bstMeld").hidden=true;zeichneBatt()});
   $("bstAbbr").addEventListener("click",()=>knopfSenden($("bstAbbr"),"Wird gelöscht",{aktion:"batterie",batt:{abbrechen:true}},"Vormerkung gelöscht.","bstMeld",UI_B));
