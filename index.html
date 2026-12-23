@@ -1337,7 +1337,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 15:25</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 16:15</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -1516,7 +1516,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(!c||!c.th) return null; const ende=c.th.ausBis?c.th.ausBis-vhAus(c)*36e5:null;
     return c.th.betrieb!=="aus"||!!(ende&&Date.now()>=ende) }
   function renderK14(k){
-    k14Jetzt=k||null; if(typeof zeichneRelais==="function"&&STEU){ zeichneRelais(); zeichneBoilerStatus(); }
+    k14Jetzt=k||null; if(k&&aktLetzt) aktLetzt.k14=k;   // auch für Restlaufzeit, «gesperrt» und Batterie-Prognose gleich der neue Zustand
+    if(steuAnpassen()&&steuerReiter()) zeichneSteuerung();
+    if(typeof zeichneRelais==="function"&&STEU){ zeichneRelais(); zeichneBoilerStatus(); }
     if(typeof zeichneBoilerSperre==="function") zeichneBoilerSperre();
     const box=$("kChips"); box.innerHTML="";
     const namen=((k&&k.namen)||KNAMEN).map(kurz);
@@ -1535,7 +1537,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
         fb.title=o1Frei?"Schaltet Boiler SPERREN aus, der Boiler ist wieder frei (Schalt-PIN nötig).":"Die Automatik übernimmt "+n+" wieder (Schalt-PIN nötig).";fb.addEventListener("click",()=>o1Frei?schaltFrage(0,false,n,null):schaltFrage(i,null,n,fb,null,true));sp.append(fb)}
       // Boiler MANUELL von der Automatik eingeschaltet? Dann Grund vermerken (Stephan 05.11.2026)
       if(i===1&&v===1&&!w&&!(k&&k.hand&&k.hand[1])){const ch=STEU&&STEU.status&&STEU.status.ch&&STEU.status.ch[1], gr=ch&&ch.grund?String(ch.grund):"";
-        if(ch&&ch.ist===1&&gr&&!/^nur bei Bedarf|^nicht gesteuert/.test(gr)){
+        if(ch&&ch.ist===1&&gr&&!/^nur bei Bedarf|^nicht gesteuert|^eben geschaltet/.test(gr)){
           const m=gr.match(/vor (Rückkehr|«Komfort»|«Zu Hause») (\d{1,2}:\d\d)/), bt=gr.match(/heizt bis ([\d.]+) °C/), jt=gr.match(/(?:jetzt |^Boiler )([\d.]+) °C/);
           const h=document.createElement("em");h.className="khand";h.style.color="var(--accent)";
           h.textContent="Automatik: "+(m&&bt?`${jt?dez(+jt[1])+" °C → ":""}bis ${dez(+bt[1])} °C vor ${m[1]} ${m[2]}`:gr.length>60?gr.slice(0,58)+"…":gr);
@@ -1703,8 +1705,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(z.knopf){z.knopf.disabled=true; z.knopf.textContent="…"}
     $("kOk").disabled=true; $("kMeldung").textContent="schaltet …";
     let j=null;
-    try{const r=await fetch(cfg.histurl.trim(),{method:"POST",body:JSON.stringify(Object.assign({art:"schalten",token:cfg.histtok,pin,ausgang:z.i,ein:z.ein},z.dauer?{dauer:z.dauer}:{}))});j=JSON.parse(await r.text())}
-    catch(e){j={ok:false,error:"Keine Antwort von der Web-App."}}
+    j=await befehl(JSON.stringify(Object.assign({art:"schalten",token:cfg.histtok,pin,ausgang:z.i,ein:z.ein},z.dauer?{dauer:z.dauer}:{})));
     if(j&&j.ok){
       try{if(merken)localStorage.setItem(PINK,JSON.stringify({pin,bis:Date.now()+30*864e5}));else localStorage.removeItem(PINK)}catch(e){}
       $("kMeldung").textContent=z.dauer?`${z.name}: Restzeit ${Math.round(z.dauer/60)} min gesetzt`:`${z.name}: ${z.ein?"eingeschaltet":"ausgeschaltet"}`; $("kOk").disabled=false;
@@ -1725,11 +1726,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(z.knopf){z.knopf.disabled=true; z.knopf.textContent="…"}
     $("kOk").disabled=true; $("kMeldung").textContent="speichert …";
     let j=null;
-    try{const r=await fetch(cfg.histurl.trim(),{method:"POST",body:JSON.stringify({art:"steuerung",token:cfg.histtok,pin,aktion:"pauseWeg",ausgang:z.i})});j=JSON.parse(await r.text())}
-    catch(e){j={ok:false,error:"Keine Antwort von der Web-App."}}
+    j=await befehl(JSON.stringify({art:"steuerung",token:cfg.histtok,pin,aktion:"pauseWeg",ausgang:z.i}));
     if(j&&j.ok){
       try{if(merken)localStorage.setItem(PINK,JSON.stringify({pin,bis:Date.now()+30*864e5}));else localStorage.removeItem(PINK)}catch(e){}
-      if(j.cfg){STEU=j; try{localStorage.setItem("tb.steuer",JSON.stringify(j))}catch(e){}}
+      if(j.cfg) steuSetzen(j);
       if(k14Jetzt&&k14Jetzt.hand) k14Jetzt.hand[z.i]=null;
       $("kMeldung").textContent=`${z.name}: Automatik wieder ein`; $("kOk").disabled=false;
       renderK14(k14Jetzt); zeichneK14(); schaltZiel=null;
@@ -1954,7 +1954,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       if(!gr&&i===2){const zp=(K14C.zp||[]).find(([x,y])=>t>=x&&t<y); if(zp&&!zp[3]&&zp[2]!==0) gr="nach Zeitplan: "+ZP_TXT[zp[2]][0]+(zp[2]===1?" (Raum über dem Abgesenkt-Sollwert)":"")}
       const ch=STEU&&STEU.status&&STEU.status.ch&&STEU.status.ch[i];
       if(!gr&&ch&&ch.handSeit&&Math.abs(ch.handSeit-a)<=10*6e4) gr="von Hand geschaltet";
-      if(!gr&&ch&&ch.ist===1&&bis==="jetzt"&&ch.grund&&!/^nur bei Bedarf|^nicht gesteuert/.test(ch.grund)) gr=String(ch.grund);
+      if(!gr&&ch&&ch.ist===1&&bis==="jetzt"&&ch.grund&&!/^nur bei Bedarf|^nicht gesteuert|^eben geschaltet/.test(ch.grund)) gr=String(ch.grund);
       if(gr) gr=gr.split(" (danach")[0]; if(gr&&i===2) gr=gr.split(" → ")[0];
       z.textContent=` · ${k14Ein(i)} ${zt(a)}–${bis}${gr?" · "+(i===0||i===1?"Automatik: ":"")+gr:" · Grund nicht aufgezeichnet (älter als das Protokoll)"}`;
       if(/^von Hand/.test(gr)) z.textContent=` · ${k14Ein(i)} ${zt(a)}–${bis} · von Hand geschaltet`;
@@ -3358,7 +3358,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(reiter!==r){   // beim Reiterwechsel alle aufgeklappten Bereiche wieder schliessen (Stephan 04.11.2026)
       document.querySelectorAll("details[open]").forEach(d=>{d.open=false});
       zuZuklappen();   // Feld «Zuhause» im Raumthermostat (Stephan 17.12.2026)
-      if($("kSchalt")&&!$("kSchalt").hidden){$("kSchalt").hidden=true;$("kPfeil").setAttribute("aria-expanded","false");$("kPfeil").textContent="▾ PIN"}
+      if(reiter==="uebersicht"&&!$("kSchalt").hidden){formAuf(false);schaltZiel=null}   // beim Zurückkommen bleibt eine Meldung «hat nicht geklappt» stehen
     }
     reiter=r; store.set("tb.reiter",r);
     Object.entries(REITER).forEach(([k,[btn,panel]])=>{
@@ -4691,6 +4691,24 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   const WTAGE=[[1,"Mo"],[2,"Di"],[3,"Mi"],[4,"Do"],[5,"Fr"],[6,"Sa"],[0,"So"]];
   const dez=v=>typeof v==="number"?String(Math.round(v*10)/10).replace(".",","):"–";
   const PAUSE_OFFEN=4102444800000, pauseTxt=p=>p>=PAUSE_OFFEN?"bis «Automatik fortsetzen»":"bis "+fTime(p);
+  // Neuer Stand nach dem Speichern: eine schon laufende, ältere Abfrage darf ihn nicht mehr überschreiben (sonst standen kurz wieder die alten Werte da)
+  function steuSetzen(j){ ++steuNr; $("sBusy").hidden=true; STEU=j; steuZeit=Date.now(); try{localStorage.setItem("tb.steuer",JSON.stringify(j))}catch(e){} steuAnpassen() }
+  /* Seit dem letzten Lauf der Steuerung (alle 2 min) geschaltet: Ist und Pause aus dem neueren Schaltzustand übernehmen, sonst zeigen
+     Steuerung und Boiler bis zu 2 min lang den alten Zustand (Stephan 23.12.2026). Gibt true zurück, wenn sich etwas geändert hat. */
+  function steuAnpassen(){
+    const st=STEU&&STEU.status, k=k14Jetzt; if(!st||!st.ch) return false; const vor=JSON.stringify([st.ch,STEU.ueb&&STEU.ueb.status]);
+    if(k&&k.a&&(k.zeit||0)>(st.zeit||0)) st.ch.forEach((c,i)=>{ if(k.a[i]!==0&&k.a[i]!==1) return;
+      if(c.ist!==k.a[i]){c.ist=k.a[i]; c.grund="eben geschaltet, wird bei der nächsten Messung geprüft"}
+      const h=k.hand&&k.hand[i], ph=STEU.cfg&&STEU.cfg.p&&STEU.cfg.p.pause; if(!h){c.pause=null;c.handSeit=null}
+      else if(!c.pause){c.handSeit=typeof h==="number"?h:null; c.pause=ph>0?(c.handSeit||k.zeit)+ph*36e5:PAUSE_OFFEN} });
+    // ausserhalb «Auswärts» steuert die Automatik «Boiler SPERREN» nicht: dort ist nichts pausiert («Automatik fortsetzen» würde nichts ausschalten)
+    if(st.ch[0]&&o1OhneAutomatik()===true) st.ch[0].pause=null;
+    const u=STEU.ueb&&STEU.ueb.status;
+    if(u&&k&&k.a&&(k.zeit||0)>(u.zeit||0)){ u.gesperrt=k.a[0]===1;
+      if(k.a[0]===1){if(u.zustand!=="aus") u.zustand="gesperrt"; u.an=false} else if(u.zustand==="gesperrt") u.zustand="neu";
+      else if(k.a[1]===0&&u.an){u.an=false; u.zustand="neu"} }
+    return JSON.stringify([st.ch,STEU.ueb&&STEU.ueb.status])!==vor;
+  }
   async function ladeSteuerung(neu,hintergrund){
     if(!cfg.histurl||!cfg.histtok) return;
     if(hintergrund&&!neu&&STEU&&Date.now()-steuZeit<FRISCH) return;
@@ -4700,7 +4718,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     try{
       const j=await api({art:"steuerung"}); if(nr!==steuNr) return;
       if(!j.cfg) throw new Error("Die Web-App kennt die Steuerung noch nicht. Neues Google-Skript einfügen und neue Version bereitstellen.");
-      STEU=j; steuZeit=Date.now();
+      STEU=j; steuZeit=Date.now(); steuAnpassen();
       try{localStorage.setItem("tb.steuer",JSON.stringify(j))}catch(e){}
       $("sHint").hidden=true; wsTempZeigen();
       if(k14Jetzt) renderK14(k14Jetzt);   // Anzeige «Automatik» bei WP ABSENKEN nachführen
@@ -4762,8 +4780,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   let ueWarnGezeigt=false;
   function ueWarnen(){ueWarnGezeigt=true;const d=$("ueWarn");try{d.showModal()}catch(e){alert("Boiler ist gesperrt: «Boiler SPERREN» ist eingeschaltet. Die Sperre hat Vorrang, der Boiler wird erst eingeschaltet, wenn die Sperre aus ist.")}}
   function ueGesperrt(){
-    const u=STEU&&STEU.ueb, k=aktLetzt&&aktLetzt.k14&&aktLetzt.k14.a;
-    return !!((k&&k[0]===1)||(STEU&&STEU.status&&STEU.status.ch&&STEU.status.ch[0].ist===1)||(u&&u.status&&u.status.gesperrt));
+    const u=STEU&&STEU.ueb, o1=o1Jetzt();   // neuester Zustand zählt (vorher warnte es nach dem Aufheben noch bis zu 2 min)
+    return o1!==null?o1===1:!!(u&&u.status&&u.status.gesperrt);
   }
   // Frische Minutenwerte der Seite (art=aktuell) statt der letzten Prüfung im Google-Skript, wenn sie neuer sind
   function ueLive(alt){
@@ -4904,7 +4922,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const alt=knopf?{html:knopf.innerHTML,dis:knopf.disabled}:null;
     if(knopf){knopf.disabled=true; knopf.innerHTML=`<i class="spin" aria-hidden="true"></i>${esc(text)} …`}
     thLaeuft=true;
-    try{ await steuerSenden(daten,ok,undefined,undefined,ui); }finally{ thLaeuft=false; if(knopf){knopf.innerHTML=alt.html; knopf.disabled=alt.dis} }   // Knopf immer zurücksetzen (feste Knöpfe werden nicht neu gezeichnet)
+    let gut=false;
+    try{ gut=await steuerSenden(daten,ok,undefined,undefined,ui); }finally{ thLaeuft=false; if(knopf){knopf.innerHTML=alt.html; knopf.disabled=alt.dis} }   // Knopf immer zurücksetzen (feste Knöpfe werden nicht neu gezeichnet)
     if(!$(ui.box).hidden){ m.textContent="Bitte Schalt-PIN eingeben – danach wird es ausgeführt.";
       if(m.nextElementSibling!==$(ui.box)) m.after($(ui.box));   // PIN-Feld direkt unter die Meldung (Stephan 09.12.2026: am Computer stand es weit unten und blieb unbemerkt)
       $(ui.box).scrollIntoView({block:"center",behavior:"smooth"}); $(ui.pin).focus({preventScroll:true});
@@ -4912,6 +4931,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     else { const t=$(ui.msg).textContent; $(ui.msg).textContent=""; const fehler=/Fehler|falsch|Keine Antwort|ungültig|gesperrt/i.test(t); m.textContent=t?(fehler?"⚠ ":/^Google antwortet langsam/.test(t)?"⏳ ":"✓ ")+t:""; m.hidden=!t;
       if(!fehler){const jetzt=m.textContent; setTimeout(()=>{if(m.textContent===jetzt) m.hidden=true},/^⏳/.test(jetzt)?120e3:8000)} }
     if(STEU) zeichneSteuerung();
+    return !!gut;   // false: nicht gespeichert – Eingaben stehen lassen
   }
   // Hinweisfenster, wenn der PIN fehlt (Stephan 09.12.2026: «damit ich aufmerksam werde»); nach OK steht der Cursor im PIN-Feld
   function pinHinweis(ui){const d=$("pinHinweis"); if(!d||d.open) return;
@@ -5284,7 +5304,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("maWarnSpeichern").disabled=!maEdit; $("maWarnVerwerfen").hidden=!maEdit});
   $("maWarnVerwerfen").addEventListener("click",()=>{maEdit=false;zeichneMaWarn(true)});
   $("maWarnSpeichern").addEventListener("click",async()=>{const e=maEingaben();
-    await knopfSenden($("maWarnSpeichern"),"Wird gespeichert",{aktion:"maWarn",maWarn:e},"Warnungen gespeichert","tMeld",UI_T); if($("tPinBox").hidden){maEdit=false;zeichneMaWarn(true)}});
+    if(await knopfSenden($("maWarnSpeichern"),"Wird gespeichert",{aktion:"maWarn",maWarn:e},"Warnungen gespeichert","tMeld",UI_T)){maEdit=false;zeichneMaWarn(true)}});
   let bEdit=false;
   function zeichneBoilerStatus(){
     zeichneBoilerSperre();
@@ -5358,7 +5378,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const ok=bPruefen(); $("bSpeichern").disabled=!bEdit||!ok; $("bVerwerfen").hidden=!bEdit});
   $("bVerwerfen").addEventListener("click",()=>{bEdit=false;zeichneBoilerEinst(true)});
   $("bSpeichern").addEventListener("click",async()=>{const p={}; document.querySelectorAll("#bParam input").forEach(i=>{if(i.value!=="")p[i.dataset.bp]=einstWert(i)});
-    await knopfSenden($("bSpeichern"),"Wird gespeichert",{aktion:"einstellungen",p},"Boiler-Einstellungen gespeichert","bMeld",UI_U); if($("uePinBox").hidden) zeichneBoilerEinst(true)});
+    if(await knopfSenden($("bSpeichern"),"Wird gespeichert",{aktion:"einstellungen",p},"Boiler-Einstellungen gespeichert","bMeld",UI_U)) zeichneBoilerEinst(true)});
   /* ---------- Legionellen (Stephan 09.11.2026): Boiler-Fühler innert legTage Tagen einmal auf legT °C, sonst Telegram (Google warnungen_) ---------- */
   const LEG_PARAM=[["legT","Boiler mindestens einmal auf","°C",0.5,"Gilt als erreicht, sobald der Boiler-Fühler diese Temperatur hat (Fühler aussen oben am Boiler)."],
     ["legTage","innerhalb von","Tagen",1,"Wird die Temperatur so lange nie erreicht, kommt eine Telegram-Meldung und hier eine Warnung. 0 = keine Meldung."],
@@ -5390,7 +5410,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("legSpeichern").disabled=!legEdit; $("legVerwerfen").hidden=!legEdit});
   $("legVerwerfen").addEventListener("click",()=>{legEdit=false;zeichneLeg(true)});
   $("legSpeichern").addEventListener("click",async()=>{const p={}; document.querySelectorAll("#legParam input").forEach(i=>{if(i.value!=="")p[i.dataset.lp]=Math.max(0,einstWert(i))});
-    await knopfSenden($("legSpeichern"),"Wird gespeichert",{aktion:"einstellungen",p},"Legionellen-Einstellungen gespeichert","legMeld",UI_U); if($("uePinBox").hidden){legEdit=false;zeichneLeg(true)}});
+    if(await knopfSenden($("legSpeichern"),"Wird gespeichert",{aktion:"einstellungen",p},"Legionellen-Einstellungen gespeichert","legMeld",UI_U)){legEdit=false;zeichneLeg(true)}});
   let regelnEdit=false;
   function zeichneRegeln(erzwingen){
     const box=$("thRegelnBox"), c=STEU&&STEU.cfg; if(!box||!c) return;
@@ -5407,7 +5427,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("thRegelnSpeichern").disabled=!regelnEdit; $("thRegelnVerwerfen").hidden=!regelnEdit});
   $("thRegelnVerwerfen").addEventListener("click",()=>{regelnEdit=false;zeichneRegeln(true)});
   $("thRegelnSpeichern").addEventListener("click",async()=>{const p={}; document.querySelectorAll("#thRegelnBox input").forEach(i=>{if(i.value!=="")p[i.dataset.rp]=einstWert(i)});
-    await thSenden($("thRegelnSpeichern"),"Regeln werden gespeichert",{aktion:"einstellungen",p},"Regeln gespeichert"); if($("sPinBox").hidden) zeichneRegeln(true)});
+    if(await thSenden($("thRegelnSpeichern"),"Regeln werden gespeichert",{aktion:"einstellungen",p},"Regeln gespeichert")) zeichneRegeln(true)});
   function thDirty(){const c=STEU&&STEU.cfg; if(!c||!thEdit) return; const d=TH_SOLL.some(([k])=>thEdit[k]!==c.p[k]); $("thSpeichern").disabled=!d; $("thSpeichern").classList.toggle("mitAenderung",d); $("thVerwerfen").hidden=!d}
   $("thSpeichern").addEventListener("click",()=>{if(!thEdit)return; const p={sollTag:thEdit.sollTag,sollNacht:thEdit.sollNacht,sollAus:thEdit.sollAus};
     thSenden($("thSpeichern"),"Sollwerte werden gespeichert",{aktion:"einstellungen",p},`Sollwerte gespeichert: Komfort ${dez(p.sollTag)}, Abgesenkt ${dez(p.sollNacht)}, auswärts ${dez(p.sollAus)} °C`)});
@@ -5508,19 +5528,25 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       await ladeSteuerung(true,true);
       setTimeout(()=>ladeSteuerung(true,true),60e3);   // nach einer Minute nochmals: dann ist meist auch geschaltet
       $(ui.msg).textContent="Google antwortet langsam – der Auftrag ist unterwegs. Anzeige neu geladen, in 1–2 Minuten ist alles nachgeführt.";
-      return;
+      return true;
     }
     if(j&&j.ok&&j.cfg){
       if(merken!==undefined){try{if(merken)localStorage.setItem(PINK,JSON.stringify({pin,bis:Date.now()+30*864e5}));else localStorage.removeItem(PINK)}catch(e){}}
-      STEU=j; steuZeit=Date.now(); try{localStorage.setItem("tb.steuer",JSON.stringify(j))}catch(e){} wsTempZeigen();
+      // «Automatik fortsetzen»: auch in der Übersicht gleich nicht mehr «von Hand»
+      if(daten.aktion==="pauseWeg"&&k14Jetzt&&k14Jetzt.hand) k14Jetzt.hand=k14Jetzt.hand.map((h,i)=>daten.ausgang===undefined||daten.ausgang===i?null:h);
+      steuSetzen(j); wsTempZeigen();
+      if(/^(pauseWeg|thermo|modus|szenario|eintragWeg)$/.test(daten.aktion)){befehlZeit=performance.now(); renderK14(k14Jetzt); update(true)}   // Google hat vielleicht geschaltet: Relais gleich neu holen
       $(ui.box).hidden=true; steuWartet=null; $(ui.msg).textContent=ok||"Gespeichert.";
       try{aenderungenGespeichert(SPEICHERKNOPF)}catch(e){}
-      if(daten.aktion==="einstellungen"){ $("sWoche").dataset.dirty=""; regelnEdit=false; bEdit=false;
+      if(daten.aktion==="einstellungen"){ // nur den gespeicherten Bereich zurücksetzen: ungespeicherte Eingaben in anderen Bereichen bleiben stehen (Stephan 23.12.2026)
+        const hat=(sel,f)=>[...document.querySelectorAll(sel+" input")].some(i=>daten.p&&i.dataset[f] in daten.p);
+        if(daten.plan) $("sWoche").dataset.dirty=""; if(hat("#thRegelnBox","rp")) regelnEdit=false; if(hat("#bParam","bp")) bEdit=false; if(hat("#legParam","lp")) legEdit=false;
         if(daten.p&&"lokKwh" in daten.p){ if(GELD&&GELD.lok) Object.assign(GELD.lok,daten.p); gLokEdit=false; zeichneLokParam(); } }
       if(daten.aktion==="maWarn") maEdit=false;
       if(daten.aktion==="ueberschuss"&&daten.ueb&&daten.ueb.soc!==undefined) $("uePanel").dataset.dirty="";
       zeichneSteuerung();
       if(daten.aktion==="ueberschuss"&&daten.ueb&&daten.ueb.aktiv===true&&!ueWarnGezeigt&&j.ueb&&j.ueb.status&&j.ueb.status.zustand==="gesperrt") ueWarnen();
+      return true;
     }else{
       if(j&&j.pinFalsch){try{localStorage.removeItem(PINK)}catch(e){} steuWartet={daten,ok,ui}; $(ui.pin).value=""; $(ui.box).hidden=false;}
       $(ui.msg).textContent=(j&&j.error)||"Fehler";
