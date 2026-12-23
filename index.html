@@ -192,10 +192,11 @@ button.ghost{background:transparent;color:var(--accent)}
 .bstbalken .soc{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c-batt)}
 .bstbalken .m{position:absolute;top:-4px;height:24px;border-left:2px solid var(--fg)} .bstbalken .m.vor{border-left-style:dashed;border-color:var(--warm-t)}
 .bstbalken .t{position:absolute;top:21px;font-size:.7rem;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
-.bstfelder{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 24px;margin:16px 0 14px} .bstfelder label{font-weight:600;font-size:1rem} .bstfelder small{color:var(--muted);font-size:.8rem}
-#bstPanel .bstf input{font-size:1.6rem} .bstgross+.krow{margin-top:12px}
-.bstf{display:flex;align-items:center;gap:8px;margin:6px 0 4px} .bstf button{width:52px;height:52px;padding:0;font-size:1.5rem;line-height:1} .bstf input{width:92px;height:52px;font-size:1.6rem;font-weight:600;text-align:center;appearance:textfield;-moz-appearance:textfield} .bstf input::-webkit-inner-spin-button,.bstf input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0} .bstf span{font-size:1.1rem;color:var(--muted)}
-.bstgross{width:100%;min-height:52px;font-size:1.1rem}
+.bstfelder{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 32px;margin:14px 0 12px} .bstfelder label{display:block;font-weight:600;font-size:.95rem;line-height:20px} .bstfelder small{color:var(--muted);font-size:.8rem}
+/* Höhe 40 px (Stephan 23.12.2026, Variante B: «Einstellen» neben den Feldern), am Handy 44 px und Knopf darunter */
+.bstf{display:flex;align-items:center;gap:7px;margin:5px 0 3px} .bstf button{width:40px;height:40px;padding:0;font-size:1.25rem;line-height:1} #bstPanel .bstf input{width:72px;height:40px;min-height:0;font-size:1.25rem;font-weight:600;text-align:center;appearance:textfield;-moz-appearance:textfield} .bstf input::-webkit-inner-spin-button,.bstf input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0} .bstf span{color:var(--muted)}
+.bstgross{height:40px;padding:0 22px;margin-top:25px}
+@media (max-width:640px){.bstf button{width:44px;height:44px} #bstPanel .bstf input{height:44px} .bstgross{flex:1 0 100%;height:44px;margin-top:0}}
 .battw{flex:1;min-width:0} .bgr{position:relative;height:20px} .bgr i{position:absolute;top:-32px;height:36px;border-left:2px solid var(--fg)} .bgr i.s{border-left-style:dashed;border-color:var(--warm-t)} .bgr span{position:absolute;top:6px;line-height:14px;font-size:.72rem;color:var(--muted);white-space:nowrap} .bgr.zwei{height:35px} .bgr span.s{top:21px;color:var(--warm-t);font-weight:600}
 #bstArt button{padding:8px 12px}
 .bstwahl{display:flex;flex-direction:column;gap:8px} .bstwahl button{width:100%;text-align:left;min-height:44px} .bstwahl small{display:block;font-weight:400;opacity:.85}
@@ -1109,8 +1110,8 @@ button.bsperrknopf:disabled{opacity:.5}
       <div class="bstfelder">
         <div><label for="bstMin">Minimum</label><div class="bstf"><button type="button" class="ghost" data-bst="bstMin" data-d="-1" aria-label="Minimum 1 % weniger">−</button><input id="bstMin" type="number" min="5" max="95" step="1" inputmode="numeric"><span>%</span><button type="button" class="ghost" data-bst="bstMin" data-d="1" aria-label="Minimum 1 % mehr">+</button></div><small id="bstMinIst"></small></div>
         <div><label for="bstMax">Maximum</label><div class="bstf"><button type="button" class="ghost" data-bst="bstMax" data-d="-1" aria-label="Maximum 1 % weniger">−</button><input id="bstMax" type="number" min="10" max="100" step="1" inputmode="numeric"><span>%</span><button type="button" class="ghost" data-bst="bstMax" data-d="1" aria-label="Maximum 1 % mehr">+</button></div><small id="bstMaxIst"></small></div>
+        <button type="button" class="bstgross" id="bstSpeichern" disabled>Einstellen</button>
       </div>
-      <button type="button" class="bstgross" id="bstSpeichern" disabled>Einstellen</button>
       <div class="krow"><button type="button" class="knopfklein ghost" id="bstVerwerfen" hidden>Verwerfen</button><button type="button" class="knopfklein ghost" id="bstAbbr" hidden>Vormerkung löschen</button></div>
       <p class="thmeld" id="bstMeld" aria-live="polite" hidden></p>
       <p class="hint" id="bstVor" style="margin-top:10px"></p>
@@ -1387,7 +1388,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 23:06</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 23:25</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
