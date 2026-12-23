@@ -95,10 +95,11 @@ h1 .logo{width:30px;height:30px;flex-shrink:0;display:block}
 .kchip.mitzeit{flex-wrap:wrap}
 .kzeit{flex-basis:100%;display:flex;gap:4px;flex-wrap:nowrap;justify-content:space-between}
 .kmini{flex:1 1 0;min-width:0;padding:3px 0;font-size:.74rem;font-weight:600;border-radius:6px;background:transparent;color:var(--accent);border:1px solid var(--line);line-height:1.5}
-.kchip.mitzeit{position:relative;padding-bottom:17px}   /* unten fester Platz für «wird gesetzt …»: die Knöpfe springen beim Drücken nicht */
+.kchip{position:relative}.kchip span .kwart{display:block;position:static;text-align:left}   /* EIN/AUS: «wird geschaltet …» unter dem Namen */
+.kchip.mitzeit{padding-bottom:17px}   /* unten fester Platz für «wird gesetzt …»: die Knöpfe springen beim Drücken nicht */
 .kwart{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-style:normal;font-size:.62rem;line-height:1.2;color:var(--muted);white-space:nowrap}
 .krest{white-space:nowrap;font-style:normal;font-size:.75rem;color:var(--accent);font-family:var(--f-mono)}
-@media (max-width:560px){.kchip{flex-direction:column;align-items:stretch;gap:6px;padding:8px;text-align:center}.kchip.mitzeit{flex-wrap:nowrap;padding-bottom:17px}.kzeit{gap:2px}.kmini{font-size:.62rem;padding:3px 0;letter-spacing:-.02em}.kzeit{order:3}.kchip i{display:none}.kchip span{white-space:normal;font-size:.78rem}}
+@media (max-width:560px){.kchip{flex-direction:column;align-items:stretch;gap:6px;padding:8px 8px 17px;text-align:center}.kchip.mitzeit{flex-wrap:nowrap}.kchip span .kwart{position:absolute;text-align:center}.kzeit{gap:2px}.kmini{font-size:.62rem;padding:3px 0;letter-spacing:-.02em}.kzeit{order:3}.kchip i{display:none}.kchip span{white-space:normal;font-size:.78rem}}
 .kchip i{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
 .kchip b{font-family:var(--f-mono);font-weight:600}
 .kchip.an{color:var(--fg)}
@@ -1336,7 +1337,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 14:10</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 14:40</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -1517,7 +1518,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const namen=((k&&k.namen)||KNAMEN).map(kurz);
     document.querySelectorAll(".kzeit").forEach(e=>e.remove());
     namen.forEach((n,i)=>{
-      const v=k&&k.a?k.a[i]:null, d=document.createElement("div");
+      const w=sollVon(i), v=w?(w.ein?1:0):k&&k.a?k.a[i]:null, d=document.createElement("div");
       d.className="kchip"+(v===1?" an":"");
       const dot=document.createElement("i"); if(v===1) dot.style.background=KFARBE[i];
       const sp=document.createElement("span"); sp.textContent=n;
@@ -1526,7 +1527,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
         const fb=document.createElement("button");fb.type="button";fb.className="knopfklein ghost kauto";fb.textContent="Automatik wieder ein";
         fb.title="Die Automatik übernimmt "+n+" wieder (Schalt-PIN nötig).";fb.addEventListener("click",()=>schaltFrage(i,null,n,fb,null,true));sp.append(fb)}
       // Boiler MANUELL von der Automatik eingeschaltet? Dann Grund vermerken (Stephan 05.11.2026)
-      if(i===1&&v===1&&!(k&&k.hand&&k.hand[1])){const ch=STEU&&STEU.status&&STEU.status.ch&&STEU.status.ch[1], gr=ch&&ch.grund?String(ch.grund):"";
+      if(i===1&&v===1&&!w&&!(k&&k.hand&&k.hand[1])){const ch=STEU&&STEU.status&&STEU.status.ch&&STEU.status.ch[1], gr=ch&&ch.grund?String(ch.grund):"";
         if(ch&&ch.ist===1&&gr&&!/^nur bei Bedarf|^nicht gesteuert/.test(gr)){
           const m=gr.match(/vor (Rückkehr|«Komfort»|«Zu Hause») (\d{1,2}:\d\d)/), bt=gr.match(/heizt bis ([\d.]+) °C/), jt=gr.match(/(?:jetzt |^Boiler )([\d.]+) °C/);
           const h=document.createElement("em");h.className="khand";h.style.color="var(--accent)";
@@ -1538,21 +1539,21 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       kb.textContent=v===1?"EIN":v===0?"AUS":"–"; kb.disabled=!(v===0||v===1);
       kb.title=v===1?"Klicken zum Ausschalten":v===0?"Klicken zum Einschalten":"Zustand unbekannt";
       kb.setAttribute("aria-pressed",String(v===1)); kb.setAttribute("aria-label",n+": "+(v===1?"ein":"aus"));
-      if(rest[i]&&rest[i].sendet) kb.disabled=true;   // neue Restzeit ist gerade unterwegs
       kb.addEventListener("click",()=>schaltFrage(i,v!==1,n,kb)); d.append(kb);
       // Restlaufzeit, wenn ein Auto-Aus-Timer läuft
       if(v!==1) restWeg(i);   // inzwischen aus: nicht mehr verlängern (würde wieder einschalten)
-      const ende=rest[i]?rest[i].ende:k&&k.ende?k.ende[i]:null;
+      const ende=rest[i]?rest[i].ende:w?w.ende:k&&k.ende?k.ende[i]:null;
       // WP ABSENKEN unter Automatik: die Restzeit ist nur das Sicherheits-Aus am Shelly (wird von Google laufend erneuert) – nicht anzeigen
-      const autoWp=i===2&&v===1&&!(k&&k.hand&&k.hand[2])&&steuerModusAuto();
+      const autoWp=i===2&&v===1&&!w&&!(k&&k.hand&&k.hand[2])&&steuerModusAuto();
       if(autoWp){const rl=document.createElement("em");rl.className="krest";rl.textContent="Automatik";rl.title="Wie lange abgesenkt bleibt, entscheidet das Raumthermostat. Das Sicherheits-Aus am Shelly ("+(ende&&ende>Date.now()?"jetzt noch "+restText(ende):"einige Stunden")+") wird von Google laufend erneuert.";sp.append(document.createElement("br"),rl)}
       else if(v===1&&ende&&ende>Date.now()){const rl=document.createElement("em");rl.className="krest";rl.dataset.ende=ende;rl.textContent=restText(ende);sp.append(document.createElement("br"),rl);
         // Restzeit anpassen: eigene Zeile unter den Knöpfen; Drücke werden gesammelt (restDruck)
         const zeit=document.createElement("div");zeit.className="kzeit";
         [[-60,"−1h"],[-15,"−15"],[15,"+15"],[60,"+1h"]].forEach(([dm,t])=>{const b=document.createElement("button");b.type="button";b.className="kmini";b.dataset.dm=dm;b.textContent=t;b.title=(Math.abs(dm)===60?"1 Stunde ":"15 Minuten ")+(dm>0?"länger":"kürzer");
           b.addEventListener("click",()=>restDruck(i,dm,n,rl,wart));zeit.append(b)});
-        const wart=document.createElement("em");wart.className="kwart";wart.setAttribute("aria-live","polite");wart.textContent=rest[i]?"wird gesetzt …":"";
+        const wart=document.createElement("em");wart.className="kwart";wart.setAttribute("aria-live","polite");wart.textContent=w?"wird geschaltet …":rest[i]?"wird gesetzt …":"";
         d.classList.add("mitzeit"); d.append(zeit,wart)}
+      if(w&&!d.classList.contains("mitzeit")){const wa=document.createElement("em");wa.className="kwart";wa.setAttribute("aria-live","polite");wa.textContent="wird geschaltet …";sp.append(wa)}
       box.append(d);
     });
     kStand=k&&(k.geprueft||k.zeit)?fStempel(k.geprueft||k.zeit):""; kAgeZeigen();
@@ -1565,42 +1566,99 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   function restWeg(i){ const r=rest[i]; if(!r||r.sendet) return; clearTimeout(r.uhr); delete rest[i] }
   const restDauer=r=>Math.min(6*3600,Math.max(300,Math.round((r.ende-Date.now())/1000)));
   function restDruck(i,dm,name,anzeige,wart){
-    const jetzt=Date.now(), r=rest[i]||(rest[i]={ende:k14Jetzt.ende[i]});
+    const jetzt=Date.now(), r=rest[i]||(rest[i]={ende:+anzeige.dataset.ende});
     r.name=name; r.ende=Math.min(jetzt+6*36e5,Math.max(jetzt+5*6e4,Math.max(r.ende,jetzt)+dm*6e4));
     anzeige.dataset.ende=r.ende; anzeige.textContent=restText(r.ende); wart.textContent="wird gesetzt …";   // nur der Text: die Knöpfe bleiben stehen
     clearTimeout(r.uhr); r.uhr=setTimeout(()=>restSenden(i),window.TB_REST_WARTE||1000);
   }
   const restAuftrag=(i,pin,dauer)=>JSON.stringify({art:"schalten",token:cfg.histtok,pin,ausgang:i,ein:true,dauer});
+  /* EIN/AUS (Stephan 23.12.2026, Vorschlag A): Der Knopf springt sofort um («wird geschaltet …»), der Befehl läuft im Hintergrund.
+     soll[i] = {ein, ende, name, nr, sendet} gilt nur für die Anzeige der Felder; k14Jetzt bleibt der gemeldete Zustand.
+     Es ist immer nur ein Befehl unterwegs (sonst könnten sich EIN und AUS überholen); der letzte Druck gilt. */
+  const soll={}; let sollNr=0, unterwegs=null;
+  // gewünschter Zustand eines Ausgangs; Boiler SPERREN und MANUELL schliessen sich aus (das Gegenstück geht mit aus)
+  function sollVon(i){ const s=soll[i], g=i<2?soll[1-i]:null;
+    if(g&&g.ein&&(s?s.nr<g.nr:k14Jetzt&&k14Jetzt.a&&k14Jetzt.a[i]===1)) return {ein:false};
+    return s||null }
+  function sollWeg(i){ if(soll[i]&&!soll[i].sendet) delete soll[i] }
+  function schaltSofort(i,ein,name){
+    if(rest[i]){clearTimeout(rest[i].uhr); delete rest[i]}   // EIN/AUS geht der Restzeit vor, auch wenn sie gerade unterwegs ist
+    if(ein&&i<2){restWeg(1-i); sollWeg(1-i)}
+    const u=unterwegs;
+    if(u&&u.i===i&&u.s.ein===ein&&!(i<2&&soll[1-i])) soll[i]=u.s;   // EIN–AUS–EIN: dieser Befehl ist schon unterwegs
+    else soll[i]={ein,name,nr:++sollNr,sendet:false,ende:ein&&i===1?Date.now()+36e5:null};
+    renderK14(k14Jetzt); befehlWeiter();
+  }
+  // nächster Befehl: zuerst EIN/AUS in der gedrückten Reihenfolge, dann fertig gesammelte Restzeiten
+  function befehlWeiter(){
+    if(unterwegs) return;
+    const s=[0,1,2].filter(i=>soll[i]&&!soll[i].sendet).sort((a,b)=>soll[a].nr-soll[b].nr)[0]; if(s!==undefined) return sollSenden(s);
+    const r=[0,1,2].find(i=>rest[i]&&!rest[i].uhr&&!rest[i].sendet&&!rest[i].form); if(r!==undefined) return restSenden(r);
+  }
+  const sollAuftrag=(i,pin,ein)=>JSON.stringify({art:"schalten",token:cfg.histtok,pin,ausgang:i,ein});
+  async function befehl(body){
+    try{const a=await fetch(cfg.histurl.trim(),{method:"POST",keepalive:true,body});return JSON.parse(await a.text())}
+    catch(e){return {ok:false,error:"Keine Antwort von der Web-App."}}
+  }
+  // nicht gegangen: Anzeige ist schon zurück, Meldung mit «Schalten» zum Wiederholen
+  function befehlFehler(ziel,j){
+    if(j&&j.pinFalsch){ try{localStorage.removeItem(PINK)}catch(e){} $("kPin").value="";
+      [0,1,2].forEach(i=>{sollWeg(i);restWeg(i)}); renderK14(k14Jetzt) }   // mit falschem PIN nichts weiter senden (Sperre nach 10)
+    schaltZiel=Object.assign({knopf:null,fortsetzen:false},ziel);
+    $("kFrage").textContent=schaltText(schaltZiel); $("kOk").textContent="Schalten"; $("kOk").disabled=false;
+    formAuf(true); $("kMeldung").textContent=(j&&j.error)||"Fehler";
+  }
+  async function sollSenden(i){
+    const s=soll[i], pin=pinGemerkt();
+    if(!pin){ sollWeg(i); renderK14(k14Jetzt); schaltFrage(i,s.ein,s.name,null); return }
+    s.sendet=true; unterwegs={i,s};
+    const j=await befehl(sollAuftrag(i,pin,s.ein)); unterwegs=null;
+    const gilt=soll[i]===s, ziel={i,ein:s.ein,name:s.name};
+    if(j&&j.ok){
+      if(j.k14) k14Jetzt=j.k14;
+      if(gilt&&!(j.k14&&j.k14.a&&j.k14.a[i]===(s.ein?1:0))) sollPruefen(i,s,ziel);   // angenommen, aber noch nicht bestätigt
+      else if(gilt) delete soll[i];
+      renderK14(k14Jetzt); zeichneK14();
+    }else{
+      if(gilt) delete soll[i];
+      renderK14(k14Jetzt); if(gilt) befehlFehler(ziel,j);
+    }
+    befehlWeiter();
+  }
+  // Shelly hat den Befehl angenommen, meldet aber noch den alten Zustand (oder keinen): kurz danach einmal frisch nachfragen
+  async function sollPruefen(i,s,ziel){
+    await new Promise(r=>setTimeout(r,window.TB_SOLL_PRUEFEN||2500)); if(soll[i]!==s) return;
+    try{const j=await api({art:"aktuell",frisch:1}); if(soll[i]===s&&j.aktuell&&j.aktuell.k14) k14Jetzt=j.aktuell.k14}catch(e){}
+    if(soll[i]!==s) return;
+    delete soll[i]; renderK14(k14Jetzt); zeichneK14();
+    if(!(k14Jetzt&&k14Jetzt.a&&k14Jetzt.a[i]===(s.ein?1:0))) befehlFehler(ziel,{error:"Der Shelly hat das Schalten noch nicht bestätigt."});
+  }
   async function restSenden(i){
     const r=rest[i]; if(!r) return; r.uhr=null;
-    if(r.sendet) return;   // der vorige Befehl läuft noch: danach geht es weiter (unten)
+    if(unterwegs) return;   // der vorige Befehl läuft noch: danach geht es weiter (befehlWeiter)
     const pin=pinGemerkt();
     if(!pin){ r.form=true; schaltFrage(i,true,r.name,null,restDauer(r)); return }
-    const ende=r.ende, dauer=restDauer(r); r.sendet=true; renderK14(k14Jetzt);
-    let j=null;
-    try{const a=await fetch(cfg.histurl.trim(),{method:"POST",body:restAuftrag(i,pin,dauer)});j=JSON.parse(await a.text())}
-    catch(e){j={ok:false,error:"Keine Antwort von der Web-App."}}
-    r.sendet=false;
+    const ende=r.ende, dauer=restDauer(r); r.sendet=true; unterwegs={i,s:{}};
+    const j=await befehl(restAuftrag(i,pin,dauer)); r.sendet=false; unterwegs=null;
+    const gilt=rest[i]===r;   // sonst inzwischen EIN/AUS gedrückt
     if(j&&j.ok){
-      if(r.ende===ende) restWeg(i);   // sonst wurde inzwischen weitergedrückt: der nächste Befehl folgt
+      if(gilt&&r.ende===ende) restWeg(i);   // sonst wurde inzwischen weitergedrückt: der nächste Befehl folgt
       if(j.k14) k14Jetzt=j.k14; else if(k14Jetzt&&k14Jetzt.ende) k14Jetzt.ende[i]=ende;
       renderK14(k14Jetzt); zeichneK14();
-      if(rest[i]&&!r.uhr) restSenden(i);
-    }else{   // nicht gegangen: alte Restzeit wieder zeigen, Meldung mit «Schalten» zum Wiederholen
+    }else if(gilt){
       const neu=restDauer(r); restWeg(i); renderK14(k14Jetzt);
-      if(j&&j.pinFalsch){try{localStorage.removeItem(PINK)}catch(e){} $("kPin").value=""}
-      schaltZiel={i,ein:true,name:r.name,knopf:null,dauer:neu,fortsetzen:false};
-      $("kFrage").textContent=schaltText(schaltZiel); $("kOk").textContent="Schalten"; $("kOk").disabled=false;
-      formAuf(true); $("kMeldung").textContent=(j&&j.error)||"Fehler";
+      befehlFehler({i,ein:true,name:r.name,dauer:neu},j);
     }
+    befehlWeiter();
   }
-  // Seite verlassen, bevor die Sekunde um ist: sofort senden (keepalive: geht auch beim Schliessen noch raus)
+  // Seite verlassen, bevor alles gesendet ist: sofort senden (keepalive: geht auch beim Schliessen noch raus)
   function restSofort(){
     const pin=pinGemerkt(); if(!pin||!cfg.histurl||!cfg.histurl.trim()) return;
-    Object.keys(rest).map(Number).forEach(i=>{ const r=rest[i]; if(!r.uhr||r.sendet) return;
-      try{fetch(cfg.histurl.trim(),{method:"POST",keepalive:true,body:restAuftrag(i,pin,restDauer(r))}).catch(()=>{})}catch(e){return}
-      if(k14Jetzt&&k14Jetzt.ende) k14Jetzt.ende[i]=r.ende;
-      restWeg(i); renderK14(k14Jetzt) });
+    let n=0;
+    [0,1,2].forEach(i=>{ const s=soll[i], r=rest[i];
+      if(s&&!s.sendet){ befehl(sollAuftrag(i,pin,s.ein)); if(k14Jetzt&&k14Jetzt.a) k14Jetzt.a[i]=s.ein?1:0; sollWeg(i); n++ }
+      if(r&&!r.sendet&&!r.form){ befehl(restAuftrag(i,pin,restDauer(r))); if(k14Jetzt&&k14Jetzt.ende) k14Jetzt.ende[i]=r.ende; restWeg(i); n++ } });
+    if(n) renderK14(k14Jetzt);
   }
   window.addEventListener("pagehide",restSofort);
   document.addEventListener("visibilitychange",()=>{if(document.hidden) restSofort()});
@@ -1618,9 +1676,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   // Klick auf ein-/ausschalten: mit gemerktem PIN sofort schalten, sonst PIN-Feld öffnen
   function schaltFrage(i,ein,name,knopf,dauer,fortsetzen){
     schaltZiel={i,ein,name,knopf,dauer,fortsetzen:!!fortsetzen};
-    if(!dauer&&!fortsetzen){restWeg(i); if(ein&&i<2) restWeg(1-i)}   // EIN/AUS (auch Boiler SPERREN gegen MANUELL) geht einer noch nicht gesendeten Restzeit vor
     const g=pinGemerkt();
-    if(g&&$("kSchalt").hidden){senden(g,true);return}
+    if(g&&$("kSchalt").hidden){if(dauer||fortsetzen) senden(g,true); else{schaltZiel=null; schaltSofort(i,ein,name)} return}
+    if(!dauer&&!fortsetzen){restWeg(i); if(ein&&i<2) restWeg(1-i)}   // EIN/AUS (auch Boiler SPERREN gegen MANUELL) geht einer noch nicht gesendeten Restzeit vor
     $("kFrage").textContent=schaltText(schaltZiel);
     $("kMeldung").textContent=""; $("kOk").disabled=false; $("kOk").textContent="Schalten"; formAuf(true);
     if(!$("kPin").value) $("kPin").focus();
@@ -5259,7 +5317,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const kn=$("bSperrKnopf"), sp=o1Jetzt(); if(sp===null) return;
     const ein=sp!==1;
     if(!pin){$("bSperrPinBox").hidden=false;$("bSperrMeldung").textContent="Bitte Schalt-PIN eingeben.";$("bSperrPin").focus();return}
-    restWeg(1);   // noch nicht gesendete Restzeit bei Boiler MANUELL würde die Sperre gleich wieder aufheben
+    restWeg(1); sollWeg(0); sollWeg(1);   // noch nicht gesendete Restzeit bei Boiler MANUELL würde die Sperre gleich wieder aufheben
     bSperrLaeuft=true; kn.disabled=true; kn.textContent="schaltet …"; $("bSperrMeldung").textContent="";
     let j=null;
     try{const r=await fetch(cfg.histurl.trim(),{method:"POST",body:JSON.stringify({art:"schalten",token:cfg.histtok,pin,ausgang:0,ein})});j=JSON.parse(await r.text())}
