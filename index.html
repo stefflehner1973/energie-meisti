@@ -204,6 +204,7 @@ button.ghost{background:transparent;color:var(--accent)}
 .bstauto{border:1px solid var(--line);border-radius:10px;margin-top:12px} .bstauto>summary{width:auto;flex-wrap:nowrap;border:0;border-radius:10px;padding:10px 12px;gap:10px} .bstauto>summary small{display:block;font-weight:400;font-size:.84rem;color:var(--muted)}
 .bstauto>summary b{font-size:.95rem;font-weight:600} .bstauto>div,.bstauto>p{margin:0 12px 12px} .bstauto[open]>summary{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
 .bstreg{width:100%;border-collapse:collapse;font-size:.92rem} .bstreg th{font-weight:400;font-size:.8rem;color:var(--muted);text-align:left;padding:8px 6px 5px} .bstreg td{padding:7px 6px;border-top:1px solid var(--line);white-space:nowrap} .bstreg tr.bstgilt td{background:color-mix(in srgb,var(--c-batt) 13%,transparent);font-weight:600}
+.bstreg{font-variant-numeric:tabular-nums} .bstreg th:nth-child(n+2),.bstreg td:nth-child(n+2){text-align:right}   /* Min und Max rechtsbündig (Stephan 24.12.2026) */
 .bstk{display:inline-grid;grid-template-columns:3.5em 1.9em auto;gap:6px;align-items:center} .bstk>span:nth-child(2){text-align:right} .bstreg.edit .bstk{grid-template-columns:3.5em 52px auto} .bstreg.edit .bstk>span:nth-child(2){text-align:center}
 .bstregz{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:8px 6px;font-size:.92rem} .bstregz small{display:block;color:var(--muted);font-size:.8rem} .bstregz>span:last-child{white-space:nowrap}
 #bstPanel .bstauto input{width:52px;height:36px;min-height:0;padding:0 2px;text-align:center;font-size:1rem;font-weight:600;appearance:textfield;-moz-appearance:textfield} .bstauto input::-webkit-inner-spin-button,.bstauto input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -1406,7 +1407,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 12:32</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 12:43</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
