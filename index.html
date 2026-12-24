@@ -188,7 +188,9 @@ button.ghost{background:transparent;color:var(--accent)}
 .uezust[data-z="wartet"],.uezust[data-z="auslauf"]{background:color-mix(in srgb,var(--warm) 13%,transparent)} .uezust[data-z="wartet"] i,.uezust[data-z="auslauf"] i{background:var(--warm-t)}
 .uezust[data-z="gesperrt"],.uezust[data-z="fehler"]{background:color-mix(in srgb,var(--hot) 12%,transparent)} .uezust[data-z="gesperrt"] i,.uezust[data-z="fehler"] i{background:var(--hot)}
 .uezust[data-z="ok"]{background:color-mix(in srgb,var(--ok) 13%,transparent)} .uezust[data-z="ok"] i{background:var(--ok)}
-.bstbalken{position:relative;height:16px;border-radius:4px;margin:14px 0 26px;background:color-mix(in srgb,var(--muted) 16%,transparent)}
+.bstzeile{display:flex;align-items:flex-start;gap:12px;margin:14px 0 26px}
+.bstsoc{font-family:var(--f-display);font-weight:600;font-size:1.45rem;line-height:1;margin-top:-4px;color:var(--c-batt);white-space:nowrap;font-variant-numeric:tabular-nums} .bstsoc small{font-size:.95rem;color:inherit} .bstsoc small+small{margin-left:.12em}   /* Ladestand, Zehntel klein (Stephan 24.12.2026, 2a) */
+.bstbalken{position:relative;flex:1;min-width:0;height:16px;border-radius:4px;background:color-mix(in srgb,var(--muted) 16%,transparent)}
 .bstbalken .soc{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c-batt)}
 .bstbalken .m{position:absolute;top:-4px;height:24px;border-left:3px solid var(--c-bezug);box-shadow:0 0 0 1.5px var(--panel)} .bstbalken .m.vor{border-left:2px dashed var(--warm-t);box-shadow:none}
 .bstbalken .t{position:absolute;top:21px;font-size:.8rem;font-weight:600;color:var(--c-bezug);transform:translateX(-50%);white-space:nowrap} .bstbalken .t.vor{color:var(--warm-t)}
@@ -1106,7 +1108,7 @@ button.bsperrknopf:disabled{opacity:.5}
         </div>
       </div>
       <p class="hint" id="bstArtText" style="margin-top:8px"></p>
-      <div class="bstbalken" id="bstBalken" role="img" aria-label="Ladestand der Batterie"></div>
+      <div class="bstzeile"><div class="bstsoc" id="bstSoc" aria-hidden="true" hidden></div><div class="bstbalken" id="bstBalken" role="img" aria-label="Ladestand der Batterie"></div></div>
       <div class="uezust" id="bstZust" data-z="aus" aria-live="polite"><div class="z1"><i aria-hidden="true"></i><b id="bstTitel">–</b></div><span id="bstText"></span></div>
       <div class="bstfelder">
         <div><label for="bstMin">Minimum</label><div class="bstf"><button type="button" class="ghost" data-bst="bstMin" data-d="-1" aria-label="Minimum 1 % weniger">−</button><input id="bstMin" type="number" min="5" max="95" step="1" inputmode="numeric"><span>%</span><button type="button" class="ghost" data-bst="bstMin" data-d="1" aria-label="Minimum 1 % mehr">+</button></div><small id="bstMinIst"></small></div>
@@ -1391,7 +1393,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 11:21</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 12:01</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -5030,9 +5032,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("bstArtText").textContent={hand:"Es gilt, was du unten einstellst.",anzeige:"Es gilt, was du unten einstellst. Die Automatik schreibt jeden Abend nur auf, was sie einstellen würde.",auto:"Jeden Abend ab 20 Uhr stellt die Automatik Min und Max nach der Sonne von morgen ein. Stellst du von Hand etwas ein, gilt «Von Hand»."}[c.art];
     // Balken
     const vor=ist&&z&&z.min>ist.min;
+    const so=$("bstSoc"); so.hidden=soc===null; if(soc!==null){const n=Math.round(soc*10); so.innerHTML=`${Math.floor(n/10)}<small>.${n%10}</small><small>%</small>`}
     $("bstBalken").innerHTML=(soc!==null?`<span class="soc" style="width:${Math.max(0,Math.min(100,soc))}%"></span>`:"")+
       (ist?`<span class="m" style="left:${ist.min}%"></span><span class="m" style="left:calc(${ist.max}% - 3px)"></span>`:"")+(vor?`<span class="m vor" style="left:${z.min}%"></span>`:"")+
-      (ist?`<span class="t" style="left:${Math.max(6,ist.min)}%">Min ${ist.min}</span><span class="t" style="left:${Math.min(92,ist.max)}%">Max ${ist.max}</span>`:"")+(vor&&z.min-ist.min>=12?`<span class="t vor" style="left:${z.min}%">Ziel ${z.min}</span>`:"");
+      (ist?`<span class="t" style="left:max(${ist.min}%,22px)">Min ${ist.min}</span><span class="t" style="left:min(${ist.max}%,100% - 26px)">Max ${ist.max}</span>`:"")+(vor&&z.min-ist.min>=12?`<span class="t vor" style="left:${z.min}%">Ziel ${z.min}</span>`:"");
     $("bstBalken").setAttribute("aria-label",`Ladestand ${soc!==null?dez(soc)+" %":"unbekannt"}`+(ist?`, Minimum ${ist.min} %, Maximum ${ist.max} %`:"")+(vor?`, vorgemerkt Minimum ${z.min} %`:""));
     // Zustand
     const a=b.auftrag, geprueft=ist?` Geprüft ${fStempel(ist.zeit)}.`:"", steht=ist?`Am Fronius gilt Min ${ist.min} %, Max ${ist.max} %.`:"";
