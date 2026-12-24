@@ -169,7 +169,7 @@ button.ghost{background:transparent;color:var(--accent)}
 .ssel button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
 .sszen{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
 .sszen b{font-family:var(--f-display);font-weight:600;font-size:1.9rem;line-height:1.1} .sszen b.auswaerts{color:var(--c-bezug)}
-.sszen span{color:var(--muted);font-size:.85rem}
+.sszen span{color:var(--muted);font-size:.85rem} .sszen.rot b,.sszen.rot span{color:var(--c-bezug)}
 .swerte{display:flex;flex-wrap:wrap;gap:4px 18px;font-family:var(--f-mono);font-size:.85rem;color:var(--muted);margin:4px 0 12px}
 .swerte b{color:var(--fg);font-weight:600}
 .stab td,.stab th{text-align:left}
@@ -508,6 +508,7 @@ button.bsperrknopf:disabled{opacity:.5}
 .bsperrzust[data-z=hand]{background:color-mix(in srgb,var(--c-bezug) 12%,transparent);border:2px solid var(--c-bezug);border-radius:10px;padding:10px 14px}
 .bsperrzust[data-z=hand] b{color:var(--c-bezug);font-size:1.15rem}.bsperrzust[data-z=hand] i{background:var(--c-bezug);width:14px;height:14px}.bsperrzust[data-z=hand] span{color:var(--fg)}
 .bsperrzust[data-z=auswaerts] i{background:var(--warm)}.bsperrzust[data-z=frei] i{background:var(--ok)}
+.bsperrzust.rot b,.bsperrzust.rot span{color:var(--c-bezug)}.bsperrzust.rot[data-z] i{background:var(--c-bezug)}   /* gesperrt durch «Auswärts» (Stephan 24.12.2026) */
 .bstat span.an.rot{border-color:var(--c-bezug)}.bstat span.an.rot i{background:var(--c-bezug)}   /* Boiler gesperrt: rot (Stephan 15.11.2026) */
 /* 10.12.2026 (Stephan «Punkt 6», gewählt: «erscheint beim Hochscrollen»): Die Reiterleiste klebt oben. Beim Lesen nach unten verschwindet sie,
    ein kleines Stück nach oben holt sie zurück (Klasse «weg», gesetzt in 10-reiter.js). Alle Reiter bleiben sichtbar (Entscheid 20.10.2026).
@@ -1268,6 +1269,7 @@ button.bsperrknopf:disabled{opacity:.5}
     <section class="panel">
       <div id="bEinst">
         <div class="uekopf"><h2 style="margin:0">Boiler auswärts</h2><div class="bstat" id="bStat"></div></div>
+        <div class="sszen" id="bAusw" aria-live="polite" hidden><b id="bAuswTitel"></b><span id="bAuswText"></span></div>
         <p class="hint" style="margin-top:8px">Gilt, wenn das Raumthermostat auf «Auswärts» steht: Boiler gesperrt, bei Überschuss und voller Batterie kurz frei für das Lastmanagement, und rechtzeitig vor der Rückkehr warm.</p>
         <div id="bParam"></div>
         <p class="hint" id="bMaxHinweis" style="color:var(--c-boiler);font-weight:600" hidden></p>
@@ -1388,7 +1390,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 08:41</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 08:58</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -5482,7 +5484,13 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const aus=!!(c&&c.th&&c.th.betrieb==="aus")&&!(ende&&Date.now()>=ende);
     const sp=o1Jetzt();
     const pill=(an,txt,tip,rot)=>`<span class="${an?"an":""}${an&&rot?" rot":""}" title="${tip}"><i aria-hidden="true"></i>${txt}</span>`;
-    box.innerHTML=(c?pill(aus,aus?"Auswärts aktiv"+(ende?" bis "+fDay(ende)+" "+fTime(ende):""):"Auswärts nicht aktiv",aus&&ende?"Rückkehr "+fDay(c.th.ausBis)+" "+fTime(c.th.ausBis)+"; ab "+fTime(ende)+" vorheizen, Boiler frei":"Betriebsart Raumthermostat"):"")+
+    // auswärts: grosse Zeile, rot nur solange wirklich gesperrt (Stephan 24.12.2026); sonst die zwei kleinen Felder
+    const zl=$("bAusw"); zl.hidden=!aus; box.hidden=aus; zl.classList.toggle("rot",sp===1);
+    if(aus){
+      $("bAuswTitel").textContent=sp===1?"Boiler gesperrt":sp===0?"Boiler frei":"Auswärts aktiv";
+      $("bAuswText").textContent=ende?"Auswärts bis "+fDay(c.th.ausBis)+" "+fTime(c.th.ausBis)+(sp===0?" · Vorheizen ab ":" · Boiler frei ab ")+fDay(ende)+" "+fTime(ende):"Auswärts ohne Enddatum";
+    }
+    box.innerHTML=aus?"":(c?pill(false,"Auswärts nicht aktiv","Betriebsart Raumthermostat"):"")+
       (sp===1||sp===0?pill(sp===1,sp===1?"Boiler gesperrt":"Boiler nicht gesperrt","Relais Boiler SPERREN (O1)",true):"");
     { // Batterie-Maximum in der Erklärung von «Batterie mindestens» (beim Darüberfahren)
       const i=document.querySelector('#bParam input[data-bp=auSoc]'), tip=i&&i.closest("label").querySelector(".tip");
@@ -5512,7 +5520,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     else{z="frei";titel="Boiler nicht gesperrt";
       if(st&&st.o1HandEnde&&Date.now()-st.o1HandEnde<36e5*48) text="Sperre von Hand aufgehoben "+fDay(st.o1HandEnde)+" "+fTime(st.o1HandEnde)+" («Auswärts» begonnen)"}
     if(sollVon(0)) text="wird geschaltet …";
-    box.dataset.z=z; $("bSperrTitel").textContent=titel; $("bSperrText").textContent=text;
+    box.dataset.z=z; box.classList.toggle("rot",z==="auswaerts"&&sp===1); $("bSperrTitel").textContent=titel; $("bSperrText").textContent=text;
     kn.disabled=sp===null; kn.setAttribute("aria-pressed",String(sp===1)); kn.textContent="Boiler SPERREN";
     kn.title=sp===1?"Klicken: Sperre aufheben":sp===0?"Klicken: Boiler sperren (bis «Auswärts» beginnt)":"Zustand unbekannt";
   }
