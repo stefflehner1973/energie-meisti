@@ -1125,6 +1125,7 @@ button.bsperrknopf:disabled{opacity:.5}
       <p class="hint" id="bstMeldung" aria-live="polite"></p>
       <details class="thregeln" id="bstMehr">
         <summary>Heute umgestellt <span id="bstAnz"></span> · Regeln</summary>
+        <p class="hint" id="bstZahl" hidden></p>
         <p class="hint" id="bstUrsache" hidden></p>
         <ul class="ueliste" id="bstListe"></ul>
         <p class="hint" id="bstRegeln"></p>
@@ -1390,7 +1391,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 08:58</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 10:00</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -5002,7 +5003,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       zs="wartet"; titel=schutz?`Schutz: Min vorübergehend ${ist.min} %`:`Min ${z.min} % vorgemerkt`;
       text=(schutz?"Der Ladestand fiel von selbst. So lädt der Fronius nicht aus dem Netz nach, und die Batterie bleibt für Verbraucher gesperrt. ":"")+`Min wächst mit der Sonne bis ${z.min} % mit. ${steht}${geprueft}`}
     else{zs="ok";titel=`Min ${ist.min} % · Max ${ist.max} %`;text=(ist.manuell?"Eingestellt am Fronius.":"Am Fronius steht der Modus nicht auf «Manuell»: Die Grenzen gelten erst, wenn du sie hier einstellst.")+geprueft}
-    if(b.n>=b.grenze&&!stumm) text+=` Heute schon ${b.n}-mal umgestellt: Bis Mitternacht stellt die Steuerung nichts mehr um, von Hand geht es weiter.`;
+    const zl=b.zahl||{}, gr=b.grenzen||{}, voll=g=>zl[g]>=gr[g];   // zwei Zähler (Google-Skript ab Stand 113)
+    if(voll("sonne")&&!stumm) text+=` Heute schon ${zl.sonne}-mal erhöht oder automatisch umgestellt: Das pausiert bis Mitternacht. Schutz und von Hand gehen weiter.`;
+    if(voll("schutz")&&!stumm) text+=` Der Schutz hat heute schon ${zl.schutz}-mal gesenkt und pausiert bis Mitternacht: Der Fronius kann aus dem Netz nachladen.`;
     if(b.netzLaedt&&!b.netz) text+=` Achtung: Die Batterie lädt seit ${fTime(b.netzLaedt)} aus dem Netz.`;
     $("bstZust").dataset.z=zs; $("bstTitel").innerHTML=esc(titel).replace(/ %/g," <span>%</span>"); $("bstText").textContent=text;
     // Felder
@@ -5015,10 +5018,13 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     // Vorschlag der Automatik
     const v=b.vorschlag, st=b.stufen||[];
     $("bstVor").textContent=(v&&v.tag+864e5>j?`Automatik für ${fDay(v.tag)}: ${dez(v.kwh)} kWh Sonne erwartet → Min ${v.min} %, Max ${v.max} %${v.voll?" (einmal pro Woche ganz voll)":""}`+(c.art==="auto"?".":" – nur angezeigt."):"Die Automatik rechnet ab 20 Uhr, was für morgen passt.")+(typeof b.pvMorgen==="number"&&!(v&&v.tag>j)?` Erwartet für morgen: ${dez(b.pvMorgen)} kWh.`:"");
-    $("bstAnz").textContent=(b.heute||[]).length+"×";
+    const liste=(b.heute||[]).slice().reverse(), anz=b.zahl?zl.sonne+zl.schutz+zl.hand:liste.length, mehr=anz-liste.filter(x=>!x.v).length;
+    $("bstAnz").textContent=anz+"×";
+    $("bstZahl").hidden=!b.zahl; $("bstZahl").textContent=b.zahl?`Mit Sonne und Automatik ${zl.sonne} von ${gr.sonne} · Schutz ${zl.schutz} von ${gr.schutz} · von Hand ${zl.hand} (ohne Grenze)`:"";
     $("bstUrsache").hidden=!b.ursache; $("bstUrsache").textContent=b.ursache||"";
-    $("bstListe").innerHTML=(b.heute||[]).length?b.heute.slice().reverse().map(x=>`<li><span>${fTime(x.t)}</span><span>Min ${x.a??"–"} → ${x.n} %${x.ma!==x.mn?`, Max ${x.ma??"–"} → ${x.mn} %`:""} · ${esc(BST_Q[x.q]||x.q)}${x.soc!=null?` · Ladestand ${dez(x.soc)} %`:""}${x.ok?"":" · nicht geklappt"}</span></li>`).join(""):"<li><span>–</span><span>Heute noch nichts umgestellt.</span></li>";
-    $("bstRegeln").textContent="Automatik: "+st.map((s,i)=>`${i===0?"unter "+s[0]:s[0]===null?"ab "+st[i-1][0]:st[i-1][0]+"–"+s[0]} kWh morgen → Min ${s[1]}, Max ${s[2]} %`).join(" · ")+`. Senken gilt sofort. Erhöhen über den Ladestand: Min wächst mit der Sonne mit und stoppt beim Ziel, damit nichts aus dem Netz geladen wird. Schutz vor Nachladen: nur wenn die Batterie seit 10 Minuten nichts abgibt und der Ladestand trotzdem sinkt, nie unter 20 %. Höchstens ${b.grenze} automatische Umstellungen pro Tag.`;
+    const vorText=x=>x.v===2?"Vormerkung gelöscht":x.v===3?`Min ${x.n} %, Max ${x.mn} % gilt schon am Fronius`:`Min ${x.n} % vorgemerkt, wächst mit der Sonne`;
+    $("bstListe").innerHTML=liste.length?liste.map(x=>x.v?`<li><span>${fTime(x.t)}</span><span>${vorText(x)} · von Hand${x.soc!=null?` · Ladestand ${dez(x.soc)} %`:""}</span></li>`:`<li><span>${fTime(x.t)}</span><span>Min ${x.a??"–"} → ${x.n} %${x.ma!==x.mn?`, Max ${x.ma??"–"} → ${x.mn} %`:""} · ${esc(BST_Q[x.q]||x.q)}${x.soc!=null?` · Ladestand ${dez(x.soc)} %`:""}${x.ok?"":" · nicht geklappt"}</span></li>`).join("")+(mehr>0?`<li><span>…</span><span>${mehr} frühere stehen im Blatt «Batterie-Steuerung».</span></li>`:""):"<li><span>–</span><span>Heute noch nichts umgestellt.</span></li>";
+    $("bstRegeln").textContent="Automatik: "+st.map((s,i)=>`${i===0?"unter "+s[0]:s[0]===null?"ab "+st[i-1][0]:st[i-1][0]+"–"+s[0]} kWh morgen → Min ${s[1]}, Max ${s[2]} %`).join(" · ")+`. Senken gilt sofort. Erhöhen über den Ladestand: Min wächst mit der Sonne mit und stoppt beim Ziel, damit nichts aus dem Netz geladen wird. Schutz vor Nachladen: nur wenn die Batterie seit 10 Minuten nichts abgibt und der Ladestand trotzdem sinkt, nie unter 20 %. Notbremse pro Tag: höchstens ${gr.sonne||b.grenze} Umstellungen mit Sonne und Automatik${gr.schutz?` und ${gr.schutz} für den Schutz; ist eine Grenze erreicht, läuft das andere weiter`:""}. Von Hand zählt nicht.`;
     // Solange etwas übertragen wird: alle 10 s nachsehen
     clearTimeout(bstUhr); bstUhr=null;
     if(a&&!stumm&&reiter==="steuerung"&&!document.hidden) bstUhr=setTimeout(()=>{if(steuerReiter()&&!thLaeuft) ladeSteuerung(true,true)},window.TB_BST_WARTE||10e3);
