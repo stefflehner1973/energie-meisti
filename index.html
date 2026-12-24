@@ -190,14 +190,14 @@ button.ghost{background:transparent;color:var(--accent)}
 .uezust[data-z="ok"]{background:color-mix(in srgb,var(--ok) 13%,transparent)} .uezust[data-z="ok"] i{background:var(--ok)}
 .bstbalken{position:relative;height:16px;border-radius:4px;margin:14px 0 26px;background:color-mix(in srgb,var(--muted) 16%,transparent)}
 .bstbalken .soc{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c-batt)}
-.bstbalken .m{position:absolute;top:-4px;height:24px;border-left:2px solid var(--fg)} .bstbalken .m.vor{border-left-style:dashed;border-color:var(--warm-t)}
-.bstbalken .t{position:absolute;top:21px;font-size:.7rem;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+.bstbalken .m{position:absolute;top:-4px;height:24px;border-left:3px solid var(--c-bezug);box-shadow:0 0 0 1.5px var(--panel)} .bstbalken .m.vor{border-left:2px dashed var(--warm-t);box-shadow:none}
+.bstbalken .t{position:absolute;top:21px;font-size:.8rem;font-weight:600;color:var(--c-bezug);transform:translateX(-50%);white-space:nowrap} .bstbalken .t.vor{color:var(--warm-t)}
 .bstfelder{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 32px;margin:14px 0 12px} .bstfelder label{display:block;font-weight:600;font-size:.95rem;line-height:20px} .bstfelder small{color:var(--muted);font-size:.8rem}
 /* Höhe 40 px (Stephan 23.12.2026, Variante B: «Einstellen» neben den Feldern), am Handy 44 px und Knopf darunter */
 .bstf{display:flex;align-items:center;gap:7px;margin:5px 0 3px} .bstf button{width:40px;height:40px;padding:0;font-size:1.25rem;line-height:1} #bstPanel .bstf input{width:72px;height:40px;min-height:0;font-size:1.25rem;font-weight:600;text-align:center;appearance:textfield;-moz-appearance:textfield} .bstf input::-webkit-inner-spin-button,.bstf input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0} .bstf span{color:var(--muted)}
 .bstgross{height:40px;padding:0 22px;margin-top:25px}
 @media (max-width:640px){.bstf button{width:44px;height:44px} #bstPanel .bstf input{height:44px} .bstgross{flex:1 0 100%;height:44px;margin-top:0}}
-.battw{flex:1;min-width:0} .bgr{position:relative;height:20px} .bgr i{position:absolute;top:-32px;height:36px;border-left:2px solid var(--fg)} .bgr i.s{border-left-style:dashed;border-color:var(--warm-t)} .bgr span{position:absolute;top:6px;line-height:14px;font-size:.72rem;color:var(--muted);white-space:nowrap} .bgr.zwei{height:35px} .bgr span.s{top:21px;color:var(--warm-t);font-weight:600}
+.battw{flex:1;min-width:0} .bgr{position:relative;height:20px} .bgr i{position:absolute;top:-32px;height:36px;border-left:3px solid var(--c-bezug);box-shadow:0 0 0 1.5px var(--panel)} .bgr i.s{border-left:2px dashed var(--warm-t);box-shadow:none} .bgr span{position:absolute;top:6px;line-height:15px;font-size:.82rem;font-weight:600;color:var(--c-bezug);white-space:nowrap} .bgr.zwei{height:39px} .bgr span.s{top:23px;color:var(--warm-t)}   /* Min/Max rot mit hellem Rand (Stephan 24.12.2026) */
 #bstArt button{padding:8px 12px}
 .bstwahl{display:flex;flex-direction:column;gap:8px} .bstwahl button{width:100%;text-align:left;min-height:44px} .bstwahl small{display:block;font-weight:400;opacity:.85}
 .uezust[data-z="fremd"],.uezust[data-z="pause"]{background:color-mix(in srgb,var(--accent) 11%,transparent)} .uezust[data-z="fremd"] i,.uezust[data-z="pause"] i{background:var(--accent)}
@@ -1391,7 +1391,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 10:00</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 10:56</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4954,7 +4954,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   function bstBalkenZeigen(b){
     const el=$("bGrenzen"); if(!el) return; el.hidden=!b; if(!b){el.innerHTML="";return}
     const sm=b.smin!==b.min, sx=b.smax!==b.max;
-    el.innerHTML=`<i style="left:${b.min}%"></i><i style="left:calc(${b.max}% - 2px)"></i>`+(sm?`<i class="s" style="left:${b.smin}%"></i>`:"")+(sx?`<i class="s" style="left:calc(${b.smax}% - 2px)"></i>`:"")+
+    el.innerHTML=`<i style="left:${b.min}%"></i><i style="left:calc(${b.max}% - 3px)"></i>`+(sm?`<i class="s" style="left:${b.smin}%"></i>`:"")+(sx?`<i class="s" style="left:calc(${b.smax}% - 2px)"></i>`:"")+
       `<span style="left:clamp(0px,calc(${b.min}% - 26px),calc(100% - 120px))">Min ${b.min} %</span><span style="right:clamp(0px,calc(${100-b.max}% - 26px),calc(100% - 120px))">Max ${b.max} %</span>`+
       (sm?`<span class="s" style="left:clamp(0px,calc(${b.smin}% - 26px),calc(100% - 120px))">Soll ${b.smin} %</span>`:"")+(sx?`<span class="s" style="right:clamp(0px,calc(${100-b.smax}% - 26px),calc(100% - 120px))">Soll ${b.smax} %</span>`:"");
     el.classList.toggle("zwei",sm||sx);
@@ -4987,8 +4987,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     // Balken
     const vor=ist&&z&&z.min>ist.min;
     $("bstBalken").innerHTML=(soc!==null?`<span class="soc" style="width:${Math.max(0,Math.min(100,soc))}%"></span>`:"")+
-      (ist?`<span class="m" style="left:${ist.min}%"></span><span class="m" style="left:calc(${ist.max}% - 2px)"></span>`:"")+(vor?`<span class="m vor" style="left:${z.min}%"></span>`:"")+
-      (ist?`<span class="t" style="left:${Math.max(5,ist.min)}%">Min ${ist.min}</span><span class="t" style="left:${Math.min(94,ist.max)}%">Max ${ist.max}</span>`:"")+(vor&&z.min-ist.min>=12?`<span class="t" style="left:${z.min}%">Ziel ${z.min}</span>`:"");
+      (ist?`<span class="m" style="left:${ist.min}%"></span><span class="m" style="left:calc(${ist.max}% - 3px)"></span>`:"")+(vor?`<span class="m vor" style="left:${z.min}%"></span>`:"")+
+      (ist?`<span class="t" style="left:${Math.max(6,ist.min)}%">Min ${ist.min}</span><span class="t" style="left:${Math.min(92,ist.max)}%">Max ${ist.max}</span>`:"")+(vor&&z.min-ist.min>=12?`<span class="t vor" style="left:${z.min}%">Ziel ${z.min}</span>`:"");
     $("bstBalken").setAttribute("aria-label",`Ladestand ${soc!==null?dez(soc)+" %":"unbekannt"}`+(ist?`, Minimum ${ist.min} %, Maximum ${ist.max} %`:"")+(vor?`, vorgemerkt Minimum ${z.min} %`:""));
     // Zustand
     const a=b.auftrag, geprueft=ist?` Geprüft ${fStempel(ist.zeit)}.`:"", steht=ist?`Am Fronius gilt Min ${ist.min} %, Max ${ist.max} %.`:"";
