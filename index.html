@@ -168,7 +168,7 @@ button.ghost{background:transparent;color:var(--accent)}
 .ssel button+button{border-left:1px solid var(--line)}
 .ssel button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
 .sszen{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
-.sszen b{font-family:var(--f-display);font-weight:600;font-size:1.9rem;line-height:1.1}
+.sszen b{font-family:var(--f-display);font-weight:600;font-size:1.9rem;line-height:1.1} .sszen b.auswaerts{color:var(--c-bezug)}
 .sszen span{color:var(--muted);font-size:.85rem}
 .swerte{display:flex;flex-wrap:wrap;gap:4px 18px;font-family:var(--f-mono);font-size:.85rem;color:var(--muted);margin:4px 0 12px}
 .swerte b{color:var(--fg);font-weight:600}
@@ -182,7 +182,7 @@ button.ghost{background:transparent;color:var(--accent)}
 .uezust{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:8px;margin:14px 0 4px;background:color-mix(in srgb,var(--muted) 10%,transparent)}
 .uezust .z1{display:flex;align-items:center;gap:10px}
 .uezust .z1 i{width:12px;height:12px;border-radius:50%;flex-shrink:0;background:var(--muted)}
-.uezust b{font-family:var(--f-display);font-weight:600;font-size:1.6rem;line-height:1.1}
+.uezust b{font-family:var(--f-display);font-weight:600;font-size:1.3rem;line-height:1.1} .uezust b span{font-size:inherit;margin-left:-.1em}
 .uezust span{font-size:.85rem}
 .uezust[data-z="laeuft"]{background:color-mix(in srgb,var(--ok) 13%,transparent)} .uezust[data-z="laeuft"] i{background:var(--ok)}
 .uezust[data-z="wartet"],.uezust[data-z="auslauf"]{background:color-mix(in srgb,var(--warm) 13%,transparent)} .uezust[data-z="wartet"] i,.uezust[data-z="auslauf"] i{background:var(--warm-t)}
@@ -1388,7 +1388,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 23.12.26 23:25</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 08:41</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4787,6 +4787,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     document.querySelectorAll(".ssel button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===c.modus)));
     $("sModusText").textContent={aus:"Die Automatik ist aus: es wird nur gerechnet und hier angezeigt.",anzeige:"Testbetrieb: Die Steuerung rechnet und schreibt ins Protokoll, was sie schalten würde – geschaltet wird nichts.",auto:"Die Steuerung schaltet WP ABSENKEN, Boiler SPERREN und Boiler MANUELL selbst. "+(c.p.pause>0?"Von Hand geschaltet (hier oder in der Shelly-App) pausiert sie für "+dez(c.p.pause)+" h.":"Von Hand geschaltet (hier oder in der Shelly-App) hat die Handschaltung Vorrang, bis du «Automatik sofort fortsetzen» drückst.")}[c.modus]||"";
     $("sStand").textContent=st&&st.zeit?fStempel(st.zeit):"";
+    $("sSzen").classList.toggle("auswaerts",!!st&&st.sz.art==="aus");   // rot (Stephan 24.12.2026)
     if(!st){$("sSzen").textContent="–";$("sQuelle").textContent="Noch kein Lauf. Die Steuerung rechnet beim nächsten Messen (alle 2 Minuten).";$("sAusg").innerHTML="";}
     else{
       $("sSzen").textContent=st.sz.text;
@@ -5001,7 +5002,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     else{zs="ok";titel=`Min ${ist.min} % · Max ${ist.max} %`;text=(ist.manuell?"Eingestellt am Fronius.":"Am Fronius steht der Modus nicht auf «Manuell»: Die Grenzen gelten erst, wenn du sie hier einstellst.")+geprueft}
     if(b.n>=b.grenze&&!stumm) text+=` Heute schon ${b.n}-mal umgestellt: Bis Mitternacht stellt die Steuerung nichts mehr um, von Hand geht es weiter.`;
     if(b.netzLaedt&&!b.netz) text+=` Achtung: Die Batterie lädt seit ${fTime(b.netzLaedt)} aus dem Netz.`;
-    $("bstZust").dataset.z=zs; $("bstTitel").textContent=titel; $("bstText").textContent=text;
+    $("bstZust").dataset.z=zs; $("bstTitel").innerHTML=esc(titel).replace(/ %/g," <span>%</span>"); $("bstText").textContent=text;
     // Felder
     $("bstMinIst").textContent=ist?`am Fronius jetzt ${ist.min} %`:""; $("bstMaxIst").textContent=ist?`am Fronius jetzt ${ist.max} %`:"";
     if(!bstEdit&&z){$("bstMin").value=z.min??"";$("bstMax").value=z.max??""}
