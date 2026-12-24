@@ -200,6 +200,13 @@ button.ghost{background:transparent;color:var(--accent)}
 .bstgross{height:40px;padding:0 22px;margin-top:25px}
 @media (max-width:640px){.bstf button{width:44px;height:44px} #bstPanel .bstf input{height:44px} .bstgross{flex:1 0 100%;height:44px;margin-top:0}}
 .battw{flex:1;min-width:0} .bgr{position:relative;height:20px} .bgr i{position:absolute;top:-32px;height:36px;border-left:3px solid var(--c-bezug);box-shadow:0 0 0 1.5px var(--panel)} .bgr i.s{border-left:2px dashed var(--warm-t);box-shadow:none} .bgr span{position:absolute;top:6px;line-height:15px;font-size:.82rem;font-weight:600;color:var(--c-bezug);white-space:nowrap} .bgr.zwei{height:39px} .bgr span.s{top:23px;color:var(--warm-t)}   /* Min/Max rot mit hellem Rand (Stephan 24.12.2026) */
+/* Regeln der Automatik zum Ausklappen (Stephan 24.12.2026, Vorschlag A) */
+.bstauto{border:1px solid var(--line);border-radius:10px;margin-top:12px} .bstauto>summary{width:auto;flex-wrap:nowrap;border:0;border-radius:10px;padding:10px 12px;gap:10px} .bstauto>summary small{display:block;font-weight:400;font-size:.84rem;color:var(--muted)}
+.bstauto>summary b{font-size:.95rem;font-weight:600} .bstauto>div,.bstauto>p{margin:0 12px 12px} .bstauto[open]>summary{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.bstreg{width:100%;border-collapse:collapse;font-size:.92rem} .bstreg th{font-weight:400;font-size:.8rem;color:var(--muted);text-align:left;padding:8px 6px 5px} .bstreg td{padding:7px 6px;border-top:1px solid var(--line);white-space:nowrap} .bstreg tr.bstgilt td{background:color-mix(in srgb,var(--c-batt) 13%,transparent);font-weight:600}
+.bstregz{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:8px 6px;font-size:.92rem} .bstregz small{display:block;color:var(--muted);font-size:.8rem} .bstregz>span:last-child{white-space:nowrap}
+#bstPanel .bstauto input{width:52px;height:36px;min-height:0;padding:0 2px;text-align:center;font-size:1rem;font-weight:600;appearance:textfield;-moz-appearance:textfield} .bstauto input::-webkit-inner-spin-button,.bstauto input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media (max-width:640px){#bstPanel .bstauto input{height:44px;width:48px} .bstreg td,.bstreg th{padding-left:3px;padding-right:3px}}
 #bstArt button{padding:8px 12px}
 .bstwahl{display:flex;flex-direction:column;gap:8px} .bstwahl button{width:100%;text-align:left;min-height:44px} .bstwahl small{display:block;font-weight:400;opacity:.85}
 .uezust[data-z="fremd"],.uezust[data-z="pause"]{background:color-mix(in srgb,var(--accent) 11%,transparent)} .uezust[data-z="fremd"] i,.uezust[data-z="pause"] i{background:var(--accent)}
@@ -1117,7 +1124,12 @@ button.bsperrknopf:disabled{opacity:.5}
       </div>
       <div class="krow"><button type="button" class="knopfklein ghost" id="bstVerwerfen" hidden>Verwerfen</button><button type="button" class="knopfklein ghost" id="bstAbbr" hidden>Vormerkung löschen</button></div>
       <p class="thmeld" id="bstMeld" aria-live="polite" hidden></p>
-      <p class="hint" id="bstVor" style="margin-top:10px"></p>
+      <details class="bstauto" id="bstAuto">
+        <summary><span><b id="bstAutoTitel">Regeln der Automatik</b><small id="bstAutoText"></small></span></summary>
+        <div id="bstAutoInhalt"></div>
+        <div class="krow" id="bstAutoKnoepfe"><button type="button" class="knopfklein ghost" id="bstRegAendern" hidden>Ändern</button><button type="button" class="knopfklein" id="bstRegSpeichern" hidden>Regeln speichern</button><button type="button" class="knopfklein ghost" id="bstRegAbbr" hidden>Abbrechen</button><button type="button" class="knopfklein ghost" id="bstRegStd" hidden>Standardwerte</button></div>
+        <p class="thmeld" id="bstRegMeld" aria-live="polite" hidden></p>
+      </details>
       <form class="krow spinbox" id="bstPinBox" hidden autocomplete="off">
         <input type="password" id="bstPin" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Schalt-PIN" aria-label="Schalt-PIN" autocomplete="off">
         <label class="kmerk"><input type="checkbox" id="bstMerk"> 30 Tage merken</label>
@@ -1393,7 +1405,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 12:01</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 12:12</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -5029,7 +5041,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     p.hidden=!b; if(!b) return;   // Google-Skript kennt die Funktion noch nicht
     const c=b.cfg, ist=b.ist, z=b.ziel, soc=bstSoc(), j=Date.now(), stumm=!b.skript||j-b.skript>10*6e4;
     document.querySelectorAll("#bstArt button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.ba===c.art)));
-    $("bstArtText").textContent={hand:"Es gilt, was du unten einstellst.",anzeige:"Es gilt, was du unten einstellst. Die Automatik schreibt jeden Abend nur auf, was sie einstellen würde.",auto:"Jeden Abend ab 20 Uhr stellt die Automatik Min und Max nach der Sonne von morgen ein. Stellst du von Hand etwas ein, gilt «Von Hand»."}[c.art];
+    $("bstArtText").textContent={hand:"Es gilt, was du unten einstellst.",anzeige:"Es gilt, was du unten einstellst. Die Automatik schreibt jeden Abend nur auf, was sie einstellen würde.",auto:`Jeden Abend ab ${b.regeln?b.regeln.abend:20} Uhr stellt die Automatik Min und Max nach der Sonne von morgen ein. Stellst du von Hand etwas ein, gilt «Von Hand».`}[c.art];
     // Balken
     const vor=ist&&z&&z.min>ist.min;
     const so=$("bstSoc"); so.hidden=soc===null; if(soc!==null){const n=Math.round(soc*10); so.innerHTML=`${Math.floor(n/10)}<small>.${n%10}</small><small>%</small>`}
@@ -5063,18 +5075,50 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     // orange «noch nicht gespeichert» nur, solange der Wert vom gespeicherten abweicht (blieb nach dem Speichern stehen, Stephan 23.12.2026)
     if(z) [["bstMin",z.min],["bstMax",z.max]].forEach(([id,v])=>{const i=$(id); i.dataset.gesp=String(v??""); if(bstZahl(id)===v){i.classList.remove("ungespeichert"); i.title=""}});
     // Vorschlag der Automatik
-    const v=b.vorschlag, st=b.stufen||[];
-    $("bstVor").textContent=(v&&v.tag+864e5>j?`Automatik für ${fDay(v.tag)}: ${dez(v.kwh)} kWh Sonne erwartet → Min ${v.min} %, Max ${v.max} %${v.voll?" (einmal pro Woche ganz voll)":""}`+(c.art==="auto"?".":" – nur angezeigt."):"Die Automatik rechnet ab 20 Uhr, was für morgen passt.")+(typeof b.pvMorgen==="number"&&!(v&&v.tag>j)?` Erwartet für morgen: ${dez(b.pvMorgen)} kWh.`:"");
+    bstRegZeichnen(b);
     const liste=(b.heute||[]).slice().reverse(), anz=b.zahl?zl.sonne+zl.schutz+zl.hand:liste.length, mehr=anz-liste.filter(x=>!x.v).length;
     $("bstAnz").textContent=anz+"×";
     $("bstZahl").hidden=!b.zahl; $("bstZahl").textContent=b.zahl?`Mit Sonne und Automatik ${zl.sonne} von ${gr.sonne} · Schutz ${zl.schutz} von ${gr.schutz} · von Hand ${zl.hand} (ohne Grenze)`:"";
     $("bstUrsache").hidden=!b.ursache; $("bstUrsache").textContent=b.ursache||"";
     const vorText=x=>x.v===2?"Vormerkung gelöscht":x.v===3?`Min ${x.n} %, Max ${x.mn} % gilt schon am Fronius`:`Min ${x.n} % vorgemerkt, wächst mit der Sonne`;
     $("bstListe").innerHTML=liste.length?liste.map(x=>x.v?`<li><span>${fTime(x.t)}</span><span>${vorText(x)} · von Hand${x.soc!=null?` · Ladestand ${dez(x.soc)} %`:""}</span></li>`:`<li><span>${fTime(x.t)}</span><span>Min ${x.a??"–"} → ${x.n} %${x.ma!==x.mn?`, Max ${x.ma??"–"} → ${x.mn} %`:""} · ${esc(BST_Q[x.q]||x.q)}${x.soc!=null?` · Ladestand ${dez(x.soc)} %`:""}${x.ok?"":" · nicht geklappt"}</span></li>`).join("")+(mehr>0?`<li><span>…</span><span>${mehr} frühere stehen im Blatt «Batterie-Steuerung».</span></li>`:""):"<li><span>–</span><span>Heute noch nichts umgestellt.</span></li>";
-    $("bstRegeln").textContent="Automatik: "+st.map((s,i)=>`${i===0?"unter "+s[0]:s[0]===null?"ab "+st[i-1][0]:st[i-1][0]+"–"+s[0]} kWh morgen → Min ${s[1]}, Max ${s[2]} %`).join(" · ")+`. Senken gilt sofort. Erhöhen über den Ladestand: Min wächst mit der Sonne mit und stoppt beim Ziel, damit nichts aus dem Netz geladen wird. Schutz vor Nachladen: nur wenn die Batterie seit 10 Minuten nichts abgibt und der Ladestand trotzdem sinkt, nie unter 20 %. Notbremse pro Tag: höchstens ${gr.sonne||b.grenze} Umstellungen mit Sonne und Automatik${gr.schutz?` und ${gr.schutz} für den Schutz; ist eine Grenze erreicht, läuft das andere weiter`:""}. Von Hand zählt nicht.`;
+    $("bstRegeln").textContent=`Senken gilt sofort. Erhöhen über den Ladestand: Min wächst mit der Sonne mit und stoppt beim Ziel, damit nichts aus dem Netz geladen wird. Schutz vor Nachladen: nur wenn die Batterie seit 10 Minuten nichts abgibt und der Ladestand trotzdem sinkt, nie unter 20 %. Notbremse pro Tag: höchstens ${gr.sonne||b.grenze} Umstellungen mit Sonne und Automatik${gr.schutz?` und ${gr.schutz} für den Schutz; ist eine Grenze erreicht, läuft das andere weiter`:""}. Von Hand zählt nicht.`;
     // Solange etwas übertragen wird: alle 10 s nachsehen
     clearTimeout(bstUhr); bstUhr=null;
     if(a&&!stumm&&reiter==="steuerung"&&!document.hidden) bstUhr=setTimeout(()=>{if(steuerReiter()&&!thLaeuft) ladeSteuerung(true,true)},window.TB_BST_WARTE||10e3);
+  }
+  /* Regeln der Automatik (Stephan 24.12.2026, Vorschlag A): zum Ausklappen, die Zeile für morgen grün; ändern ab Google-Skript Stand 115 (b.regeln). */
+  let bstRegEdit=false;
+  function bstRegWerte(b){ if(b.regeln) return b.regeln;   // älteres Google-Skript: nur ansehen
+    const st=b.stufen||[]; return st.length===3?{grenzen:[st[0][0],st[1][0]],stufen:st.map(s=>[s[1],s[2]]),abend:20,voll:7}:null}
+  function bstRegZeichnen(b){
+    const r=bstRegWerte(b), v=b.vorschlag, j=Date.now(), morgen=v&&v.tag>j, el=$("bstAuto"); el.hidden=!r; if(!r) return;
+    const w=morgen?v:b.vorschau&&typeof b.pvMorgen==="number"?{kwh:b.pvMorgen,min:b.vorschau.min,max:b.vorschau.max,voll:b.vorschau.voll}:null, auto=b.cfg.art==="auto";
+    $("bstAutoTitel").textContent=w?`Automatik morgen: Min ${w.min}, Max ${w.max} %`:"Regeln der Automatik";
+    $("bstAutoText").textContent=w?`${dez(w.kwh)} kWh Sonne erwartet${w.voll?" · diesmal ganz voll":""} · `+(morgen?(auto?"entschieden":"nur angezeigt"):`${auto?"entscheidet":"rechnet"} ab ${r.abend} Uhr${auto?"":", nur angezeigt"}`):(typeof b.pvMorgen==="number"?`Morgen ${dez(b.pvMorgen)} kWh Sonne erwartet · `:"")+`rechnet ab ${r.abend} Uhr, was für morgen passt`;
+    $("bstRegAendern").hidden=!b.regeln||bstRegEdit; ["bstRegSpeichern","bstRegAbbr","bstRegStd"].forEach(id=>{$(id).hidden=!bstRegEdit});
+    if(bstRegEdit&&$("bstRg0")) return;   // Eingaben nicht überschreiben
+    const f=(id,x,min,max,name)=>bstRegEdit?`<input id="${id}" type="number" inputmode="numeric" step="1" min="${min}" max="${max}" value="${x}" data-gesp="${x}" aria-label="${name}">`:`<b>${x}</b>`;
+    const g=r.grenzen, gilt=w?(w.kwh<g[0]?0:w.kwh<g[1]?1:2):-1, namen=["wenig Sonne","mittlere Sonne","viel Sonne"];
+    const sonne=[`unter ${f("bstRg0",g[0],1,150,"Grenze wenig Sonne in kWh")} kWh`,`<span id="bstRvon">${g[0]}</span> bis ${f("bstRg1",g[1],1,150,"Grenze viel Sonne in kWh")} kWh`,`ab <span id="bstRab">${g[1]}</span> kWh`];
+    $("bstAutoInhalt").innerHTML=`<table class="bstreg"><thead><tr><th scope="col">Sonne morgen</th><th scope="col">Min %</th><th scope="col">Max %</th></tr></thead><tbody>`+
+      r.stufen.map((s,i)=>`<tr${i===gilt?' class="bstgilt"':""}><td>${sonne[i]}</td><td>${f("bstRn"+i,s[0],b.warnMin||10,95,"Minimum bei "+namen[i]+" in %")}</td><td>${f("bstRx"+i,s[1],15,100,"Maximum bei "+namen[i]+" in %")}</td></tr>`).join("")+`</tbody></table>`+
+      `<div class="bstregz"><span>Entscheidet am Abend ab</span><span>${f("bstRab1",r.abend,16,23,"Entscheidet ab Uhr")} Uhr</span></div>`+
+      `<div class="bstregz"><span>Einmal ganz voll laden<small>nur wenn Max unter 100 % liegt</small></span><span>alle ${f("bstRvoll",r.voll,1,60,"Ganz voll laden alle Tage")} Tage</span></div>`+
+      (v&&!morgen&&v.tag+864e5>j?`<p class="hint">Für heute: ${dez(v.kwh)} kWh Sonne erwartet → Min ${v.min}, Max ${v.max} %${auto?"":" (nur angezeigt)"}.</p>`:"");
+    if(bstRegEdit) [["bstRg0","bstRvon"],["bstRg1","bstRab"]].forEach(([a,z])=>$(a).addEventListener("input",()=>{$(z).textContent=$(a).value||"–"}));
+  }
+  function bstRegFertig(){bstRegEdit=false; $("bstAutoInhalt").innerHTML=""; if(STEU&&STEU.batt) bstRegZeichnen(STEU.batt)}
+  async function bstRegSpeichern(){
+    const b=STEU&&STEU.batt; if(!b) return;
+    const n=id=>{const t=$(id).value.trim(); return /^\d+$/.test(t)?+t:NaN}, m=$("bstRegMeld"), nein=t=>{m.hidden=false;m.textContent="⚠ "+t}, tief=b.warnMin||10;
+    const regeln={grenzen:[n("bstRg0"),n("bstRg1")],stufen:[0,1,2].map(i=>[n("bstRn"+i),n("bstRx"+i)]),abend:n("bstRab1"),voll:n("bstRvoll")}, g=regeln.grenzen;
+    if(!(g[0]>=1&&g[1]<=150&&g[1]>g[0])) return nein("Sonne: ganze kWh von 1 bis 150, die zweite Grenze höher als die erste.");
+    if(!regeln.stufen.every(s=>s[0]>=tief&&s[1]<=100&&s[1]>=s[0]+5)) return nein(`Min ab ${tief} %, Max bis 100 % und mindestens 5 % über Min.`);
+    if(!(regeln.abend>=16&&regeln.abend<=23)) return nein("Uhrzeit: 16 bis 23 Uhr.");
+    if(!(regeln.voll>=1&&regeln.voll<=60)) return nein("Ganz voll laden: alle 1 bis 60 Tage.");
+    m.hidden=true;
+    if(await knopfSenden($("bstRegSpeichern"),"Wird gespeichert",{aktion:"batterie",batt:{regeln}},"Regeln gespeichert. Sie gelten ab der nächsten Entscheidung am Abend.","bstRegMeld",UI_B)) bstRegFertig();
   }
   /** Rückfrage mit mehreren Knöpfen: [[wert, Text, Zusatz], …]; Esc oder «Abbrechen» → null. */
   function bstFragen(titel,text,wahl){return new Promise(fertig=>{
@@ -5112,6 +5156,11 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   $("bstSpeichern").addEventListener("click",bstEinstellen);
   $("bstVerwerfen").addEventListener("click",()=>{bstEdit=false;$("bstMeld").hidden=true;zeichneBatt()});
   $("bstAbbr").addEventListener("click",()=>knopfSenden($("bstAbbr"),"Wird gelöscht",{aktion:"batterie",batt:{abbrechen:true}},"Vormerkung gelöscht.","bstMeld",UI_B));
+  $("bstRegAendern").addEventListener("click",()=>{bstRegEdit=true; $("bstRegMeld").hidden=true; $("bstAutoInhalt").innerHTML=""; bstRegZeichnen(STEU.batt)});
+  $("bstRegAbbr").addEventListener("click",()=>{$("bstRegMeld").hidden=true; bstRegFertig()});
+  $("bstRegStd").addEventListener("click",()=>{const r=STEU.batt.regelnStd; if(!r) return;   // nur eintragen, gespeichert wird mit «Regeln speichern»
+    [["bstRg0",r.grenzen[0]],["bstRg1",r.grenzen[1]],["bstRab1",r.abend],["bstRvoll",r.voll]].concat(...r.stufen.map((s,i)=>[["bstRn"+i,s[0]],["bstRx"+i,s[1]]])).forEach(([id,x])=>{$(id).value=x; $(id).dispatchEvent(new Event("input",{bubbles:true}))})});
+  $("bstRegSpeichern").addEventListener("click",bstRegSpeichern);
   /* ---------- Raumthermostat (rechnet und schaltet im Google-Skript, steuern_) ---------- */
   const TH_SOLL=[["sollTag","Komfort"],["sollNacht","Abgesenkt"],["sollAus","Auswärts"]];
   let thEdit=null, thLaeuft=false;
