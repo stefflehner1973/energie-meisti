@@ -1409,7 +1409,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 24.12.26 12:49</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 25.12.26 10:50</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4582,14 +4582,16 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
          (profil.grundWT / grundWE aus 28 Tagen, Google-Skript (36)), sonst das gemeinsame Profil.
      WP: Tagesverbrauch aus Tagesmittel aussen (Prognose) – Standby + k × (Heizgrenze − Tmittel); k und Heizgrenze rechnet Google
          seit 09.11.2026 aus den letzten 28 Tagen ohne «auswärts» (vorher fest 16 °C, ältere Antworten ohne heizgrenze → 16 °C);
-         verteilt auf die freien Zeiten der Steuerung (Automatik), sonst nach dem gemessenen Stundenprofil.
+         verteilt nach dem gemessenen Stundenprofil. Seit 25.12.2026 (Stephan «bau dies ein 1–5 und 10–12»): Automatik mit Raumthermostat «auswärts»
+         nur Standby, beim Vorheizen vor der Rückkehr durchgehend WP_VORHEIZ_W; die freien Zeiten des Fahrplans gelten nur noch mit der alten
+         Regel «wärmstes Fenster» (vorher immer: «heute höchstens» war vom 24.11. bis 20.12.2026 im Mittel 10 Prozentpunkte zu tief).
      Boiler: Temperatur wird mitgerechnet (Abkühlung pro Stunde, Aufheizen mit Überschuss, wenn die Batterie voll ist
          und der Boiler nicht gesperrt ist); vor dem Heimkommen „Boiler MANUELL“, falls unter dem Minimum.
      Batterie: hält sich an Min und Max am Fronius (aktLetzt.bst; Stephan 24.12.2026 «linien und rechnung einbauen»): entlädt nicht unter Min,
          lädt nicht über Max; ist das Soll höher, wächst Min wie in SL20 battEntscheiden_ mit der Sonne mit. Ohne diese Werte wie bisher
          die Reserve aus den Messwerten (LM.batt.reserve, Stephan 21.12.2026). */
   let LM=null, lmZeit=0, lmLaedt=false, aktLetzt=null;
-  const BOILER_KWH_PRO_K=0.5, BOILER_P_STD=5100, WP_K_STD=2.0, BATT_LADE_MAX=10000;   // Boiler: gemessen 0,5 kWh pro Kelvin am Fühler (aussen oben am Boiler, nicht Wassertemperatur) und 5,1 kW Heizleistung (Auswertung 26.10.2026); WP-Annahme bis genug Messtage
+  const BOILER_KWH_PRO_K=0.5, BOILER_P_STD=5100, WP_K_STD=2.0, BATT_LADE_MAX=10000, WP_VORHEIZ_W=2000;   // Boiler: gemessen 0,5 kWh pro Kelvin am Fühler (aussen oben am Boiler, nicht Wassertemperatur) und 5,1 kW Heizleistung (Auswertung 26.10.2026); WP-Annahme bis genug Messtage; Vorheizen nach auswärts gemessen: 03.11.2026 1,9 kW, 23./24.11.2026 2,1 kW
   async function ladeLastmodell(neu){
     if(!cfg.histurl||!cfg.histtok) return;
     if(!LM){try{const c=JSON.parse(localStorage.getItem("tb.lastmodell")||"null");if(c&&c.lm){LM=c.lm;lmZeit=c.zeit}}catch(e){}}
@@ -4610,7 +4612,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const i=Math.floor((t-P.t0)/P.schritt); if(i<0||i>=P.sz.length) return {art:"alltag"};
     const text=P.texte[P.sz[i]], art=P.arten[P.sz[i]], m=/(\d{1,2}):(\d{2})/.exec(text);
     let ankunft=null; if(art==="heim"&&m){const d=new Date(t);d.setHours(+m[1],+m[2],0,0);ankunft=d.getTime()}
-    return {art,ankunft,abs:P.abs[i],text};
+    return {art,ankunft,abs:P.abs[i],mod:P.mod?P.mod[i]:null,text};
   }
   // Simulation ab jetzt bis Ende morgen in 15-Minuten-Schritten
   function battSim(soc){
@@ -4618,18 +4620,20 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const cap=BATT_KWH, t0=Date.now(), m0=mitternacht(t0), ende=m0+2*864e5, schritt=15*6e4;
     let konst=700;   // ohne Lastmodell: Mittel der Tageswerte
     if(GELD&&GELD.tage&&GELD.tage.length){const l=GELD.tage.slice(-7).filter(r=>r[7]>=20);if(l.length) konst=l.reduce((a,r)=>a+r[2],0)/l.length/24*1000}
-    const prof=LM&&LM.profil, auto=STEU&&STEU.cfg&&STEU.cfg.modus==="auto"&&STEU.plan;
+    const prof=LM&&LM.profil, auto=STEU&&STEU.cfg&&STEU.cfg.modus==="auto"&&STEU.plan, thermo=!!(auto&&STEU.plan.thermo);
     // PV mit Anpassung an die heutige Messung (je Dach, abklingend) und Schnee-Verdacht – gleich wie im PV-Diagramm
     const kor=korrekturHeute(t0), schnee=schneePruefen(t0);
     const pv=t=>pvAngepasst(t,kor,schnee);
     // WP pro Tag
     const k=(LM&&LM.wp&&LM.wp.k)||WP_K_STD, hgWp=(LM&&LM.wp&&LM.wp.heizgrenze)||16, standby=(LM&&LM.wp&&LM.wp.standby!=null)?LM.wp.standby:1;
     const tage=[0,1].map(d=>{const td=m0+d*864e5, tm=tagesMittelAussen(td), tmM=tmMitVortag(d,td,tm), heiz=tmM==null?0:k*Math.max(0,hgWp-tmM);
-      let frei=0; if(auto) for(let t=td;t<td+864e5;t+=schritt){const s=szenarioBei(t); if(s.abs===0) frei++}
+      let frei=0; if(auto&&!thermo) for(let t=td;t<td+864e5;t+=schritt){const s=szenarioBei(t); if(s.abs===0) frei++}   // alte Regel (wpThermo 0)
       const sumP=prof&&prof.wp?prof.wp.reduce((a,v)=>a+(v||0),0):0;
       return {td,tm,kwh:standby+heiz,heiz,frei,sumP,teile:{grund:0,wp:0,boiler:0}}});
     const wpBei=(t,s)=>{const d=t<m0+864e5?tage[0]:tage[1], h=new Date(t).getHours();
-      if(auto&&d.frei>0) return standby*1000/24+(s.abs===0?d.heiz*1000/(d.frei*0.25):0);
+      if(thermo&&s.mod===2) return standby*1000/24;    // auswärts: WP abgesenkt
+      if(thermo&&s.art==="aus") return WP_VORHEIZ_W;   // Vorheizen vor der Rückkehr
+      if(d.frei>0) return standby*1000/24+(s.abs===0?d.heiz*1000/(d.frei*0.25):0);
       if(prof&&prof.wp&&d.sumP>0) return d.kwh*1000*(prof.wp[h]||0)/d.sumP;
       return d.kwh*1000/24};
     const grundBei=(t,s)=>{const dt=new Date(t), h=dt.getHours(), we=dt.getDay()===0||dt.getDay()===6;
@@ -4666,7 +4670,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       e=neu; d.teile.grund+=g*dt/1000; d.teile.wp+=w*dt/1000; d.teile.boiler+=b*dt/1000;
       pts.push([t+schritt,e/cap*100,Math.round(last),Math.round(pv(tm)),tb==null?null:Math.round(tb*10)/10]);
     }
-    return {pts,grenzen,tage,modell:!!prof,konst,k,standby,mitLM:!!LM,kor,schnee};
+    return {pts,grenzen,tage,modell:!!prof,konst,k,hg:hgWp,standby,mitLM:!!LM,kor,schnee};
   }
   // Für die Batterie-Kachel: voll heute/morgen bzw. Höchststand
   function battPrognose(soc){
@@ -4708,7 +4712,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("pBattLegend").innerHTML=`<span data-hl="ist"><i style="width:18px;border-top:2px solid var(--ok);display:inline-block"></i>gemessen</span><span data-hl="sim"><i style="width:18px;border-top:2px dashed var(--ok);display:inline-block"></i>erwartet</span>`+bstLegende(sim);
     hlVerbinden($("pBattLegend"),svg);
     if(sim){const kw=v=>de(v,1)+" kWh", tg=(d,n)=>`${n}: Grundlast ${kw(d.teile.grund)} · WP ${kw(d.teile.wp)}${d.tm!=null?` (Ø aussen ${de(d.tm,1)} °C)`:""}${d.teile.boiler>0.05?` · Boiler ${kw(d.teile.boiler)}`:""}`;
-      $("pBattInfo").textContent=(sim.kor?`PV in den letzten 2,5 h: Ost ${Math.round(sim.kor.fo*100)} %, West ${Math.round(sim.kor.fw*100)} % der Prognose${Math.abs(sim.kor.fo-1)>=0.05||Math.abs(sim.kor.fw-1)>=0.05?" – für den Rest des Tages angepasst":""}${sim.kor.nebel?" (Hochnebel-Verdacht: bis am Abend)":""}. `:"")+(sim.schnee&&!sim.kor?"Schnee-Verdacht: weniger PV erwartet. ":"")+`Erwarteter Verbrauch – ${tg(sim.tage[0],"heute ab jetzt")}; ${tg(sim.tage[1],"morgen")}.`+(sim.mitLM?` WP: ${de(sim.k,1)} kWh pro Kelvin unter 16 °C${LM&&LM.wp&&LM.wp.k==null?" (Annahme, noch zu wenig Messtage)":" (gemessen)"}.`:" Lastmodell wird geladen …")}
+      $("pBattInfo").textContent=(sim.kor?`PV in den letzten 2,5 h: Ost ${Math.round(sim.kor.fo*100)} %, West ${Math.round(sim.kor.fw*100)} % der Prognose${Math.abs(sim.kor.fo-1)>=0.05||Math.abs(sim.kor.fw-1)>=0.05?" – für den Rest des Tages angepasst":""}${sim.kor.nebel?" (Hochnebel-Verdacht: bis am Abend)":""}. `:"")+(sim.schnee&&!sim.kor?"Schnee-Verdacht: weniger PV erwartet. ":"")+`Erwarteter Verbrauch – ${tg(sim.tage[0],"heute ab jetzt")}; ${tg(sim.tage[1],"morgen")}.`+(sim.mitLM?` WP: ${de(sim.k,1)} kWh pro Kelvin unter ${de(sim.hg,sim.hg%1?1:0)} °C${LM&&LM.wp&&LM.wp.k==null?" (Annahme, noch zu wenig Messtage)":" (gemessen)"}.`:" Lastmodell wird geladen …")}
     else $("pBattInfo").textContent="Für die Abschätzung fehlt noch der aktuelle Ladestand.";
     const alle=ist.concat(sim?sim.pts:[]);
     const zeig=t=>{if(!alle.length)return;const p=alle.reduce((b,x)=>Math.abs(x[0]-t)<Math.abs(b[0]-t)?x:b);
