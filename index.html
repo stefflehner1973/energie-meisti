@@ -256,17 +256,11 @@ dialog.uewarn form{display:flex;justify-content:flex-end}
 .spill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.78rem;font-weight:600;border:1px solid var(--line)}
 .spill.an{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);border-color:var(--accent)}
 .spill.diff{outline:2px dashed var(--warm);outline-offset:1px}
-.sform{display:flex;flex-direction:column;gap:10px}
 .szeile{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .szeile span{min-width:13em}
-.szeile input,.swoche input,.swoche select,.seinst input{font:inherit;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
-.sliste{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.sliste li{display:flex;align-items:center;gap:10px;font-size:.88rem;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
-.sliste li span{flex:1}
+.szeile input,.seinst input{font:inherit;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .krow.spinbox{margin-top:12px}
 .krow.spinbox input[type=password]{font:inherit;padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:9.5em}
-.swoche{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;margin-bottom:12px}
-.swoche .t{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .seinst{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 28px;margin:8px 0 4px}
 .seinst label{display:grid;grid-template-columns:minmax(0,1fr) 4.8em 2.2em;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}.seinst .e{white-space:nowrap}
 .seinst input{width:100%;box-sizing:border-box;text-align:right;font-family:var(--f-mono);padding:4px 6px}
@@ -346,7 +340,6 @@ h2{font-size:1rem;margin:0 0 12px;font-weight:600}
 .thzu button.leer{opacity:.45}
 .thzuhin{margin:0;font-size:.8rem;color:var(--muted)}
 .thmeld{font-size:.86rem;margin:4px 0;color:var(--fg)}.thmeld .spin,button .spin{display:inline-block;margin-right:6px;vertical-align:-2px}
-.thbetrieb{margin:10px 0 4px}
 .thknopf{font-weight:700;padding:7px 14px;font-size:.92rem}
 .thtrenn{margin:16px 0 2px;padding-top:10px;border-top:1px solid var(--line);font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.thaus{margin:6px 0}
 .thplanbox{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.thplanknopf{margin-bottom:8px;width:fit-content;max-width:100%}.bstat{display:flex;gap:8px;flex-wrap:wrap}.bstat span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.8rem;color:var(--muted)}
@@ -365,8 +358,11 @@ h2{font-size:1rem;margin:0 0 12px;font-weight:600}
 .thstep{display:flex;align-items:center;gap:6px;justify-self:end}
 .thstep button{width:34px;height:34px;padding:0;font-size:1.1rem;line-height:1}
 .thstep b{font-family:var(--f-display);font-size:1.35rem;min-width:4.2ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--c-wp)}
+/* schmales Handy (seit 25.12.2026): «+» ragte über den Rahmen hinaus */
+@media (max-width:440px){.thsoll{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}.thsoll .thmod{min-width:0;padding:6px 7px;column-gap:6px;font-size:.9rem}.thsoll .thmod small{padding-left:16px}
+  .thstep{gap:3px}.thstep b{min-width:3.6ch}}
+@media (max-width:380px){#seiteVersion{font-size:.76rem}}
 .thstat{font-size:.9rem;line-height:1.45;margin:6px 0 2px}.thstat b{font-variant-numeric:tabular-nums}
-.thbeob{font-size:.78rem;color:var(--muted);margin:4px 0 0}
 .thhand{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:.88rem;margin:8px 0 2px;padding:8px 10px;border-radius:8px;border:1px solid var(--warm);background:color-mix(in srgb,var(--warm) 10%,transparent)}
 .ungespeichert{color:var(--warm)!important}input.ungespeichert,select.ungespeichert{border-color:var(--warm)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--warm) 30%,transparent);font-weight:700}b.ungespeichert{text-decoration:underline dotted;text-underline-offset:4px}button.mitAenderung:not(:disabled){box-shadow:0 0 0 3px color-mix(in srgb,var(--warm) 45%,transparent)}
 .khand{display:block;font-style:normal;font-size:.72rem;color:var(--warm);font-weight:600}
@@ -1064,15 +1060,14 @@ button.bsperrknopf:disabled{opacity:.5}
       </div>
       <p class="thmeld" id="sModusMeld" aria-live="polite" hidden></p>
       <p class="hint" id="sModusText"></p>
-      <div class="sszen"><b id="sSzen">–</b><span id="sQuelle"></span><button type="button" class="knopfklein ghost" id="sZurueck" hidden>Zurück zum Wochenplan</button></div>
+      <div class="sszen"><b id="sSzen">–</b><span id="sQuelle"></span></div>
       <div class="swerte" id="sWerte"></div>
       <div class="gtabwrap"><table class="gtab stab" id="sAusg"></table></div>
       <p class="hint" id="sPause" hidden></p>
       <p class="hint" id="sHint" hidden></p>
     </section>
     <section class="panel" id="thPanel">
-      <div class="histhead"><h2 class="tc-wp" style="margin:0">Raumthermostat · Wärmepumpe</h2>
-        <div class="seg" role="group" aria-label="Regel für WP ABSENKEN"><button type="button" data-th="1" aria-pressed="false" title="WP ABSENKEN nach Raumtemperatur (Wetterstation innen) gegen den Sollwert">Raumthermostat</button><button type="button" data-th="0" aria-pressed="false" title="Bisherige Regel: Komfort im wärmsten Zeitfenster der Prognose">Wärmstes Fenster</button></div></div>
+      <div class="histhead"><h2 class="tc-wp" style="margin:0">Raumthermostat · Wärmepumpe</h2></div>
       <p class="thstat" id="thStatus">–</p>
       <div class="krow" id="thAbw"></div>
       <p class="thmeld" id="thMeld" aria-live="polite" hidden></p>
@@ -1101,7 +1096,6 @@ button.bsperrknopf:disabled{opacity:.5}
         <div id="thRegelnBox"></div>
         <div class="krow" style="margin-top:10px"><button type="button" class="knopfklein" id="thRegelnSpeichern" disabled>Regeln speichern</button><button type="button" class="knopfklein ghost" id="thRegelnVerwerfen" hidden>Verwerfen</button></div>
       </details>
-      <p class="thbeob" id="thBeob"></p>
       <form class="krow spinbox" id="sPinBox" hidden autocomplete="off">
         <input type="password" id="sPin" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Schalt-PIN" aria-label="Schalt-PIN" autocomplete="off">
         <label class="kmerk"><input type="checkbox" id="sMerk"> 30 Tage merken</label>
@@ -1154,15 +1148,6 @@ button.bsperrknopf:disabled{opacity:.5}
         <div class="bstwahl" id="bstWahl"></div>
       </dialog>
     </section>
-    <section class="panel" id="sSzenPanel" hidden>
-      <h2>Szenario wählen</h2>
-      <div class="sform">
-        <div class="szeile"><span>Komme nach Hause um</span><input type="time" id="sHeimZeit" value="18:00" aria-label="Uhrzeit Heimkommen"><button type="button" class="knopfklein" id="sHeimOk">Übernehmen</button></div>
-        <div class="szeile"><span>Bin auswärts bis</span><input type="date" id="sAusDatum" aria-label="Datum Rückkehr"><input type="time" id="sAusZeit" value="17:00" aria-label="Uhrzeit Rückkehr"><button type="button" class="knopfklein" id="sAusOk">Übernehmen</button></div>
-        <div class="szeile"><span>Heute ganz zu Hause (Alltag)</span><button type="button" class="knopfklein" id="sAlltagOk">Übernehmen</button></div>
-      </div>
-      <ul class="sliste" id="sEintraege"></ul>
-    </section>
     <section class="panel">
       <div class="histhead"><h2><span class="gilt" data-gilt="chartSt" hidden></span>Fahrplan heute und morgen</h2></div>
       <div class="legend" id="sLegend"></div>
@@ -1170,13 +1155,12 @@ button.bsperrknopf:disabled{opacity:.5}
       <div class="readout" id="readoutSt"></div>
     </section>
     <section class="panel">
-      <div class="swoche" id="sWoche" hidden></div>
       <details id="sEinst" class="h2box">
-        <summary><h2>Einstellungen «wärmstes Fenster»</h2></summary>
-        <p class="hint" style="margin-top:0">Regel «wärmstes Fenster» (nur zum Beobachten) und Allgemeines. Raumthermostat-Werte stehen beim Raumthermostat, Boiler-Werte im Reiter Boiler.</p>
-        <div id="sParam"></div>
-        <p class="hint">Warmes Zeitfenster: Länge je nach Tagesmittel aussen (je kälter, desto länger), gelegt auf die wärmsten Stunden der Prognose. Ausserhalb des Fensters ist die WP abgesenkt, ausser der Raum ist unter der Mindesttemperatur. Raum = Wetterstation innen, aussen = Prognose Open-Meteo.</p>
-        <div class="krow" style="margin-top:12px"><button type="button" class="knopfklein" id="sSpeichern">Einstellungen speichern</button><button type="button" class="knopfklein ghost" id="sVerwerfen">Verwerfen</button></div>
+        <summary><h2>Allgemeine Einstellungen</h2></summary>
+        <p class="hint" style="margin-top:0">Gilt für alle Ausgänge bzw. für WP ABSENKEN. Die Werte des Raumthermostats stehen beim Raumthermostat, die des Boilers im Reiter Boiler.</p>
+        <div class="seinst" id="sParam"></div>
+        <div class="krow" style="margin-top:12px"><button type="button" class="knopfklein" id="sSpeichern" disabled>Einstellungen speichern</button><button type="button" class="knopfklein ghost" id="sVerwerfen" hidden>Verwerfen</button></div>
+        <p class="thmeld" id="sEinstMeld" aria-live="polite" hidden></p>
       </details>
     </section>
     <section class="panel">
@@ -1409,7 +1393,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 25.12.26 10:50</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 25.12.26 12:00</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4582,11 +4566,11 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
          (profil.grundWT / grundWE aus 28 Tagen, Google-Skript (36)), sonst das gemeinsame Profil.
      WP: Tagesverbrauch aus Tagesmittel aussen (Prognose) – Standby + k × (Heizgrenze − Tmittel); k und Heizgrenze rechnet Google
          seit 09.11.2026 aus den letzten 28 Tagen ohne «auswärts» (vorher fest 16 °C, ältere Antworten ohne heizgrenze → 16 °C);
-         verteilt nach dem gemessenen Stundenprofil. Seit 25.12.2026 (Stephan «bau dies ein 1–5 und 10–12»): Automatik mit Raumthermostat «auswärts»
-         nur Standby, beim Vorheizen vor der Rückkehr durchgehend WP_VORHEIZ_W; die freien Zeiten des Fahrplans gelten nur noch mit der alten
-         Regel «wärmstes Fenster» (vorher immer: «heute höchstens» war vom 24.11. bis 20.12.2026 im Mittel 10 Prozentpunkte zu tief).
+         verteilt nach dem gemessenen Stundenprofil. Seit 25.12.2026 (Stephan «bau dies ein 1–5 und 10–12»): mit der Automatik «auswärts»
+         nur Standby, beim Vorheizen vor der Rückkehr durchgehend WP_VORHEIZ_W. Vorher verteilt auf das «wärmste Fenster» der alten Heizregel
+         («heute höchstens» war vom 24.11. bis 20.12.2026 im Mittel 10 Prozentpunkte zu tief).
      Boiler: Temperatur wird mitgerechnet (Abkühlung pro Stunde, Aufheizen mit Überschuss, wenn die Batterie voll ist
-         und der Boiler nicht gesperrt ist); vor dem Heimkommen „Boiler MANUELL“, falls unter dem Minimum.
+         und der Boiler nicht gesperrt ist).
      Batterie: hält sich an Min und Max am Fronius (aktLetzt.bst; Stephan 24.12.2026 «linien und rechnung einbauen»): entlädt nicht unter Min,
          lädt nicht über Max; ist das Soll höher, wächst Min wie in SL20 battEntscheiden_ mit der Sonne mit. Ohne diese Werte wie bisher
          die Reserve aus den Messwerten (LM.batt.reserve, Stephan 21.12.2026). */
@@ -4610,9 +4594,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   function szenarioBei(t){
     const P=STEU&&STEU.plan; if(!P) return {art:"alltag"};
     const i=Math.floor((t-P.t0)/P.schritt); if(i<0||i>=P.sz.length) return {art:"alltag"};
-    const text=P.texte[P.sz[i]], art=P.arten[P.sz[i]], m=/(\d{1,2}):(\d{2})/.exec(text);
-    let ankunft=null; if(art==="heim"&&m){const d=new Date(t);d.setHours(+m[1],+m[2],0,0);ankunft=d.getTime()}
-    return {art,ankunft,abs:P.abs[i],mod:P.mod?P.mod[i]:null,text};
+    return {art:P.arten[P.sz[i]],mod:P.mod[i]};
   }
   // Simulation ab jetzt bis Ende morgen in 15-Minuten-Schritten
   function battSim(soc){
@@ -4620,20 +4602,18 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const cap=BATT_KWH, t0=Date.now(), m0=mitternacht(t0), ende=m0+2*864e5, schritt=15*6e4;
     let konst=700;   // ohne Lastmodell: Mittel der Tageswerte
     if(GELD&&GELD.tage&&GELD.tage.length){const l=GELD.tage.slice(-7).filter(r=>r[7]>=20);if(l.length) konst=l.reduce((a,r)=>a+r[2],0)/l.length/24*1000}
-    const prof=LM&&LM.profil, auto=STEU&&STEU.cfg&&STEU.cfg.modus==="auto"&&STEU.plan, thermo=!!(auto&&STEU.plan.thermo);
+    const prof=LM&&LM.profil, auto=STEU&&STEU.cfg&&STEU.cfg.modus==="auto"&&STEU.plan;
     // PV mit Anpassung an die heutige Messung (je Dach, abklingend) und Schnee-Verdacht – gleich wie im PV-Diagramm
     const kor=korrekturHeute(t0), schnee=schneePruefen(t0);
     const pv=t=>pvAngepasst(t,kor,schnee);
     // WP pro Tag
     const k=(LM&&LM.wp&&LM.wp.k)||WP_K_STD, hgWp=(LM&&LM.wp&&LM.wp.heizgrenze)||16, standby=(LM&&LM.wp&&LM.wp.standby!=null)?LM.wp.standby:1;
     const tage=[0,1].map(d=>{const td=m0+d*864e5, tm=tagesMittelAussen(td), tmM=tmMitVortag(d,td,tm), heiz=tmM==null?0:k*Math.max(0,hgWp-tmM);
-      let frei=0; if(auto&&!thermo) for(let t=td;t<td+864e5;t+=schritt){const s=szenarioBei(t); if(s.abs===0) frei++}   // alte Regel (wpThermo 0)
       const sumP=prof&&prof.wp?prof.wp.reduce((a,v)=>a+(v||0),0):0;
-      return {td,tm,kwh:standby+heiz,heiz,frei,sumP,teile:{grund:0,wp:0,boiler:0}}});
+      return {td,tm,kwh:standby+heiz,heiz,sumP,teile:{grund:0,wp:0}}});
     const wpBei=(t,s)=>{const d=t<m0+864e5?tage[0]:tage[1], h=new Date(t).getHours();
-      if(thermo&&s.mod===2) return standby*1000/24;    // auswärts: WP abgesenkt
-      if(thermo&&s.art==="aus") return WP_VORHEIZ_W;   // Vorheizen vor der Rückkehr
-      if(d.frei>0) return standby*1000/24+(s.abs===0?d.heiz*1000/(d.frei*0.25):0);
+      if(auto&&s.mod===2) return standby*1000/24;    // auswärts: WP abgesenkt
+      if(auto&&s.art==="aus") return WP_VORHEIZ_W;   // Vorheizen vor der Rückkehr
       if(prof&&prof.wp&&d.sumP>0) return d.kwh*1000*(prof.wp[h]||0)/d.sumP;
       return d.kwh*1000/24};
     const grundBei=(t,s)=>{const dt=new Date(t), h=dt.getHours(), we=dt.getDay()===0||dt.getDay()===6;
@@ -4641,10 +4621,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       if(g==null) g=prof?konst*0.5:konst; return g*(s.art==="aus"?0.6:1)};
     // Boiler
     const bo=LM&&LM.boiler||{}, pmax=bo.pmax>500?bo.pmax:BOILER_P_STD, abfall=bo.abfallProStunde!=null?bo.abfallProStunde:0.3;
-    const minB=(STEU&&STEU.cfg&&STEU.cfg.p&&STEU.cfg.p.boilerMin)||40;
     let tb=aktLetzt&&aktLetzt.temp&&typeof aktLetzt.temp.t==="number"?aktLetzt.temp.t:null;
     const gesperrt=!!(aktLetzt&&aktLetzt.k14&&aktLetzt.k14.a&&aktLetzt.k14.a[0]===1);
-    const boost={};   // Ankunft → schon eingeplant
     // Grenzen: Min/Max am Fronius mit Soll (aktLetzt.bst), sonst die Reserve aus den Messwerten (Google lastmodell batt.reserve) und 100 %
     const B=aktLetzt&&aktLetzt.bst||null, sollMin=B?B.smin:0; let gMin=B?Math.min(B.min,B.smin):(LM&&LM.batt&&LM.batt.reserve)||0, gMax=B?Math.max(B.smax,gMin+5):100;
     const grenzen=[[t0,gMin,gMax]];
@@ -4652,13 +4630,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     for(let t=t0;t<ende;t+=schritt){
       const tm=t+schritt/2, s=szenarioBei(tm), dt=Math.min(schritt,ende-t)/36e5, d=tm<m0+864e5?tage[0]:tage[1];
       const g=grundBei(tm,s), w=wpBei(tm,s);
-      let b=0;
-      if(tb!=null){
-        tb-=abfall*dt;
-        // vor dem Heimkommen nachheizen (wie die Steuerung): 60 min vor Ankunft, wenn unter dem Minimum
-        if(s.art==="heim"&&s.ankunft&&tm>=s.ankunft-60*6e4&&tm<s.ankunft&&(boost[s.ankunft]||tb<minB)){boost[s.ankunft]=true; b=pmax; tb+=pmax/1000*dt/BOILER_KWH_PRO_K}
-      }
-      const last=g+w+b; let ueber=pv(tm)-last, laden=Math.max(-8000,Math.min(BATT_LADE_MAX,ueber));
+      if(tb!=null) tb-=abfall*dt;
+      const last=g+w; let ueber=pv(tm)-last, laden=Math.max(-8000,Math.min(BATT_LADE_MAX,ueber));
       // steht der Ladestand schon unter Min (oder über Max), bleibt er dort, bis die Sonne lädt (oder das Haus braucht)
       const neu=Math.min(Math.max(e,gMax/100*cap),Math.max(Math.min(e,gMin/100*cap),e+laden*dt/1000));
       // Überschuss, der nicht mehr in die Batterie passt: heizt den Boiler (Fronius-Lastmanagement), falls nicht gesperrt
@@ -4667,7 +4640,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       // Soll höher als Min: Min wächst mit der Sonne mit, 1 bis 2 % unter dem Ladestand, in Schritten ab 2 % (Google battEntscheiden_)
       if(sollMin>gMin){const bis=Math.floor(neu/cap*100+1e-9)-1, m=bis>=sollMin?sollMin:laden>50&&bis>=gMin+2?bis:gMin;
         if(m!==gMin){gMin=m; gMax=Math.max(B.smax,m+5); grenzen.push([t+schritt,gMin,gMax])}}
-      e=neu; d.teile.grund+=g*dt/1000; d.teile.wp+=w*dt/1000; d.teile.boiler+=b*dt/1000;
+      e=neu; d.teile.grund+=g*dt/1000; d.teile.wp+=w*dt/1000;
       pts.push([t+schritt,e/cap*100,Math.round(last),Math.round(pv(tm)),tb==null?null:Math.round(tb*10)/10]);
     }
     return {pts,grenzen,tage,modell:!!prof,konst,k,hg:hgWp,standby,mitLM:!!LM,kor,schnee};
@@ -4711,7 +4684,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     giltSetzen("chartBattP","heute–morgen · gerechnet "+fTime(Date.now()));
     $("pBattLegend").innerHTML=`<span data-hl="ist"><i style="width:18px;border-top:2px solid var(--ok);display:inline-block"></i>gemessen</span><span data-hl="sim"><i style="width:18px;border-top:2px dashed var(--ok);display:inline-block"></i>erwartet</span>`+bstLegende(sim);
     hlVerbinden($("pBattLegend"),svg);
-    if(sim){const kw=v=>de(v,1)+" kWh", tg=(d,n)=>`${n}: Grundlast ${kw(d.teile.grund)} · WP ${kw(d.teile.wp)}${d.tm!=null?` (Ø aussen ${de(d.tm,1)} °C)`:""}${d.teile.boiler>0.05?` · Boiler ${kw(d.teile.boiler)}`:""}`;
+    if(sim){const kw=v=>de(v,1)+" kWh", tg=(d,n)=>`${n}: Grundlast ${kw(d.teile.grund)} · WP ${kw(d.teile.wp)}${d.tm!=null?` (Ø aussen ${de(d.tm,1)} °C)`:""}`;
       $("pBattInfo").textContent=(sim.kor?`PV in den letzten 2,5 h: Ost ${Math.round(sim.kor.fo*100)} %, West ${Math.round(sim.kor.fw*100)} % der Prognose${Math.abs(sim.kor.fo-1)>=0.05||Math.abs(sim.kor.fw-1)>=0.05?" – für den Rest des Tages angepasst":""}${sim.kor.nebel?" (Hochnebel-Verdacht: bis am Abend)":""}. `:"")+(sim.schnee&&!sim.kor?"Schnee-Verdacht: weniger PV erwartet. ":"")+`Erwarteter Verbrauch – ${tg(sim.tage[0],"heute ab jetzt")}; ${tg(sim.tage[1],"morgen")}.`+(sim.mitLM?` WP: ${de(sim.k,1)} kWh pro Kelvin unter ${de(sim.hg,sim.hg%1?1:0)} °C${LM&&LM.wp&&LM.wp.k==null?" (Annahme, noch zu wenig Messtage)":" (gemessen)"}.`:" Lastmodell wird geladen …")}
     else $("pBattInfo").textContent="Für die Abschätzung fehlt noch der aktuelle Ladestand.";
     const alle=ist.concat(sim?sim.pts:[]);
@@ -4751,18 +4724,14 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(reiter==="prognose") zeichneBattProg();
   }
 
-  /* ---------- Steuerung: Szenarien (rechnet und schaltet im Google-Skript) ---------- */
+  /* ---------- Steuerung (rechnet und schaltet im Google-Skript) ----------
+     Bis 25.12.2026 stand hier auch die alte Heizregel «wärmstes Fenster» mit Wochenplan und Szenarien (seit 01.11.2026 nur noch beobachtet bzw.
+     versteckt); entfernt auf Wunsch von Stephan. Letzter Stand davor: Commit 1889ffe. */
   let STEU=null, steuZeit=0, steuNr=0, steuWartet=null;
-  const SZ_FARBE={alltag:"var(--s5)",heim:"var(--accent)",aus:"var(--muted)"};
   const AUSG=["Boiler SPERREN","Boiler MANUELL 1h","WP ABSENKEN"];
   const TH_PARAM=[["Schalten",[["thHyst","Schaltabstand","°C",0.1,"Abstand total zwischen den beiden Schaltpunkten, je die Hälfte über und unter dem Sollwert. Beispiel Sollwert 21,9 und 0,2: abgesenkt ab 22,0, wieder Komfort bei 21,8 °C. Dazwischen bleibt es, wie es ist. 0 = genau am Sollwert."],["minFrei","WP nach Freigabe mindestens Komfort","min",15,"Einmal freigegeben, bleibt die WP mindestens so lange auf Komfort, auch wenn der Raum schon warm genug ist (verhindert häufiges Schalten)."],["minAbs","WP einmal abgesenkt mindestens","min",5,"Einmal abgesenkt, bleibt die WP mindestens so lange abgesenkt."],["minLauf","Laufende WP erst absenken nach","min",5,"Läuft die WP gerade (über 800 W), wird sie erst abgesenkt, wenn sie so lange gelaufen ist. Das verhindert kurze Läufe, die den Verdichter belasten und wenig Wärme bringen. Gilt ohne Ausnahme. 0 = aus."],["raumMax","Ohne Raumwert seit","h",0.5,"Meldet die Wetterstation so lange keine Raumtemperatur, wird die WP abgesenkt, und es kommt eine Meldung aufs Handy (Telegram). Kommen wieder Werte, regelt das Thermostat normal weiter.",60]]],
     ["Solarüberschuss (gilt immer)",[["pvPlus","Sollwert höher um","°C",0.1,"Bei Solarüberschuss wird der gültige Sollwert (Komfort, Vorheizen, Abgesenkt oder Auswärts) um so viel angehoben, damit die WP mit eigenem Strom heizt. 0 = aus."],["pvSchwelle","Einspeisung ins Netz mindestens","W",100,"So viel Strom muss ins Netz fliessen, damit es als Überschuss zählt."],["pvMin","während mindestens","min",5,"So lange muss die Einspeisung ohne Unterbruch über der Schwelle liegen."],["pvSoc","Batterie mindestens","%",5,"Die Anhebung gilt erst, wenn die Batterie mindestens so voll ist."],["pvNach","gilt danach noch","min",5,"Überbrückt kurze Wolken: so lange bleibt die Anhebung nach dem letzten Überschuss. Danach wird eine Freigabe wegen Solarüberschuss sofort beendet (ohne Mindestzeit «Komfort»), damit die WP nicht aus der Batterie läuft."],["reglerTag","Tagtemperatur am WP-Regler","°C",0.1,"Ist der Raum schon so warm, heizt die WP ohnehin nicht – dann keine Anhebung bei Solarüberschuss. Gleicher Wert wie am WP-Regler einstellen (heute 21,5 °C). 0 = aus."]]]];
-  const PARAM_GR=[
-    ["Regel «wärmstes Fenster»",[["komfort","Komfort","°C",0.1,"Sollwert der Fenster-Regel beim Heimkommen und zu Hause."],["nacht","Nachts / niemand da","°C",0.1],["aus","Auswärts (Frostschutz)","°C",0.5],
-      ["hyst","Abstand bis wieder absenken","°C",0.1],["fMin","Warmes Fenster mindestens","h",1],["fMax","Warmes Fenster höchstens","h",1],
-      ["frost","Nicht absenken unter Tagesmittel","°C",1,"Ist das Tagesmittel aussen kälter, wird gar nicht abgesenkt."]]],
-    ["Allgemein",[["pause","Pause nach Handschaltung","h",0.5,"0 = Handschaltung gilt, bis du «Automatik sofort fortsetzen» drückst."],["absSicher","Absenken endet ohne Google nach","h",0.5,"Sicherheit: Meldet sich Google nicht mehr, schaltet der Shelly das Absenken nach dieser Zeit selbst aus."]]]];
-  const PARAM=PARAM_GR.flatMap(g=>g[1]);
+  const PARAM=[["pause","Pause nach Handschaltung","h",0.5,"0 = Handschaltung gilt, bis du «Automatik sofort fortsetzen» drückst."],["absSicher","Absenken endet ohne Google nach","h",0.5,"Sicherheit: Meldet sich Google nicht mehr, schaltet der Shelly das Absenken nach dieser Zeit selbst aus."]];
   // 6. Feld = Anzeige-Faktor: angezeigt wird gespeichert / Faktor (z. B. W → kW, min → h)
   const BOILER_PARAM=[
     ["Auswärts: Boiler statt Batterie laden (zählt: Batterie laden + Einspeisung)",[["auPv","Sperre aus ab","kW",0.5,"Batterie laden + Einspeisung mindestens so viel (und Batterie voll genug) → «Boiler SPERREN» aus, das Fronius-Lastmanagement schaltet Stufe 1. 0 = aus.",1000],
@@ -4777,7 +4746,6 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const mx=i.getAttribute("max"), mn=i.getAttribute("min"), v=+i.value;
     if(mx!==null&&v>+mx){i.value=mx; i.dispatchEvent(new Event("input",{bubbles:true}))} else if(mn!==null&&+mn>-100000&&v<+mn){i.value=mn; i.dispatchEvent(new Event("input",{bubbles:true}))}},true);
   const einstWert=i=>Math.round(+i.value*(+i.dataset.f||1)*1000)/1000;   // Eingabe → gespeicherter Wert
-  const WTAGE=[[1,"Mo"],[2,"Di"],[3,"Mi"],[4,"Do"],[5,"Fr"],[6,"Sa"],[0,"So"]];
   const dez=v=>typeof v==="number"?String(Math.round(v*10)/10).replace(".",","):"–";
   const PAUSE_OFFEN=4102444800000, pauseTxt=p=>p>=PAUSE_OFFEN?"bis «Automatik fortsetzen»":"bis "+fTime(p);
   // Neuer Stand nach dem Speichern: eine schon laufende, ältere Abfrage darf ihn nicht mehr überschreiben (sonst standen kurz wieder die alten Werte da)
@@ -4827,13 +4795,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("sSzen").classList.toggle("auswaerts",!!st&&st.sz.art==="aus");   // rot (Stephan 24.12.2026)
     if(!st){$("sSzen").textContent="–";$("sQuelle").textContent="Noch kein Lauf. Die Steuerung rechnet beim nächsten Messen (alle 2 Minuten).";$("sAusg").innerHTML="";}
     else{
-      $("sSzen").textContent=st.sz.text;
-      $("sQuelle").textContent=st.sz.quelle==="plan"?"laut Wochenplan":"einmalig"+(st.sz.art==="alltag"&&st.sz.bis?" bis "+fTime(st.sz.bis):"");
-      $("sZurueck").hidden=st.sz.quelle==="plan";
-      const w=st.werte||{}, f=st.fenster;
-      const teile=[["Raum",w.raum!=null?dez(w.raum)+"°C":"–",st.th&&st.th.aktiv?"Soll "+dez(st.th.soll)+"°C":"min. "+dez(st.mindest)+"°C"],["Aussen",w.aussen!=null?dez(w.aussen)+"°C":"–"],["Boiler",w.boiler!=null?dez(w.boiler)+"°C":"–"],
+      $("sSzen").textContent=st.sz.text; $("sQuelle").textContent="";
+      const w=st.werte||{};
+      const teile=[["Raum",w.raum!=null?dez(w.raum)+"°C":"–",st.th?"Soll "+dez(st.th.soll)+"°C":""],["Aussen",w.aussen!=null?dez(w.aussen)+"°C":"–"],["Boiler",w.boiler!=null?dez(w.boiler)+"°C":"–"],
         ["Netz",w.netz!=null?(w.netz<0?"−"+de(-w.netz/1000,2)+" kW Einspeisung":de(w.netz/1000,2)+" kW Bezug"):"–"]];
-      if(f) teile.push(["Warmes Fenster",f.frost?"ganzer Tag (Frost)":fTime(f.von)+"–"+fTime(f.bis),f.tm!=null?"Tagesmittel "+dez(f.tm)+"°C":"ohne Prognose"]);
       $("sWerte").innerHTML=teile.map(([n,v,z])=>`<span>${n} <b>${v}</b>${z?" ("+z+")":""}</span>`).join("");
       const zeile=i=>{const ch=st.ch[i], wp=i===2, an=wp?"abgesenkt":"ein", aus=wp?"Komfort":"aus";
         const diff=ch.soll!==null&&ch.ist!==null&&ch.soll!==ch.ist;
@@ -4843,16 +4808,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       $("sPause").hidden=!pausen.length;
       if(pausen.length){$("sPause").innerHTML="Automatik pausiert wegen Handschaltung. ";const b=document.createElement("button");b.type="button";b.className="knopfklein ghost";b.textContent="Automatik sofort fortsetzen";b.addEventListener("click",()=>steuerSenden({aktion:"pauseWeg"},"Automatik fortgesetzt"));$("sPause").append(b)}
     }
-    // einmalige Einträge
-    const li=$("sEintraege"); li.innerHTML="";
-    (c.eintraege||[]).forEach((e,i)=>{if(e.bis<Date.now()&&e.art!=="heim")return;
-      const el=document.createElement("li"),sp=document.createElement("span");
-      sp.textContent=e.art==="aus"?`Auswärts bis ${fDay(e.bis)} ${fTime(e.bis)}`:e.art==="heim"?`Komme nach Hause ${fDay(e.bis)} ${fTime(e.bis)}`:`Alltag (zu Hause) bis ${fDay(e.bis)} ${fTime(e.bis)}`;
-      const b=document.createElement("button");b.type="button";b.className="knopfklein ghost";b.textContent="Löschen";b.addEventListener("click",()=>steuerSenden({aktion:"eintragWeg",i},"Eintrag gelöscht"));
-      el.append(sp,b);li.append(el)});
-    if(!$("sAusDatum").value){const d=new Date(Date.now()+2*864e5);$("sAusDatum").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-    if($("sWoche").dataset.dirty!=="1") zeichneWoche();
-    zeichneThermo(); zeichnePlan();
+    zeichneParam(); zeichneThermo(); zeichnePlan();
     zeichneFahrplan();
     // Protokoll
     const pr=STEU.protokoll||[];
@@ -5326,8 +5282,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   function zeichneThermo(sofort){
     if(!STEU||(thLaeuft&&!sofort)) return;   // sofort: Zuhause ±1 h auch während gesendet wird
     if(document.activeElement&&document.activeElement.id==="thZuDatum") return;   // Datumswahl offen: nicht neu aufbauen   // während eine Aktion läuft, Rückmeldung am Knopf stehen lassen
-    const c=STEU.cfg, st=STEU.status, th=st&&st.th, aktiv=c.p.wpThermo===1;
-    document.querySelectorAll("#thPanel [data-th]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.th===(aktiv?1:0))));
+    const c=STEU.cfg, st=STEU.status, th=st&&st.th;
     if(thEdit&&(!thEdit.u||!TH_SOLL.some(([k])=>thEdit[k]!==c.p[k]))) thEdit=null;   // nicht von Hand geändert: immer die gespeicherten Werte zeigen
     if(!thEdit) thEdit={sollTag:c.p.sollTag,sollNacht:c.p.sollNacht,sollAus:c.p.sollAus};
     const box=$("thSoll"); box.innerHTML="";
@@ -5371,11 +5326,11 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       zl.addEventListener("click",()=>{zuOffen=!zuOffen; if(!zuOffen) zuDatumOffen=false; zuZuUhrNeu(); zeichneThermo(true)});
       box.append(zl,document.createElement("span"));
       const alt=$("thZu"); if(alt) alt.remove();
-      if(zuOffen) box.after(zuPanel(zu,cth));   // unter den Zeilen (nicht im Raster: das ist am Handy breiter als der Rahmen)
+      if(zuOffen) box.after(zuPanel(zu,cth));   // unter den Zeilen (nicht im Raster, über die ganze Breite)
     }
     thDirty(); zeichneRegeln(); zeichneRelais(); zeichneBoilerEinst(); zeichneLeg();
     // Zustand
-    if(!th){$("thStatus").textContent="Noch kein Lauf mit dem Raumthermostat. Neues Google-Skript (Stand 01.11.2026) einspielen.";$("thBeob").textContent="";return}
+    if(!th){$("thStatus").textContent="Noch kein Lauf mit dem Raumthermostat. Die Steuerung rechnet beim nächsten Messen (alle 2 Minuten).";return}
     const raum=th.raum!=null?`Raum <b>${dez(th.raum)} °C</b>`:"Raum <b>–</b>";
     const soll=`Soll jetzt <b>${dez(th.soll)} °C</b>${th.pvAn?` (inkl. +${dez(c.p.pvPlus)} °C PV-Überschuss)`:th.pvGrenze?" (Solarüberschuss: keine Anhebung, Raum schon über der Tagtemperatur am WP-Regler)":""}`;
     const regel=th.genau?`Komfort unter ${dez(th.soll)}, abgesenkt über ${dez(th.soll)} °C`:`Komfort bei ${dez(th.frei)} °C und tiefer, abgesenkt bei ${dez(th.abs)} °C und höher`;
@@ -5401,7 +5356,6 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(hp){const t=document.createElement("span");t.innerHTML=`<b>WP ABSENKEN von Hand geschaltet</b>${wp.handSeit?" (erkannt "+fStempel(wp.handSeit)+")":""} – die Automatik schaltet O3 nicht, ${hp>=PAUSE_OFFEN?"bis du fortsetzt.":"bis "+fTime(hp)+"."}`;
       const b=document.createElement("button");b.type="button";b.className="knopfklein ghost";b.textContent="Automatik sofort fortsetzen";b.addEventListener("click",()=>thSenden(b,"Automatik wird fortgesetzt",{aktion:"pauseWeg"},"Automatik fortgesetzt"));hb.append(t,b)}
     if(th.raum==null&&th.raumZeit) $("thStatus").innerHTML+=`<br><b style="color:var(--c-bezug)">Wetterstation meldet seit ${fStempel(th.raumZeit)} nichts – WP wird abgesenkt.</b>`;
-    $("thBeob").textContent=aktiv?(th.fenster?"Zum Beobachten – Regel «wärmstes Fenster» würde: "+(th.fenster.soll?"absenken":"Komfort")+" ("+th.fenster.grund+")":""):"Aktiv ist die Regel «wärmstes Fenster». Das Raumthermostat würde: "+(th.zustand?"absenken":"Komfort")+" ("+th.grund+")";
   }
   /* Zeitplan Komfort / Nacht je Wochentag */
   const TH_TAGE=[[1,"Mo"],[2,"Di"],[3,"Mi"],[4,"Do"],[5,"Fr"],[6,"Sa"],[0,"So"]];
@@ -5723,36 +5677,31 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   $("thSpeichern").addEventListener("click",()=>{if(!thEdit)return; const p={sollTag:thEdit.sollTag,sollNacht:thEdit.sollNacht,sollAus:thEdit.sollAus};
     thSenden($("thSpeichern"),"Sollwerte werden gespeichert",{aktion:"einstellungen",p},`Sollwerte gespeichert: Komfort ${dez(p.sollTag)}, Abgesenkt ${dez(p.sollNacht)}, auswärts ${dez(p.sollAus)} °C`)});
   $("thVerwerfen").addEventListener("click",()=>{thEdit=null;zeichneThermo()});
-  document.querySelectorAll("#thPanel [data-th]").forEach(b=>b.addEventListener("click",()=>{
-    if(!STEU) return; const v=+b.dataset.th; if((STEU.cfg.p.wpThermo===1?1:0)===v) return;
-    thSenden(b,v?"Raumthermostat wird gewählt":"Wärmstes Fenster wird gewählt",{aktion:"einstellungen",p:{wpThermo:v}},v?"Regel: Raumthermostat":"Regel: wärmstes Fenster")}));
-  function zeichneWoche(){
-    const c=STEU.cfg, box=$("sWoche"); box.innerHTML="";
-    WTAGE.forEach(([k,n])=>{const w=c.plan[k]||{art:"alltag"};
-      const lab=document.createElement("b");lab.textContent=n;
-      const t=document.createElement("div");t.className="t";
-      t.innerHTML=`<select data-tag="${k}" aria-label="${n}: Szenario"><option value="alltag">Alltag (zu Hause)</option><option value="heim">Komme nach Hause um</option></select><input type="time" data-zeit="${k}" aria-label="${n}: Uhrzeit" value="${w.zeit||"18:00"}">`;
-      t.querySelector("select").value=w.art; t.querySelector("input").hidden=w.art!=="heim";
-      t.querySelector("select").addEventListener("change",ev=>{t.querySelector("input").hidden=ev.target.value!=="heim"});
-      box.append(lab,t)});
-    const pb=$("sParam"); pb.innerHTML="";
-    PARAM_GR.forEach(([titel,liste])=>{const h=document.createElement("div");h.className="thtrenn";h.textContent=titel;
-      const g=document.createElement("div");g.className="seinst";
-      liste.forEach(([k,n,e,step,tip])=>g.append(einstZeile(k,n,e,step,tip,"data-p",c.p[k])));pb.append(h,g)});
-    box.oninput=pb.oninput=box.onchange=()=>{$("sWoche").dataset.dirty="1"};
+  // Allgemeine Einstellungen (Pause nach Handschaltung, Absicherung)
+  let paramEdit=false;
+  function zeichneParam(erzwingen){
+    const box=$("sParam"), c=STEU&&STEU.cfg; if(!box||!c) return;
+    if(!erzwingen&&(paramEdit||box.contains(document.activeElement))) return;   // nicht überschreiben, während du änderst
+    box.innerHTML=""; PARAM.forEach(([k,n,e,step,tip])=>box.append(einstZeile(k,n,e,step,tip,"data-p",c.p[k])));
+    $("sSpeichern").disabled=true; $("sVerwerfen").hidden=true;
   }
+  $("sParam").addEventListener("input",()=>{const c=STEU&&STEU.cfg; if(!c) return;
+    paramEdit=[...document.querySelectorAll("#sParam input")].some(i=>i.value!==""&&einstWert(i)!==c.p[i.dataset.p]);
+    $("sSpeichern").disabled=!paramEdit; $("sVerwerfen").hidden=!paramEdit});
+  $("sVerwerfen").addEventListener("click",()=>{paramEdit=false;zeichneParam(true)});
+  $("sSpeichern").addEventListener("click",async()=>{const p={}; document.querySelectorAll("#sParam input").forEach(i=>{if(i.value!=="")p[i.dataset.p]=Math.max(0,einstWert(i))});
+    if(await knopfSenden($("sSpeichern"),"Einstellungen werden gespeichert",{aktion:"einstellungen",p},"Einstellungen gespeichert","sEinstMeld")) zeichneParam(true)});
+  /* Fahrplan heute und morgen: Aussentemperatur, Sollwert und Messwert im Raum; darunter Raumthermostat nach Plan und Relais WP ABSENKEN (bis jetzt) */
   function zeichneFahrplan(){
-    const svg=$("chartSt"), P=STEU.plan; if(!svg||!P) return;
+    const svg=$("chartSt"), P=STEU.plan; if(!svg||!P||!P.mod||!P.mod.length) return;
     const W=Math.round(Math.max(300,Math.min(900,svg.clientWidth||720))), Lp=40, Rp=10, Tp=14, Hc=150, lane=22, gap=6;
-    const H=Tp+Hc+24+3*(lane+gap)+4;
+    const H=Tp+Hc+24+2*(lane+gap)+4, mods=P.mod;
     svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-    const t0=P.t0, t1=t0+P.abs.length*P.schritt, X=t=>Lp+(t-t0)/(t1-t0)*(W-Lp-Rp);
-    // Temperaturen: Prognose aussen + Mindesttemperatur Raum
+    const t0=P.t0, t1=t0+mods.length*P.schritt, X=t=>Lp+(t-t0)/(t1-t0)*(W-Lp-Rp);
     const temp=[]; if(STEU.temp) STEU.temp.v.forEach((v,i)=>{const t=STEU.temp.t0+i*3600e3; if(v!=null&&t>=t0-3600e3&&t<=t1+3600e3) temp.push([t,v])});
-    const thermo=!!(P.thermo&&P.soll&&P.soll.length), linie=thermo?P.soll:P.min;
     const wsReihe=((ROH&&ROH.ma)||[]).find(x=>String(x.id).toUpperCase()==="074C399C4513");
     const raumIst=wsReihe?(wsReihe.rows||[]).filter(r=>typeof r[1]==="number"&&r[0]>=t0&&r[0]<=t1).map(r=>[r[0],r[1]]):[];
-    const alle=temp.map(x=>x[1]).concat(linie,raumIst.map(x=>x[1])); let lo=Math.min(...alle), hi=Math.max(...alle);
+    const alle=temp.map(x=>x[1]).concat(P.soll,raumIst.map(x=>x[1])); let lo=Math.min(...alle), hi=Math.max(...alle);
     const step=niceStep(Math.max(4,hi-lo),4); lo=Math.floor(lo/step)*step; hi=Math.ceil(hi/step)*step;
     const Y=v=>Tp+(hi-v)/(hi-lo)*Hc;
     let g="";
@@ -5761,39 +5710,31 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const tick=W<520?12:6;
     for(let h=0;h<=48;h+=tick){const x=X(t0+h*3600e3).toFixed(1);g+=`<line x1="${x}" x2="${x}" y1="${Tp}" y2="${H-4}" stroke="var(--line)" ${h%24?'stroke-dasharray="2 3"':''}/>`;
       if(h<48) g+=`<text x="${x}" y="${Tp+Hc+16}" text-anchor="${h===0?"start":"middle"}" font-size="11" fill="${h%24===0?"var(--fg)":"var(--muted)"}" font-family="IBM Plex Mono, monospace">${h%24===0?(h?"morgen":"heute"):String(h%24).padStart(2,"0")+":00"}</text>`}
-    // warme Fenster als Hintergrund
-    (STEU.fenster||[]).forEach(f=>{if(!f||f.frost)return;g+=`<rect x="${X(f.von).toFixed(1)}" y="${Tp}" width="${(X(f.bis)-X(f.von)).toFixed(1)}" height="${Hc}" fill="var(--warm)" opacity=".10"/>`});
-    // Mindesttemperatur Raum (Stufenlinie, gestrichelt)
-    let d="";linie.forEach((v,i)=>{const x=X(t0+i*P.schritt).toFixed(1),y=Y(v).toFixed(1);d+=(i?`H${x}V${y}`:`M${x},${y}`)});d+=`H${X(t1).toFixed(1)}`;
-    g+=`<path class="lp" data-hl="min" d="${d}" fill="none" stroke="${thermo?"var(--c-wp)":"var(--hot)"}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    // Sollwert Raum (Stufenlinie, gestrichelt)
+    let d="";P.soll.forEach((v,i)=>{const x=X(t0+i*P.schritt).toFixed(1),y=Y(v).toFixed(1);d+=(i?`H${x}V${y}`:`M${x},${y}`)});d+=`H${X(t1).toFixed(1)}`;
+    g+=`<path class="lp" data-hl="soll" d="${d}" fill="none" stroke="var(--c-wp)" stroke-width="2" stroke-dasharray="5 4"/>`;
     if(raumIst.length>1) g+=`<path class="lp" data-hl="raum" d="${raumIst.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="var(--fg)" stroke-width="1.6" stroke-opacity=".85"/>`;
     if(temp.length) g+=`<path class="lp" data-hl="aussen" d="${temp.map((p,i)=>(i?"L":"M")+X(Math.max(t0,Math.min(t1,p[0]))).toFixed(1)+","+Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="var(--cold)" stroke-width="2"/>`;
-    // Spuren: Szenario, WP geplant, WP ist
     const yl=k=>Tp+Hc+24+k*(lane+gap);
     const spur=(k,name)=>{g+=`<text x="${Lp-6}" y="${(yl(k)+lane/2+4).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">${name}</text>`};
-    spur(0,P.mod&&P.mod.length?"Soll":"Szen."); spur(1,thermo?"Fenster":"Plan"); spur(2,"Ist");
-    let i0=0;
-    const MOD_F=["var(--s5)","var(--accent)","var(--muted)"], MOD_N=["Komfort","Abgesenkt","Auswärts"], mods=P.mod&&P.mod.length?P.mod:null;
-    if(mods){for(let i=1;i<=mods.length;i++){if(i===mods.length||mods[i]!==mods[i0]){const m=mods[i0];g+=`<rect x="${X(t0+i0*P.schritt).toFixed(1)}" y="${yl(0)}" width="${Math.max(1,X(t0+i*P.schritt)-X(t0+i0*P.schritt)-1).toFixed(1)}" height="${lane}" rx="3" fill="${MOD_F[m]}" opacity="${m===0?.85:.55}" data-hl="mod-${m}"/>`;i0=i}}}
-    else for(let i=1;i<=P.sz.length;i++){if(i===P.sz.length||P.sz[i]!==P.sz[i0]){const a=P.arten[P.sz[i0]];g+=`<rect x="${X(t0+i0*P.schritt).toFixed(1)}" y="${yl(0)}" width="${Math.max(1,X(t0+i*P.schritt)-X(t0+i0*P.schritt)-1).toFixed(1)}" height="${lane}" rx="3" fill="${SZ_FARBE[a]}" opacity=".85" data-hl="sz-${a}"/>`;i0=i}}
-    i0=0;
-    for(let i=1;i<=P.abs.length;i++){if(i===P.abs.length||P.abs[i]!==P.abs[i0]){const frei=!P.abs[i0];g+=`<rect x="${X(t0+i0*P.schritt).toFixed(1)}" y="${yl(1)}" width="${Math.max(1,X(t0+i*P.schritt)-X(t0+i0*P.schritt)-1).toFixed(1)}" height="${lane}" rx="3" fill="${frei?"var(--warm)":"var(--cold)"}" opacity="${frei?.9:.35}" data-hl="${frei?"frei":"abs"}"/>`;i0=i}}
+    const balken=(k,a,b,farbe,op,hl)=>{g+=`<rect x="${X(a).toFixed(1)}" y="${yl(k)}" width="${Math.max(1,X(b)-X(a)-1).toFixed(1)}" height="${lane}" rx="3" fill="${farbe}" opacity="${op}" data-hl="${hl}"/>`};
+    const MOD_F=["var(--s5)","var(--accent)","var(--muted)"], MOD_N=["Komfort","Abgesenkt","Auswärts"];
+    spur(0,"Soll"); spur(1,"Ist");
+    for(let i=1,i0=0;i<=mods.length;i++) if(i===mods.length||mods[i]!==mods[i0]){const m=mods[i0]; balken(0,t0+i0*P.schritt,t0+i*P.schritt,MOD_F[m],m===0?.85:.55,"mod-"+m); i0=i}
     const ist=(STEU.ist||[]).map(r=>[r[0],r[3]]).filter(r=>r[1]===0||r[1]===1).filter((r,i,a)=>!i||a[i-1][1]!==r[1]), jetzt=Date.now();
-    ist.forEach((r,i)=>{const a=Math.max(t0,r[0]), b=i+1<ist.length?ist[i+1][0]:jetzt; if(b<=a)return;const frei=!r[1];
-      g+=`<rect x="${X(a).toFixed(1)}" y="${yl(2)}" width="${Math.max(1,X(b)-X(a)-1).toFixed(1)}" height="${lane}" rx="3" fill="${frei?"var(--warm)":"var(--cold)"}" opacity="${frei?.9:.35}" data-hl="${frei?"frei":"abs"}"/>`});
+    ist.forEach((r,i)=>{const a=Math.max(t0,r[0]), b=i+1<ist.length?ist[i+1][0]:jetzt; if(b>a) balken(1,a,b,r[1]?"var(--cold)":"var(--warm)",r[1]?.35:.9,r[1]?"abs":"frei")});
     const xn=X(jetzt).toFixed(1); g+=`<line x1="${xn}" x2="${xn}" y1="${Tp}" y2="${H-4}" stroke="var(--fg)" stroke-width="1.5"/><text x="${(+xn+3).toFixed(1)}" y="${Tp+10}" font-size="10" fill="var(--fg)" font-family="IBM Plex Sans, sans-serif">jetzt</text>`;
     g+=`<rect id="sHit" x="${Lp}" y="${Tp}" width="${W-Lp-Rp}" height="${H-Tp}" fill="transparent"/><line id="sCross" x1="0" x2="0" y1="${Tp}" y2="${H-4}" stroke="var(--muted)" visibility="hidden"/>`;
     svg.innerHTML=g;
-    const arten=[...new Set(P.arten)];
     giltSetzen("chartSt",spanTage(t0,t1-1)+(STEU.status&&STEU.status.zeit?" · Plan "+fStempel(STEU.status.zeit):""));
-    $("sLegend").innerHTML=`<span data-hl="aussen"><i style="width:18px;border-top:2px solid var(--cold);display:inline-block"></i>Aussen (Prognose)</span><span data-hl="min"><i style="width:18px;border-top:2px dashed ${thermo?"var(--c-wp)":"var(--hot)"};display:inline-block"></i>${thermo?"Raum Soll":"Raum mindestens"}</span>`+(raumIst.length>1?`<span data-hl="raum"><i style="width:18px;border-top:2px solid var(--fg);display:inline-block"></i>Raum gemessen</span>`:"")+
-      `<span data-hl="frei"><i style="width:10px;height:10px;border-radius:2px;background:var(--warm);display:inline-block"></i>WP Komfort (heizt normal)${thermo?" · «Fenster» = alte Regel, nur beobachtet":""}</span><span data-hl="abs"><i style="width:10px;height:10px;border-radius:2px;background:var(--cold);opacity:.35;display:inline-block"></i>WP abgesenkt</span>`+
-      (mods?[...new Set(mods)].sort().map(m=>`<span data-hl="mod-${m}"><i style="width:10px;height:10px;border-radius:2px;background:${MOD_F[m]};display:inline-block"></i>${MOD_N[m]}</span>`).join(""):
-      arten.map(a=>`<span data-hl="sz-${a}"><i style="width:10px;height:10px;border-radius:2px;background:${SZ_FARBE[a]};display:inline-block"></i>${{alltag:"Alltag",heim:"Komme nach Hause",aus:"Auswärts"}[a]}</span>`).join(""));
+    const strich=(hl,art,farbe,text)=>`<span data-hl="${hl}"><i style="width:18px;border-top:2px ${art} ${farbe};display:inline-block"></i>${text}</span>`;
+    const feld=(hl,farbe,text,op)=>`<span data-hl="${hl}"><i style="width:10px;height:10px;border-radius:2px;background:${farbe};${op?`opacity:${op};`:""}display:inline-block"></i>${text}</span>`;
+    $("sLegend").innerHTML=strich("aussen","solid","var(--cold)","Aussen (Prognose)")+strich("soll","dashed","var(--c-wp)","Raum Soll")+(raumIst.length>1?strich("raum","solid","var(--fg)","Raum gemessen"):"")+
+      [...new Set(mods)].sort().map(m=>feld("mod-"+m,MOD_F[m],"Soll: "+MOD_N[m])).join("")+feld("frei","var(--warm)","Ist: WP Komfort (heizt normal)")+feld("abs","var(--cold)","Ist: WP abgesenkt",".35");
     hlVerbinden($("sLegend"),svg);
-    const zeig=t=>{const i=Math.max(0,Math.min(P.abs.length-1,Math.floor((t-t0)/P.schritt)));const tt=t0+i*P.schritt;
+    const zeig=t=>{const i=Math.max(0,Math.min(mods.length-1,Math.floor((t-t0)/P.schritt)));const tt=t0+i*P.schritt;
       const tv=temp.length?temp.reduce((b,p)=>Math.abs(p[0]-tt)<Math.abs(b[0]-tt)?p:b)[1]:null;
-      $("readoutSt").textContent=`${fDay(tt)} ${fTime(tt)} · ${mods?MOD_N[mods[i]]:P.texte[P.sz[i]]} · `+(thermo?`Raum Soll ${dez(P.soll[i])}°C · Fenster-Regel: WP ${P.abs[i]?"abgesenkt":"Komfort"}`:`WP ${P.abs[i]?"abgesenkt":"Komfort"} · Raum min. ${dez(P.min[i])}°C`)+(tv!=null?` · aussen ${dez(tv)}°C`:"");
+      $("readoutSt").textContent=`${fDay(tt)} ${fTime(tt)} · ${MOD_N[mods[i]]} · Raum Soll ${dez(P.soll[i])}°C`+(tv!=null?` · aussen ${dez(tv)}°C`:"");
       const c=$("sCross");c.setAttribute("x1",X(tt));c.setAttribute("x2",X(tt));c.setAttribute("visibility","visible")};
     const hit=$("sHit"), pos=ev=>{const r=svg.getBoundingClientRect();return t0+((ev.clientX-r.left)*W/r.width-Lp)/(W-Lp-Rp)*(t1-t0)};
     hit.addEventListener("mousemove",ev=>zeig(pos(ev)));hit.addEventListener("click",ev=>zeig(pos(ev)));
@@ -5826,12 +5767,12 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       // «Automatik fortsetzen»: auch in der Übersicht gleich nicht mehr «von Hand»
       if(daten.aktion==="pauseWeg"&&k14Jetzt&&k14Jetzt.hand) k14Jetzt.hand=k14Jetzt.hand.map((h,i)=>daten.ausgang===undefined||daten.ausgang===i?null:h);
       steuSetzen(j); wsTempZeigen();
-      if(/^(pauseWeg|thermo|modus|szenario|eintragWeg)$/.test(daten.aktion)){befehlZeit=performance.now(); renderK14(k14Jetzt); update(true)}   // Google hat vielleicht geschaltet: Relais gleich neu holen
+      if(/^(pauseWeg|thermo|modus)$/.test(daten.aktion)){befehlZeit=performance.now(); renderK14(k14Jetzt); update(true)}   // Google hat vielleicht geschaltet: Relais gleich neu holen
       $(ui.box).hidden=true; steuWartet=null; $(ui.msg).textContent=ok||"Gespeichert.";
       try{aenderungenGespeichert(SPEICHERKNOPF)}catch(e){}
       if(daten.aktion==="einstellungen"){ // nur den gespeicherten Bereich zurücksetzen: ungespeicherte Eingaben in anderen Bereichen bleiben stehen (Stephan 23.12.2026)
         const hat=(sel,f)=>[...document.querySelectorAll(sel+" input")].some(i=>daten.p&&i.dataset[f] in daten.p);
-        if(daten.plan) $("sWoche").dataset.dirty=""; if(hat("#thRegelnBox","rp")) regelnEdit=false; if(hat("#bParam","bp")) bEdit=false; if(hat("#legParam","lp")) legEdit=false;
+        if(hat("#sParam","p")) paramEdit=false; if(hat("#thRegelnBox","rp")) regelnEdit=false; if(hat("#bParam","bp")) bEdit=false; if(hat("#legParam","lp")) legEdit=false;
         if(daten.p&&"lokKwh" in daten.p){ if(GELD&&GELD.lok) Object.assign(GELD.lok,daten.p); gLokEdit=false; zeichneLokParam(); } }
       if(daten.aktion==="maWarn") maEdit=false;
       if(daten.aktion==="ueberschuss"&&daten.ueb&&daten.ueb.soc!==undefined) $("uePanel").dataset.dirty="";
@@ -5855,20 +5796,6 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const name=b.textContent;
     document.querySelectorAll(".ssel button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));   // sofort sichtbar
     knopfSenden(b,"Modus «"+name+"» wird eingestellt",{aktion:"modus",modus:b.dataset.m},"Modus: "+name,"sModusMeld")}));
-  const zeitHeute=(hm,morgenFallsVorbei)=>{const [h,m]=(hm||"18:00").split(":").map(Number);const d=new Date();d.setHours(h,m||0,0,0);if(morgenFallsVorbei&&d.getTime()<=Date.now())d.setDate(d.getDate()+1);return d.getTime()};
-  $("sHeimOk").addEventListener("click",()=>{const t=zeitHeute($("sHeimZeit").value,true);steuerSenden({aktion:"szenario",eintrag:{art:"heim",bis:t}},"Komme nach Hause "+fDay(t)+" "+fTime(t))});
-  $("sAusOk").addEventListener("click",()=>{const d=$("sAusDatum").value, z=$("sAusZeit").value||"17:00"; if(!d){$("sMeldung").textContent="Bitte Datum der Rückkehr wählen.";return}
-    const [y,mo,da]=d.split("-").map(Number),[h,mi]=z.split(":").map(Number), t=new Date(y,mo-1,da,h,mi||0).getTime();
-    if(t<=Date.now()){$("sMeldung").textContent="Die Rückkehr muss in der Zukunft liegen.";return}
-    steuerSenden({aktion:"szenario",eintrag:{art:"aus",bis:t}},"Auswärts bis "+fDay(t)+" "+fTime(t))});
-  $("sAlltagOk").addEventListener("click",()=>{const d=new Date();d.setHours(24,0,0,0);steuerSenden({aktion:"szenario",eintrag:{art:"alltag",bis:d.getTime()}},"Heute ganz zu Hause")});
-  $("sZurueck").addEventListener("click",()=>{const c=STEU&&STEU.cfg;if(!c)return;const i=(c.eintraege||[]).findIndex(e=>e.von<=Date.now()&&(e.art==="heim"?Date.now()<mitternacht(e.bis)+864e5:Date.now()<e.bis));
-    if(i>=0) steuerSenden({aktion:"eintragWeg",i},"Zurück zum Wochenplan")});
-  $("sSpeichern").addEventListener("click",()=>{
-    const plan={}; WTAGE.forEach(([k])=>{const art=document.querySelector(`#sWoche select[data-tag="${k}"]`).value;plan[k]=art==="heim"?{art,zeit:document.querySelector(`#sWoche input[data-zeit="${k}"]`).value||"18:00"}:{art}});
-    const p={}; document.querySelectorAll("#sParam input").forEach(i=>{if(i.value!=="")p[i.dataset.p]=+i.value});
-    steuerSenden({aktion:"einstellungen",plan,p},"Wochenplan und Einstellungen gespeichert.")});
-  $("sVerwerfen").addEventListener("click",()=>{$("sWoche").dataset.dirty="";if(STEU)zeichneWoche();$("sMeldung").textContent=""});
   window.addEventListener("resize",()=>{if(reiter==="steuerung"&&STEU) zeichneFahrplan()});
 
   /* Aktualisieren nur, solange die Seite vorne ist (sichtbar und angeklickt).
