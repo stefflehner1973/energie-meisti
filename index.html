@@ -934,7 +934,7 @@ button.bsperrknopf:disabled{opacity:.5}
     </section>
 
     <section class="panel ladebereich">
-      <h2 class="tc-batt"><span class="gilt" data-gilt="chartS" hidden></span>Ladestand Batterie</h2>
+      <h2 class="tc-batt"><span class="gilt" data-gilt="chartS" hidden></span>Ladestand Batterie <span id="socE" style="white-space:nowrap"></span></h2>
       <div class="chartbox"><svg id="chartS" viewBox="0 0 720 280" role="img" aria-label="Verlauf des Batterie-Ladestands"></svg></div>
       <div class="readout" id="readoutS"></div>
     </section>
@@ -1393,7 +1393,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 25.12.26 12:00</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 26.12.26 12:55</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -2222,7 +2222,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const soc=frFrisch?fr.soc:typeof bo.soc==="number"?bo.soc:null, socZeit=frFrisch?fr.zeit:bo.zeit;
     $("bSrc").textContent=frFrisch?"Fronius":"Shelly U12";
     // Ladestand mit einer Stelle nach dem Punkt, Zehntel klein (Stephan 09.12.2026)
-    { const z=soc==null?null:(Math.round(soc*10)/10).toFixed(1).split("."); $("soc").textContent=z?z[0]:"–"; $("socZ").textContent=z?"."+z[1]:""; }
+    { const z=soc==null?null:(Math.round(soc*10)/10).toFixed(1).split("."); $("soc").textContent=z?z[0]:"–"; $("socZ").textContent=z?"."+z[1]:""; $("socE").textContent=z?z.join(".")+" %":""; }
     const sf=$("socfill"), sw=soc==null?0:Math.max(0,Math.min(100,soc)); sf.style.width=sw+"%"; sf.style.backgroundSize=(sw>0?10000/sw:100)+"% 100%";   // Verlauf bezieht sich auf die ganze Skala
     $("bKwh").textContent=soc==null?"–":"≈ "+de(soc/100*BATT_KWH)+" kWh";
     $("bUpd").textContent=socZeit?fTime(socZeit):"–"; $("bAge").textContent=socZeit?fStempel(socZeit):"";
