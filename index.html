@@ -212,6 +212,11 @@ button.ghost{background:transparent;color:var(--accent)}
 #bstPanel .bstauto input{width:52px;height:36px;min-height:0;padding:0 2px;text-align:center;font-size:1rem;font-weight:600;appearance:textfield;-moz-appearance:textfield} .bstauto input::-webkit-inner-spin-button,.bstauto input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 @media (max-width:640px){#bstPanel .bstauto input{height:44px;width:48px} .bstreg.edit .bstk{grid-template-columns:3.5em 48px auto;gap:4px} .bstreg td,.bstreg th{padding-left:3px;padding-right:3px}}
 #bstArt button{padding:8px 12px}
+/* Lastmanagement einstellen (28.12.2026): eine Zeile je Last, am Handy Name oben und drei Felder darunter */
+.lmsz{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,120px);gap:6px 16px;align-items:end;padding:10px 0;border-top:1px solid var(--line)} .lmsn{align-self:center} .lmsn b{font-size:.95rem;font-weight:600} .lmsn small{display:block;color:var(--muted);font-size:.8rem}
+.lmsz label>span:first-child{display:block;font-size:.8rem;color:var(--muted);margin-bottom:3px} .lmsf{display:flex;align-items:center;gap:6px} .lmsf small{color:var(--muted)}
+#lmsPanel .lmsf input{width:82px;min-width:0;height:40px;min-height:0;padding:0 8px;text-align:right;font-family:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:1rem;font-weight:600;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield} .lmsf input::-webkit-inner-spin-button,.lmsf input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+@media (max-width:640px){.lmsz{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px} .lmsn{grid-column:1/-1} #lmsPanel .lmsf input{height:44px;width:100%}}
 .bstwahl{display:flex;flex-direction:column;gap:8px} .bstwahl button{width:100%;text-align:left;min-height:44px} .bstwahl small{display:block;font-weight:400;opacity:.85}
 .uezust[data-z="fremd"],.uezust[data-z="pause"]{background:color-mix(in srgb,var(--accent) 11%,transparent)} .uezust[data-z="fremd"] i,.uezust[data-z="pause"] i{background:var(--accent)}
 .uebed{margin-top:14px}
@@ -1148,6 +1153,22 @@ button.bsperrknopf:disabled{opacity:.5}
         <div class="bstwahl" id="bstWahl"></div>
       </dialog>
     </section>
+    <section class="panel" id="lmsPanel" hidden>
+      <h2 style="margin:0">Lastmanagement · Schwellen</h2>
+      <p class="hint" style="margin-top:8px">Der Fronius schaltet eine Last ein, sobald so viel Überschuss da ist, und wieder aus, wenn er unter die zweite Zahl fällt. Was die Batterie lädt, zählt als Überschuss. «Mindestens»: So lange bleibt die Last nach dem Einschalten an.</p>
+      <div class="uezust" id="lmsZust" data-z="aus" aria-live="polite"><div class="z1"><i aria-hidden="true"></i><b id="lmsTitel">–</b></div><span id="lmsText"></span></div>
+      <div id="lmsZeilen"></div>
+      <div class="krow" style="margin-top:12px"><button type="button" class="knopfklein" id="lmsSpeichern" disabled>Einstellen</button><button type="button" class="knopfklein ghost" id="lmsVerwerfen" hidden>Verwerfen</button></div>
+      <p class="thmeld" id="lmsMeld" aria-live="polite" hidden></p>
+      <form class="krow spinbox" id="lmsPinBox" hidden autocomplete="off">
+        <input type="password" id="lmsPin" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Schalt-PIN" aria-label="Schalt-PIN" autocomplete="off">
+        <label class="kmerk"><input type="checkbox" id="lmsMerk"> 30 Tage merken</label>
+        <button type="submit" class="knopfklein">Senden</button>
+        <button type="button" class="knopfklein ghost" id="lmsPinAbbr">Abbrechen</button>
+      </form>
+      <p class="hint" id="lmsMeldung" aria-live="polite"></p>
+      <details class="thregeln"><summary>Letzte Änderungen</summary><ul class="ueliste" id="lmsListe"></ul></details>
+    </section>
     <section class="panel">
       <div class="histhead"><h2><span class="gilt" data-gilt="chartSt" hidden></span>Fahrplan heute und morgen</h2></div>
       <div class="legend" id="sLegend"></div>
@@ -1393,7 +1414,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 26.12.26 12:55</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 28.12.26 21:15</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4814,7 +4835,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const pr=STEU.protokoll||[];
     $("sProt").innerHTML=pr.length?`<thead><tr><th>Zeit</th><th>Ausgang</th><th>Soll</th><th>Aktion</th><th>Grund</th></tr></thead><tbody>`+
       pr.map(r=>`<tr><td>${r[0]?fDay(r[0])+" "+fTime(r[0]):""}</td><td>${esc(r[2]||"")}</td><td>${esc(r[3]||"")}</td><td>${esc(r[5]||"")}</td><td>${esc(r[6]||(r[2]?"":r[1]||""))}</td></tr>`).join("")+"</tbody>":`<tbody><tr><td>Noch keine Einträge.</td></tr></tbody>`;
-    zeichneUeb(); zeichneBatt();
+    zeichneUeb(); zeichneBatt(); zeichneLms();
   }
 
   /* ---------- Boiler mit Überschuss (rechnet und schaltet im Google-Skript, Funktion ueberschuss_) ---------- */
@@ -5129,6 +5150,64 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   $("bstRegStd").addEventListener("click",()=>{const r=STEU.batt.regelnStd; if(!r) return;   // nur eintragen, gespeichert wird mit «Regeln speichern»
     [["bstRg0",r.grenzen[0]],["bstRg1",r.grenzen[1]],["bstRab1",r.abend],["bstRvoll",r.voll]].concat(...r.stufen.map((s,i)=>[["bstRn"+i,s[0]],["bstRx"+i,s[1]]])).forEach(([id,x])=>{$(id).value=x; $(id).dispatchEvent(new Event("input",{bubbles:true}))})});
   $("bstRegSpeichern").addEventListener("click",bstRegSpeichern);
+  /* ---------- Lastmanagement: Schwellen und Mindestlaufzeit am Fronius von Hand einstellen (Google SL21, stellt der K14 mit «Batterie Fronius» ein; Stephan 28.12.2026) ---------- */
+  const LMS_F=[["ein","Ein ab","W"],["aus","Aus unter","W"],["min","Mindestens","min"]], LMS_STUFE_W=2550;   // Boiler: je Stufe rund 2550 W (gemessen)
+  let lmsUhr=null;
+  const lmsId=(n,k)=>"lms"+n+k, lmsZahl=id=>{const t=$(id).value.trim(); return /^\d+$/.test(t)?+t:null};
+  /** Was gelten soll: Werte vom Fronius, darüber ein offener Auftrag. */
+  const lmsSoll=(b,n)=>b.p[n]?Object.assign({},b.p[n],b.a[n]?b.a[n].s:{}):null;
+  function lmsBauen(){
+    $("lmsZeilen").innerHTML=LMNAMEN.map((name,i)=>{const n=i+1; return `<div class="lmsz" role="group" aria-label="Last ${n} ${esc(name)}"><div class="lmsn"><b>${n} · ${esc(name)}</b><small id="lmsIst${n}"></small></div>`+
+      LMS_F.map(([k,t,e])=>`<label for="${lmsId(n,k)}"><span>${t}</span><span class="lmsf"><input id="${lmsId(n,k)}" type="number" inputmode="numeric" step="1" min="0" disabled><small>${e}</small></span></label>`).join("")+`</div>`}).join("");
+    document.querySelectorAll("#lmsZeilen input").forEach(i=>i.addEventListener("input",()=>zeichneLms()));
+  }
+  /** Geänderte Felder: { liste: [{n, ein?, aus?, min?}], leer } – leer = ein Feld ist keine ganze Zahl. */
+  function lmsGeaendert(b){
+    const liste=[]; let leer=false;
+    for(let n=1;n<=4;n++){ const s=lmsSoll(b,n); if(!s) continue; const x={n};
+      LMS_F.forEach(([k])=>{const i=$(lmsId(n,k)); if(!i.classList.contains("ungespeichert")) return; const v=lmsZahl(i.id); if(v===null) leer=true; x[k]=v});
+      if(Object.keys(x).length>1) liste.push(x); }
+    return {liste,leer};
+  }
+  function zeichneLms(){
+    const p=$("lmsPanel"), b=STEU&&STEU.lms; p.hidden=!b; if(!b) return;   // Google-Skript kennt die Funktion noch nicht
+    if(!$("lmsZeilen").children.length) lmsBauen();
+    const j=Date.now(), stumm=!b.skript||j-b.skript>10*6e4, offen=Object.keys(b.a), da=[1,2,3,4].filter(n=>b.p[n]);
+    for(let n=1;n<=4;n++){
+      const ist=b.p[n], s=lmsSoll(b,n), a=b.a[n];
+      LMS_F.forEach(([k])=>{const i=$(lmsId(n,k)), alt=i.dataset.gesp, neu=s?String(s[k]):"";
+        if(alt===undefined||i.value===alt||i.value===neu) i.value=neu;   // Eingaben nicht überschreiben
+        i.dataset.gesp=neu; i.classList.toggle("ungespeichert",i.value!==neu); i.disabled=!ist||!ist.netz||stumm});
+      $("lmsIst"+n).textContent=!ist?"noch nicht gelesen":!ist.netz?"Regel am Fronius nicht auf «Leistungsüberschuss»":a?`wird übertragen · am Fronius jetzt ${LMS_F.filter(([k])=>a.s[k]!==undefined).map(([k,t,e])=>`${t} ${ist[k]} ${e}`).join(", ")}`:"";
+    }
+    let zs,titel,text;
+    if(!b.skript){zs="aus";titel="Noch nicht eingerichtet";text="Auf dem Shelly K14 läuft noch die alte Fassung des Skripts «Batterie Fronius»."}
+    else if(stumm){zs="fehler";titel="K14 meldet sich nicht";text=`Das Skript «Batterie Fronius» schweigt seit ${fStempel(b.skript)}.`}
+    else if(b.fehler){zs="fehler";titel=offen.length?"Neuer Versuch":"Hat nicht geklappt";text=b.fehler+"."+(b.sperre?` Von selbst wieder ab ${fTime(b.sperre)}.`:"")}
+    else if(offen.length){zs="wartet";titel="Wird übertragen …";text=`Noch ${offen.length} ${offen.length===1?"Last":"Lasten"}. Dauert je Last 1 bis 2 Minuten.`}
+    else if(da.length<4){zs="wartet";titel="Liest am Fronius";text=`${da.length} von 4 Lasten gelesen. Pro Minute kommt eine dazu.`}
+    else{zs="ok";titel="Alles wie am Fronius";text=`Geprüft ${fStempel(Math.min(...da.map(n=>b.p[n].zeit)))}.`}
+    $("lmsZust").dataset.z=zs; $("lmsTitel").textContent=titel; $("lmsText").textContent=text;
+    const anz=lmsGeaendert(b).liste.length; $("lmsSpeichern").disabled=!anz||stumm; $("lmsVerwerfen").hidden=!anz;
+    const teil=x=>LMS_F.filter(([k])=>x.s[k]!==undefined).map(([k,t,e])=>`${t} ${x.v&&x.v[k]!==undefined?x.v[k]:"–"} → ${x.s[k]} ${e}`).join(", ");
+    $("lmsListe").innerHTML=b.liste.length?b.liste.slice().reverse().map(x=>`<li><span>${fStempel(x.t)}</span><span>${esc(LMNAMEN[x.n-1])}: ${teil(x)} · ${esc(x.q)}${x.ok?"":" · nicht geklappt"}</span></li>`).join(""):"<li><span>–</span><span>Noch nichts geändert.</span></li>";
+    clearTimeout(lmsUhr); lmsUhr=null;   // solange etwas übertragen oder erstmals gelesen wird: alle 10 s nachsehen
+    if((offen.length||da.length<4)&&!stumm&&!b.sperre&&reiter==="steuerung"&&!document.hidden) lmsUhr=setTimeout(()=>{if(steuerReiter()&&!thLaeuft) ladeSteuerung(true,true)},window.TB_BST_WARTE||10e3);
+  }
+  async function lmsEinstellen(){
+    const b=STEU&&STEU.lms; if(!b) return;
+    const {liste,leer}=lmsGeaendert(b), m=$("lmsMeld"), nein=t=>{m.hidden=false;m.textContent="⚠ "+t}, g=b.grenzen;
+    if(leer) return nein("Bitte überall ganze Zahlen eingeben.");
+    for(const x of liste){ const name=LMNAMEN[x.n-1];
+      for(const [k,t,e] of LMS_F) if(x[k]!==undefined&&(x[k]<g[k][0]||x[k]>g[k][1])) return nein(`${name}: «${t}» ${g[k][0]} bis ${g[k][1]} ${e}.`);
+      const s=Object.assign({},lmsSoll(b,x.n),x); if(s.aus>=s.ein) return nein(`${name}: «Aus unter» muss tiefer sein als «Ein ab».`); }
+    m.hidden=true;
+    const tief=liste.filter(x=>x.n<=2&&x.ein!==undefined&&x.ein<LMS_STUFE_W);
+    if(tief.length&&!await bstFragen("Schwelle tiefer als der Boiler braucht",`Eine Boilerstufe braucht rund ${LMS_STUFE_W} W. Schaltet sie schon ab ${tief.map(x=>x.ein+" W").join(" und ")} ein, kommt der Rest aus der Batterie oder dem Netz, und der Boiler schaltet öfter ein und aus.`,[[true,"Trotzdem einstellen",""]])) return;
+    if(await knopfSenden($("lmsSpeichern"),"Wird gespeichert",{aktion:"lastmanagement",lms:liste},"Gespeichert, wird am Fronius eingestellt.","lmsMeld",UI_L)) zeichneLms();
+  }
+  $("lmsSpeichern").addEventListener("click",lmsEinstellen);
+  $("lmsVerwerfen").addEventListener("click",()=>{document.querySelectorAll("#lmsZeilen input").forEach(i=>{i.value=i.dataset.gesp}); $("lmsMeld").hidden=true; zeichneLms()});
   /* ---------- Raumthermostat (rechnet und schaltet im Google-Skript, steuern_) ---------- */
   const TH_SOLL=[["sollTag","Komfort"],["sollNacht","Abgesenkt"],["sollAus","Auswärts"]];
   let thEdit=null, thLaeuft=false;
@@ -5742,7 +5821,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     zeig(jetzt);
   }
   // Änderungen senden (Zugriffsschlüssel + PIN, wie beim Schalten)
-  const UI_S={box:"sPinBox",pin:"sPin",merk:"sMerk",msg:"sMeldung"}, UI_U={box:"uePinBox",pin:"uePin",merk:"ueMerk",msg:"ueMeldung"}, UI_T={box:"tPinBox",pin:"tPin",merk:"tMerk",msg:"tMeldung"}, UI_B={box:"bstPinBox",pin:"bstPin",merk:"bstMerk",msg:"bstMeldung"}, UI_G={box:"gPinBox",pin:"gPin",merk:"gMerk",msg:"gMeldung"};
+  const UI_S={box:"sPinBox",pin:"sPin",merk:"sMerk",msg:"sMeldung"}, UI_U={box:"uePinBox",pin:"uePin",merk:"ueMerk",msg:"ueMeldung"}, UI_T={box:"tPinBox",pin:"tPin",merk:"tMerk",msg:"tMeldung"}, UI_B={box:"bstPinBox",pin:"bstPin",merk:"bstMerk",msg:"bstMeldung"}, UI_L={box:"lmsPinBox",pin:"lmsPin",merk:"lmsMerk",msg:"lmsMeldung"}, UI_G={box:"gPinBox",pin:"gPin",merk:"gMerk",msg:"gMeldung"};
   const STEU_WARTE=()=>window.TB_STEU_WARTE||30e3;   // ms; TB_STEU_WARTE nur für die Prüfungen
   async function steuerSenden(daten,ok,pin,merken,ui){
     ui=ui||UI_S; pin=pin||pinGemerkt();
@@ -5784,7 +5863,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       $(ui.msg).textContent=(j&&j.error)||"Fehler";
     }
   }
-  [UI_S,UI_U,UI_T,UI_G,UI_B].forEach(ui=>{
+  [UI_S,UI_U,UI_T,UI_G,UI_B,UI_L].forEach(ui=>{
     $(ui.box).addEventListener("submit",async ev=>{ev.preventDefault();const pin=$(ui.pin).value.trim();if(!pin||!steuWartet)return;
       const mm=$(meldAktiv), thm=!mm.hidden&&ui===uiAktiv; if(thm) mm.innerHTML=`<i class="spin" aria-hidden="true"></i>wird ausgeführt …`;
       await steuerSenden(steuWartet.daten,steuWartet.ok,pin,$(ui.merk).checked,ui);
