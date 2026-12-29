@@ -1414,7 +1414,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 29.12.26 10:50</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 29.12.26 10:58</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4981,7 +4981,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   /** Übersicht: Striche für Min, Max (gilt am Fronius) und Soll (Wunsch, nur wenn er abweicht) im Balken. */
   function bstBalkenZeigen(b){
     const el=$("bGrenzen"); if(!el) return; el.hidden=!b; if(!b){el.innerHTML="";return}
-    const sm=b.smin!==b.min, sx=b.smax!==b.max, zeile=(w,n,k)=>bstPlaetze(w,2.8,5.8).map((c,i)=>`<span class="${k[i]}" style="left:${c}">${n[i]} ${w[i]} %</span>`).join("");
+    const sm=b.smin!==b.min, sx=b.smax!==b.max, zeile=(w,n,k)=>bstPlaetze(w,3.1,6.3).map((c,i)=>`<span class="${k[i]}" style="left:${c}">${n[i]} ${w[i]} %</span>`).join("");
     el.innerHTML=`<i class="min" style="left:min(${b.min}%,100% - 8px)"></i><i style="left:calc(${b.max}% - 3px)"></i>`+(sm?`<i class="s" style="left:min(${b.smin}%,100% - 2px)"></i>`:"")+(sx?`<i class="s" style="left:calc(${b.smax}% - 2px)"></i>`:"")+
       zeile([b.min,b.max],["Min","Max"],["min",""])+zeile([sm&&b.smin,sx&&b.smax].filter(v=>v!==false),["Soll","Soll"],["s","s"]);
     el.classList.toggle("zwei",sm||sx);
@@ -5049,7 +5049,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const so=$("bstSoc"); so.hidden=soc===null; if(soc!==null){const n=Math.round(soc*10); so.innerHTML=`${Math.floor(n/10)}<small>.${n%10}</small><small>%</small>`}
     $("bstBalken").innerHTML=(soc!==null?`<span class="soc" style="width:${Math.max(0,Math.min(100,soc))}%"></span>`:"")+
       (ist?`<span class="m min" style="left:min(${ist.min}%,100% - 8px)"></span><span class="m" style="left:calc(${ist.max}% - 3px)"></span>`:"")+(vor?`<span class="m vor" style="left:min(${z.min}%,100% - 2px)"></span>`:"")+
-      (ist?bstPlaetze(vor?[ist.min,z.min,ist.max]:[ist.min,ist.max],2.1,4.6).map((c,i,l)=>{const m=i&&i<l.length-1; return `<span class="t${m?" vor":i?"":" min"}" style="left:${c}">${m?"Ziel "+z.min:i?"Max "+ist.max:"Min "+ist.min}</span>`}).join(""):"");
+      (ist?bstPlaetze(vor?[ist.min,z.min,ist.max]:[ist.min,ist.max],ist.max===100?2.5:2.1,5.1).map((c,i,l)=>{const m=i&&i<l.length-1; return `<span class="t${m?" vor":i?"":" min"}" style="left:${c}">${m?"Ziel "+z.min:i?"Max "+ist.max:"Min "+ist.min}</span>`}).join(""):"");
     $("bstBalken").setAttribute("aria-label",`Ladestand ${soc!==null?dez(soc)+" %":"unbekannt"}`+(ist?`, Minimum ${ist.min} %, Maximum ${ist.max} %`:"")+(vor?`, vorgemerkt Minimum ${z.min} %`:""));
     // Zustand
     const a=b.auftrag, geprueft=ist?` Geprüft ${fStempel(ist.zeit)}.`:"", steht=ist?`Am Fronius gilt Min ${ist.min} %, Max ${ist.max} %.`:"";
