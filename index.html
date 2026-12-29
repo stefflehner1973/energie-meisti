@@ -193,7 +193,7 @@ button.ghost{background:transparent;color:var(--accent)}
 .bstbalken{position:relative;flex:1;min-width:0;height:16px;border-radius:4px;background:color-mix(in srgb,var(--muted) 16%,transparent)}
 .bstbalken .soc{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--c-batt)}
 .bstbalken .m{position:absolute;top:-4px;height:24px;border-left:3px solid var(--c-bezug);box-shadow:0 0 0 1.5px var(--panel)} .bstbalken .m.vor{border-left:2px dashed var(--warm-t);box-shadow:none}
-.bstbalken .t{position:absolute;top:21px;font-size:.8rem;font-weight:600;color:var(--c-bezug);transform:translateX(-50%);white-space:nowrap} .bstbalken .t.vor{color:var(--warm-t)}
+.bstbalken .t{position:absolute;top:21px;font-size:.8rem;font-weight:600;color:var(--c-bezug);transform:translateX(-50%);white-space:nowrap} .bstbalken .m.min{border-color:var(--cold-t)} .bstbalken .t.min{color:var(--cold-t)} .bstbalken .t.vor{color:var(--warm-t)}
 .bstfelder{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 32px;margin:14px 0 12px} .bstfelder label{display:block;font-weight:600;font-size:.95rem;line-height:20px} .bstfelder small{color:var(--muted);font-size:.8rem}
 /* Höhe 40 px (Stephan 23.12.2026, Variante B: «Einstellen» neben den Feldern), am Handy 44 px und Knopf darunter */
 .bstf{display:flex;align-items:center;gap:7px;margin:5px 0 3px} .bstf button{width:40px;height:40px;padding:0;font-size:1.25rem;line-height:1} #bstPanel .bstf input{width:84px;padding:0 20px 0 0;font-family:inherit;font-variant-numeric:tabular-nums;height:40px;min-height:0;font-size:1.25rem;font-weight:600;text-align:center;appearance:textfield;-moz-appearance:textfield} .bstf input::-webkit-inner-spin-button,.bstf input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0} .bstf span{color:var(--muted)}
@@ -201,7 +201,7 @@ button.ghost{background:transparent;color:var(--accent)}
 .bstein{position:relative;display:inline-flex;font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums} .bstein>span{position:absolute;left:calc(50% - 6px + var(--n,2)*.5ch);top:0;bottom:0;display:flex;align-items:center;pointer-events:none} .bstein small{font-size:.95rem;font-weight:400;padding-top:2px}
 .bstgross{height:40px;padding:0 22px;margin-top:25px}
 @media (max-width:640px){.bstf button{width:44px;height:44px} #bstPanel .bstf input{height:44px} .bstgross{flex:1 0 100%;height:44px;margin-top:0}}
-.battw{flex:1;min-width:0} .bgr{position:relative;height:20px} .bgr i{position:absolute;top:-32px;height:36px;border-left:3px solid var(--c-bezug);box-shadow:0 0 0 1.5px var(--panel)} .bgr i.s{border-left:2px dashed var(--warm-t);box-shadow:none} .bgr span{position:absolute;top:6px;line-height:15px;font-size:.82rem;font-weight:600;color:var(--c-bezug);white-space:nowrap} .bgr.zwei{height:39px} .bgr span.s{top:23px;color:var(--warm-t)}   /* Min/Max rot mit hellem Rand (Stephan 24.12.2026) */
+.battw{flex:1;min-width:0} .bgr{position:relative;height:20px} .bgr i{position:absolute;top:-32px;height:36px;border-left:3px solid var(--c-bezug);box-shadow:0 0 0 1.5px var(--panel)} .bgr i.s{border-left:2px dashed var(--warm-t);box-shadow:none} .bgr span{position:absolute;top:6px;transform:translateX(-50%);line-height:15px;font-size:.82rem;font-weight:600;color:var(--c-bezug);white-space:nowrap} .bgr i.min{border-color:var(--cold-t)} .bgr span.min{color:var(--cold-t)} .bgr.zwei{height:39px} .bgr span.s{top:23px;color:var(--warm-t)}   /* Max rot, Min blau (Stephan 29.12.2026), mit hellem Rand */
 /* Regeln der Automatik zum Ausklappen (Stephan 24.12.2026, Vorschlag A) */
 .bstauto{border:1px solid var(--line);border-radius:10px;margin-top:12px} .bstauto>summary{width:auto;flex-wrap:nowrap;border:0;border-radius:10px;padding:10px 12px;gap:10px} .bstauto>summary small{display:block;font-weight:400;font-size:.84rem;color:var(--muted)}
 .bstauto>summary b{font-size:.95rem;font-weight:600} .bstauto>div,.bstauto>p{margin:0 12px 12px} .bstauto[open]>summary{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
@@ -1121,7 +1121,7 @@ button.bsperrknopf:disabled{opacity:.5}
       <div class="bstzeile"><div class="bstsoc" id="bstSoc" aria-hidden="true" hidden></div><div class="bstbalken" id="bstBalken" role="img" aria-label="Ladestand der Batterie"></div></div>
       <div class="uezust" id="bstZust" data-z="aus" aria-live="polite"><div class="z1"><i aria-hidden="true"></i><b id="bstTitel">–</b></div><span id="bstText"></span></div>
       <div class="bstfelder">
-        <div><label for="bstMin">Minimum</label><div class="bstf"><button type="button" class="ghost" data-bst="bstMin" data-d="-1" aria-label="Minimum 1 % weniger">−</button><span class="bstein"><input id="bstMin" type="number" min="5" max="95" step="1" inputmode="numeric"><span aria-hidden="true"><small>%</small></span></span><button type="button" class="ghost" data-bst="bstMin" data-d="1" aria-label="Minimum 1 % mehr">+</button></div><small id="bstMinIst"></small></div>
+        <div><label for="bstMin">Minimum</label><div class="bstf"><button type="button" class="ghost" data-bst="bstMin" data-d="-1" aria-label="Minimum 1 % weniger">−</button><span class="bstein"><input id="bstMin" type="number" min="5" max="100" step="1" inputmode="numeric"><span aria-hidden="true"><small>%</small></span></span><button type="button" class="ghost" data-bst="bstMin" data-d="1" aria-label="Minimum 1 % mehr">+</button></div><small id="bstMinIst"></small></div>
         <div><label for="bstMax">Maximum</label><div class="bstf"><button type="button" class="ghost" data-bst="bstMax" data-d="-1" aria-label="Maximum 1 % weniger">−</button><span class="bstein"><input id="bstMax" type="number" min="10" max="100" step="1" inputmode="numeric"><span aria-hidden="true"><small>%</small></span></span><button type="button" class="ghost" data-bst="bstMax" data-d="1" aria-label="Maximum 1 % mehr">+</button></div><small id="bstMaxIst"></small></div>
         <button type="button" class="bstgross" id="bstSpeichern" disabled>Einstellen</button>
       </div>
@@ -1414,7 +1414,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 28.12.26 21:15</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 29.12.26 10:50</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4617,6 +4617,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const i=Math.floor((t-P.t0)/P.schritt); if(i<0||i>=P.sz.length) return {art:"alltag"};
     return {art:P.arten[P.sz[i]],mod:P.mod[i]};
   }
+  const bstMaxAb=min=>Math.min(100,min+5);   // kleinstes erlaubtes Max: 5 % über Min, höchstens 100 % (wie Google battMaxAb_)
   // Simulation ab jetzt bis Ende morgen in 15-Minuten-Schritten
   function battSim(soc){
     if(!prog||!prog.stunden||soc==null) return null;
@@ -4645,7 +4646,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     let tb=aktLetzt&&aktLetzt.temp&&typeof aktLetzt.temp.t==="number"?aktLetzt.temp.t:null;
     const gesperrt=!!(aktLetzt&&aktLetzt.k14&&aktLetzt.k14.a&&aktLetzt.k14.a[0]===1);
     // Grenzen: Min/Max am Fronius mit Soll (aktLetzt.bst), sonst die Reserve aus den Messwerten (Google lastmodell batt.reserve) und 100 %
-    const B=aktLetzt&&aktLetzt.bst||null, sollMin=B?B.smin:0; let gMin=B?Math.min(B.min,B.smin):(LM&&LM.batt&&LM.batt.reserve)||0, gMax=B?Math.max(B.smax,gMin+5):100;
+    const B=aktLetzt&&aktLetzt.bst||null, sollMin=B?B.smin:0; let gMin=B?Math.min(B.min,B.smin):(LM&&LM.batt&&LM.batt.reserve)||0, gMax=B?Math.max(B.smax,bstMaxAb(gMin)):100;
     const grenzen=[[t0,gMin,gMax]];
     let e=soc/100*cap; const pts=[[t0,soc,0,0,tb]];
     for(let t=t0;t<ende;t+=schritt){
@@ -4659,8 +4660,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       const rest=ueber>0?ueber*dt/1000-(neu-e):0;
       if(rest>0&&!gesperrt&&tb!=null&&tb<75){const kw=Math.min(rest/dt,pmax/1000); tb+=kw*dt/BOILER_KWH_PRO_K}
       // Soll höher als Min: Min wächst mit der Sonne mit, 1 bis 2 % unter dem Ladestand, in Schritten ab 2 % (Google battEntscheiden_)
-      if(sollMin>gMin){const bis=Math.floor(neu/cap*100+1e-9)-1, m=bis>=sollMin?sollMin:laden>50&&bis>=gMin+2?bis:gMin;
-        if(m!==gMin){gMin=m; gMax=Math.max(B.smax,m+5); grenzen.push([t+schritt,gMin,gMax])}}
+      if(sollMin>gMin){const bp=neu/cap*100+1e-9, bis=bp>=100?100:Math.floor(bp)-1, m=bis>=sollMin?sollMin:laden>50&&bis>=gMin+2?bis:gMin;
+        if(m!==gMin){gMin=m; gMax=Math.max(B.smax,bstMaxAb(m)); grenzen.push([t+schritt,gMin,gMax])}}
       e=neu; d.teile.grund+=g*dt/1000; d.teile.wp+=w*dt/1000;
       pts.push([t+schritt,e/cap*100,Math.round(last),Math.round(pv(tm)),tb==null?null:Math.round(tb*10)/10]);
     }
@@ -4696,7 +4697,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     g+=bstPrognose(X,Y,t0,sim,W-Rb);
     if(sim) g+=`<path class="lp" data-hl="sim" d="${pfad(sim.pts)}" fill="none" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 4"/>`;
     const xn=X(Date.now()).toFixed(1);
-    g+=`<line x1="${xn}" x2="${xn}" y1="${Tb}" y2="${H-Bb}" stroke="var(--fg)" stroke-width="1.5"/><text x="${(+xn+3).toFixed(1)}" y="${Tb+10}" font-size="10" fill="var(--fg)" font-family="IBM Plex Sans, sans-serif">jetzt</text>`;
+    // «jetzt» dort, wo keine Min/Max/Soll-Linie durch das Wort geht
+    const bg=aktLetzt&&aktLetzt.bst, bl=bg?[bg.min,bg.max,bg.smin,bg.smax].map(v=>Y(v)):[], jy=[10,26,42,58,74].map(d=>Tb+d).find(y=>!bl.some(v=>v>y-10&&v<y+3))||Tb+10;
+    g+=`<line x1="${xn}" x2="${xn}" y1="${Tb}" y2="${H-Bb}" stroke="var(--fg)" stroke-width="1.5"/><text x="${(+xn+3).toFixed(1)}" y="${jy}" font-size="10" fill="var(--fg)" font-family="IBM Plex Sans, sans-serif">jetzt</text>`;
     if(soc!=null){const yv=Y(soc), oben=soc<85;
       g+=`<circle cx="${xn}" cy="${yv.toFixed(1)}" r="5.5" fill="var(--ok)" stroke="var(--panel)" stroke-width="2"/>`+
         `<text x="${(+xn+9).toFixed(1)}" y="${(oben?yv-9:yv+19).toFixed(1)}" font-size="13" font-weight="600" fill="var(--fg)" font-family="IBM Plex Sans, sans-serif" paint-order="stroke" stroke="var(--panel)" stroke-width="3">${Math.round(soc)} %</text>`}
@@ -4961,13 +4964,26 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   let bstEdit=false, bstUhr=null;
   const bstSoc=()=>{const f=aktLetzt&&aktLetzt.fronius; return f&&f.zeit&&Date.now()-f.zeit<10*6e4&&typeof f.soc==="number"?f.soc:null};
   const bstZahl=id=>{const v=parseInt($(id).value,10); return isFinite(v)?v:null};
+  /** Beschriftungen unter einem Balken nebeneinander (Stephan 29.12.2026, Variante A): je Wert die Mitte als CSS, von links nach rechts; wird es eng, rücken sie zur Seite. */
+  function bstPlaetze(werte,halb,abst){
+    const c=[]; for(let i=werte.length-1;i>=0;i--) c[i]=`max(${halb+i*abst}em,min(${werte[i]}%,${i===werte.length-1?`100% - ${halb}em`:`${c[i+1]} - ${abst}em`}))`;
+    return c;
+  }
+  /** Beschriftungen an den Linien im Diagramm, l = [[Wert, Name, Farbe], …]: Liegen Linien zu nahe beieinander, stehen sie nebeneinander in einer Zeile. Gibt [{y, svg}]. */
+  function bstTexte(Y,l){
+    const oben=(v,n)=>n==="Soll"||(n==="Min"?v<8:v<=90);
+    let g=l.map((q,i)=>({i,hoch:q[0],tief:q[0],oben:oben(q[0],q[1]),l:[q]})).sort((a,b)=>b.hoch-a.hoch||b.i-a.i);
+    for(let k=0;k<g.length-1;){const a=g[k], b=g[k+1], n=(a.oben?0:1)+(b.oben?1:0);   // so viele Texte stehen zwischen den beiden Linien
+      if(!n||Y(b.hoch)-Y(a.tief)>=4+15*n){k++;continue}
+      g.splice(k,2,{i:Math.min(a.i,b.i),hoch:a.hoch,tief:b.tief,oben:b.tief<12,l:b.l.concat(a.l)}); k=0}
+    return g.sort((a,b)=>a.i-b.i).map(q=>({y:q.oben?Y(q.hoch)-6:Y(q.tief)+15,svg:q.l.map(([v,n,f])=>`<tspan fill="${f}">${n} ${v} %</tspan>`).join(" · ")}));
+  }
   /** Übersicht: Striche für Min, Max (gilt am Fronius) und Soll (Wunsch, nur wenn er abweicht) im Balken. */
   function bstBalkenZeigen(b){
     const el=$("bGrenzen"); if(!el) return; el.hidden=!b; if(!b){el.innerHTML="";return}
-    const sm=b.smin!==b.min, sx=b.smax!==b.max;
-    el.innerHTML=`<i style="left:${b.min}%"></i><i style="left:calc(${b.max}% - 3px)"></i>`+(sm?`<i class="s" style="left:${b.smin}%"></i>`:"")+(sx?`<i class="s" style="left:calc(${b.smax}% - 2px)"></i>`:"")+
-      `<span style="left:clamp(0px,calc(${b.min}% - 26px),calc(100% - 120px))">Min ${b.min} %</span><span style="right:clamp(0px,calc(${100-b.max}% - 26px),calc(100% - 120px))">Max ${b.max} %</span>`+
-      (sm?`<span class="s" style="left:clamp(0px,calc(${b.smin}% - 26px),calc(100% - 120px))">Soll ${b.smin} %</span>`:"")+(sx?`<span class="s" style="right:clamp(0px,calc(${100-b.smax}% - 26px),calc(100% - 120px))">Soll ${b.smax} %</span>`:"");
+    const sm=b.smin!==b.min, sx=b.smax!==b.max, zeile=(w,n,k)=>bstPlaetze(w,2.8,5.8).map((c,i)=>`<span class="${k[i]}" style="left:${c}">${n[i]} ${w[i]} %</span>`).join("");
+    el.innerHTML=`<i class="min" style="left:min(${b.min}%,100% - 8px)"></i><i style="left:calc(${b.max}% - 3px)"></i>`+(sm?`<i class="s" style="left:min(${b.smin}%,100% - 2px)"></i>`:"")+(sx?`<i class="s" style="left:calc(${b.smax}% - 2px)"></i>`:"")+
+      zeile([b.min,b.max],["Min","Max"],["min",""])+zeile([sm&&b.smin,sx&&b.smax].filter(v=>v!==false),["Soll","Soll"],["s","s"]);
     el.classList.toggle("zwei",sm||sx);
     el.title=`Minimum ${b.min} %, Maximum ${b.max} % am Fronius`+(sm||sx?`; eingestellt: Min ${b.smin} %, Max ${b.smax} %`:"");
   }
@@ -4977,19 +4993,19 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(a){const v=l[l.length-1]; if(!v||v[1]!==a.min||v[2]!==a.max||v[3]!==a.smin||v[4]!==a.smax) l.push([Math.max(v?v[0]:0,a.zeit),a.min,a.max,a.smin,a.smax])}
     return l;
   }
-  /** Linien im Ladestand-Verlauf (Stephan 23.12.2026, Variante A): Min/Max als Treppe (rot seit 24.12.2026), Soll orange gestrichelt, solange es abweicht. Vor der ersten Aufzeichnung nichts. */
+  /** Linien im Ladestand-Verlauf (Stephan 23.12.2026, Variante A): Min/Max als Treppe (Max rot, Min blau, Stephan 29.12.2026), Soll orange gestrichelt, solange es abweicht. Vor der ersten Aufzeichnung nichts. */
   function bstLinien(X,Y,t0,t1,W){
     const l=bstReihe(), ende=Math.min(t1,Date.now()); if(!l.length||ende<=t0) return "";
     const st=l.map((r,i)=>({a:Math.max(t0,r[0]),e:Math.min(ende,i+1<l.length?l[i+1][0]:ende),r})).filter(s=>s.e>s.a); if(!st.length) return "";
     const y=v=>Y(v).toFixed(1), x=t=>X(t).toFixed(1), treppe=k=>"M"+st.map(s=>`${x(s.a)},${y(s.r[k])}L${x(s.e)},${y(s.r[k])}`).join("L");
     let soll=""; [[3,1],[4,2]].forEach(([s,k])=>st.forEach(q=>{if(q.r[s]!=null&&q.r[s]!==q.r[k]) soll+=`M${x(q.a)},${y(q.r[s])}L${x(q.e)},${y(q.r[s])}`}));
-    const r=st[st.length-1].r, xe=X(ende), rechts=xe>W/2, txt=(v,s,dy,f)=>`<text x="${(rechts?xe-8:xe+8).toFixed(1)}" y="${(Y(v)+dy).toFixed(1)}" text-anchor="${rechts?"end":"start"}" font-size="11" font-weight="600" fill="${f}" font-family="IBM Plex Sans, sans-serif">${s}</text>`;
-    return `<g class="bstlin"><path d="${treppe(1)}" fill="none" stroke="var(--c-bezug)" stroke-width="1.6"/><path d="${treppe(2)}" fill="none" stroke="var(--c-bezug)" stroke-width="1.6"/>`+(soll?`<path class="soll" d="${soll}" fill="none" stroke="var(--warm-t)" stroke-width="1.8" stroke-dasharray="5 4"/>`:"")+
-      txt(r[1],`Min ${r[1]} %`,16,"var(--c-bezug)")+txt(r[2],`Max ${r[2]} %`,r[2]>90?14:-6,"var(--c-bezug)")+(r[3]!=null&&r[3]!==r[1]?txt(r[3],`Soll ${r[3]} %`,-8,"var(--warm-t)"):"")+`</g>`;
+    const r=st[st.length-1].r, xe=X(ende), rechts=xe>W/2, txt=q=>`<text x="${(rechts?xe-8:xe+8).toFixed(1)}" y="${q.y.toFixed(1)}" text-anchor="${rechts?"end":"start"}" font-size="11" font-weight="600" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">${q.svg}</text>`;
+    return `<g class="bstlin"><path d="${treppe(1)}" fill="none" stroke="var(--cold-t)" stroke-width="1.6"/><path d="${treppe(2)}" fill="none" stroke="var(--c-bezug)" stroke-width="1.6"/>`+(soll?`<path class="soll" d="${soll}" fill="none" stroke="var(--warm-t)" stroke-width="1.8" stroke-dasharray="5 4"/>`:"")+
+      bstTexte(Y,[[r[1],"Min","var(--cold-t)"],[r[2],"Max","var(--c-bezug)"]].concat(r[3]!=null&&r[3]!==r[1]?[[r[3],"Soll","var(--warm-t)"]]:[])).map(txt).join("")+`</g>`;
   }
   /** Text beim Darüberfahren: « · Min 28 % (Soll 30 %) · Max 100 %» */
   function bstTextBei(t){const l=bstReihe(); let r=null; for(const q of l){if(q[0]>t)break; r=q} return r?` · Min ${r[1]} %${r[3]!=null&&r[3]!==r[1]?` (Soll ${r[3]} %)`:""} · Max ${r[2]} %`:""}
-  /* Batterie-Prognose heute/morgen (Stephan 24.12.2026): Min/Max rot, bis jetzt der wirkliche Verlauf, danach wie gerechnet; Soll orange gestrichelt, solange es abweicht. */
+  /* Batterie-Prognose heute/morgen (Stephan 24.12.2026): Min blau, Max rot, bis jetzt der wirkliche Verlauf, danach wie gerechnet; Soll orange gestrichelt, solange es abweicht. */
   let bstTag=null;   // Verlauf von heute, gemerkt: beim Zoomen im Verlauf sind nur noch andere Tage geladen
   function bstHeute(t0){
     const r=(ROH&&ROH.bst&&ROH.bst.rows)||[]; if(r.length&&(r[0][0]<=t0||!bstTag||bstTag.t0!==t0)) bstTag={t0,rows:r.slice()};
@@ -5006,16 +5022,16 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   }
   function bstPrognose(X,Y,t0,sim,xr){
     const st=bstStuecke(t0,sim); if(!st.length) return "";
-    const y=v=>Y(v).toFixed(1), x=t=>X(t).toFixed(1), rot="var(--c-bezug)", or="var(--warm-t)";
-    const treppe=(k,neu)=>{const l=st.filter(s=>!!s.neu===neu); return l.length?`<path d="M${l.map(s=>`${x(s.a)},${y(s[k])}L${x(s.e)},${y(s[k])}`).join("L")}" fill="none" stroke="${rot}" stroke-width="1.6"${neu?' opacity=".65"':""}/>`:""};
+    const y=v=>Y(v).toFixed(1), x=t=>X(t).toFixed(1), rot="var(--c-bezug)", blau="var(--cold-t)", or="var(--warm-t)";
+    const treppe=(k,neu)=>{const l=st.filter(s=>!!s.neu===neu); return l.length?`<path d="M${l.map(s=>`${x(s.a)},${y(s[k])}L${x(s.e)},${y(s[k])}`).join("L")}" fill="none" stroke="${k==="min"?blau:rot}" stroke-width="1.6"${neu?' opacity=".65"':""}/>`:""};
     const soll=[["smin","min"],["smax","max"]].map(([s,k])=>st.filter(q=>q[s]!=null&&q[s]!==q[k]&&!(q.neu&&k==="max")).map(q=>`M${x(q.a)},${y(q[s])}L${x(q.e)},${y(q[s])}`).join("")).join("");
-    const r=st[st.length-1], txt=(v,s,dy,f)=>`<text x="${(xr-3).toFixed(1)}" y="${(Y(v)+dy).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="${f}" font-family="IBM Plex Sans, sans-serif" paint-order="stroke" stroke="var(--panel)" stroke-width="3">${s}</text>`;
+    const r=st[st.length-1], txt=q=>`<text x="${(xr-3).toFixed(1)}" y="${q.y.toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif" paint-order="stroke" stroke="var(--panel)" stroke-width="3">${q.svg}</text>`;
     return `<g class="bstlin">${treppe("min",false)}${treppe("max",false)}${treppe("min",true)}${treppe("max",true)}`+(soll?`<path class="soll" d="${soll}" fill="none" stroke="${or}" stroke-width="1.8" stroke-dasharray="5 4"/>`:"")+
-      txt(r.min,`Min ${r.min} %`,r.min<8?-6:15,rot)+txt(r.max,`Max ${r.max} %`,r.max>90?14:-6,rot)+(r.smin!=null&&r.smin>r.min?txt(r.smin,`Soll ${r.smin} %`,-6,or):"")+`</g>`;
+      bstTexte(Y,[[r.min,"Min",blau],[r.max,"Max",rot]].concat(r.smin!=null&&r.smin>r.min?[[r.smin,"Soll",or]]:[])).map(txt).join("")+`</g>`;
   }
   function bstLegende(sim){
     const st=bstStuecke(mitternacht(Date.now()),sim), i=s=>`<i style="width:18px;border-top:2px ${s};display:inline-block"></i>`; if(!st.length) return "";
-    return `<span>${i("solid var(--c-bezug)")}Min / Max</span>`+(st.some(s=>s.smin!=null&&s.smin!==s.min||s.smax!=null&&s.smax!==s.max)?`<span>${i("dashed var(--warm-t)")}Soll</span>`:"");
+    return `<span>${i("solid var(--cold-t)")}Min</span><span>${i("solid var(--c-bezug)")}Max</span>`+(st.some(s=>s.smin!=null&&s.smin!==s.min||s.smax!=null&&s.smax!==s.max)?`<span>${i("dashed var(--warm-t)")}Soll</span>`:"");
   }
   function bstPrognoseText(t,sim){
     const s=bstStuecke(mitternacht(Date.now()),sim).filter(q=>q.a<=t).pop();
@@ -5032,8 +5048,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const vor=ist&&z&&z.min>ist.min;
     const so=$("bstSoc"); so.hidden=soc===null; if(soc!==null){const n=Math.round(soc*10); so.innerHTML=`${Math.floor(n/10)}<small>.${n%10}</small><small>%</small>`}
     $("bstBalken").innerHTML=(soc!==null?`<span class="soc" style="width:${Math.max(0,Math.min(100,soc))}%"></span>`:"")+
-      (ist?`<span class="m" style="left:${ist.min}%"></span><span class="m" style="left:calc(${ist.max}% - 3px)"></span>`:"")+(vor?`<span class="m vor" style="left:${z.min}%"></span>`:"")+
-      (ist?`<span class="t" style="left:max(${ist.min}%,22px)">Min ${ist.min}</span><span class="t" style="left:min(${ist.max}%,100% - 26px)">Max ${ist.max}</span>`:"")+(vor&&z.min-ist.min>=12?`<span class="t vor" style="left:${z.min}%">Ziel ${z.min}</span>`:"");
+      (ist?`<span class="m min" style="left:min(${ist.min}%,100% - 8px)"></span><span class="m" style="left:calc(${ist.max}% - 3px)"></span>`:"")+(vor?`<span class="m vor" style="left:min(${z.min}%,100% - 2px)"></span>`:"")+
+      (ist?bstPlaetze(vor?[ist.min,z.min,ist.max]:[ist.min,ist.max],2.1,4.6).map((c,i,l)=>{const m=i&&i<l.length-1; return `<span class="t${m?" vor":i?"":" min"}" style="left:${c}">${m?"Ziel "+z.min:i?"Max "+ist.max:"Min "+ist.min}</span>`}).join(""):"");
     $("bstBalken").setAttribute("aria-label",`Ladestand ${soc!==null?dez(soc)+" %":"unbekannt"}`+(ist?`, Minimum ${ist.min} %, Maximum ${ist.max} %`:"")+(vor?`, vorgemerkt Minimum ${z.min} %`:""));
     // Zustand
     const a=b.auftrag, geprueft=ist?` Geprüft ${fStempel(ist.zeit)}.`:"", steht=ist?`Am Fronius gilt Min ${ist.min} %, Max ${ist.max} %.`:"";
@@ -5118,7 +5134,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   async function bstEinstellen(){
     const b=STEU&&STEU.batt; if(!b||!b.ist) return;
     const min=bstZahl("bstMin"), max=bstZahl("bstMax"), m=$("bstMeld"), nein=t=>{m.hidden=false;m.textContent="⚠ "+t};
-    if(min===null||max===null||min<b.handMin||max>100||max<min+5){nein(`Min ab ${b.handMin} %, Max bis 100 % und mindestens 5 % über Min.`);return}
+    if(min===null||max===null||min<b.handMin||min>100||max>100||max<bstMaxAb(min)){nein(`Min ab ${b.handMin} %, Max bis 100 % und mindestens 5 % über Min (ab Min 95 %: Max 100 %).`);return}
     m.hidden=true; const batt={min,max}, minNeu=!b.ziel||min!==b.ziel.min;   // nur Max geändert: keine Rückfragen zum Minimum (Stephan 23.12.2026)
     if(!minNeu){batt.netz=!!b.netz; if(min<b.warnMin) batt.tief=true}
     if(minNeu&&min<b.warnMin){
