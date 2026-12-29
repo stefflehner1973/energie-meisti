@@ -1056,27 +1056,6 @@ button.bsperrknopf:disabled{opacity:.5}
   </div>
 
   <div id="tabSteuer" role="tabpanel" aria-labelledby="tabBtnSteuer" class="tabpanel" hidden>
-    <section class="panel">
-      <details class="zone" id="zSteuer">
-      <summary><i class="zp" aria-hidden="true"></i><span class="zt"><h2 style="margin:0">Steuerung <span class="busy" id="sBusy" hidden><i class="spin" aria-hidden="true"></i>lädt …</span></h2><span class="zkurz"><b></b><small></small></span></span><span class="zchip"></span></summary>
-      <div class="smodus">
-        <span class="slabel">Modus</span>
-        <div class="ssel" role="group" aria-label="Modus der Steuerung">
-          <button type="button" data-m="aus" aria-pressed="false">Aus</button>
-          <button type="button" data-m="anzeige" aria-pressed="false">Nur anzeigen</button>
-          <button type="button" data-m="auto" aria-pressed="false">Automatisch</button>
-        </div>
-        <div class="sub" id="sStand"></div>
-      </div>
-      <p class="thmeld" id="sModusMeld" aria-live="polite" hidden></p>
-      <p class="hint" id="sModusText"></p>
-      <div class="sszen"><b id="sSzen">–</b><span id="sQuelle"></span></div>
-      <div class="swerte" id="sWerte"></div>
-      <div class="gtabwrap"><table class="gtab stab" id="sAusg"></table></div>
-      <p class="hint" id="sPause" hidden></p>
-      </details>
-      <p class="hint" id="sHint" hidden></p>
-    </section>
     <section class="panel" id="thPanel">
       <div class="histhead"><h2 class="tc-wp" style="margin:0">Raumthermostat · Wärmepumpe</h2></div>
       <p class="thstat" id="thStatus">–</p>
@@ -1179,6 +1158,27 @@ button.bsperrknopf:disabled{opacity:.5}
       <p class="hint" id="lmsMeldung" aria-live="polite"></p>
       <details class="thregeln"><summary>Letzte Änderungen</summary><ul class="ueliste" id="lmsListe"></ul></details>
       </details>
+    </section>
+    <section class="panel">
+      <details class="zone" id="zSteuer">
+      <summary><i class="zp" aria-hidden="true"></i><span class="zt"><h2 style="margin:0">Steuerung <span class="busy" id="sBusy" hidden><i class="spin" aria-hidden="true"></i>lädt …</span></h2><span class="zkurz"><b></b><small></small></span></span><span class="zchip"></span></summary>
+      <div class="smodus">
+        <span class="slabel">Modus</span>
+        <div class="ssel" role="group" aria-label="Modus der Steuerung">
+          <button type="button" data-m="aus" aria-pressed="false">Aus</button>
+          <button type="button" data-m="anzeige" aria-pressed="false">Nur anzeigen</button>
+          <button type="button" data-m="auto" aria-pressed="false">Automatisch</button>
+        </div>
+        <div class="sub" id="sStand"></div>
+      </div>
+      <p class="thmeld" id="sModusMeld" aria-live="polite" hidden></p>
+      <p class="hint" id="sModusText"></p>
+      <div class="sszen"><b id="sSzen">–</b><span id="sQuelle"></span></div>
+      <div class="swerte" id="sWerte"></div>
+      <div class="gtabwrap"><table class="gtab stab" id="sAusg"></table></div>
+      <p class="hint" id="sPause" hidden></p>
+      </details>
+      <p class="hint" id="sHint" hidden></p>
     </section>
     <section class="panel">
       <div class="histhead"><h2><span class="gilt" data-gilt="chartSt" hidden></span>Fahrplan heute und morgen</h2></div>
@@ -1425,7 +1425,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 29.12.26 11:27</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 29.12.26 12:11</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
