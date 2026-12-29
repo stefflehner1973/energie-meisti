@@ -429,6 +429,12 @@ details>summary::before{content:"";flex:none;width:16px;height:16px;background:v
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3l5 5-5 5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3l5 5-5 5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 details[open]>summary::before{transform:rotate(90deg)}
+/* Zonen im Reiter Steuerung: Karten zum Ausklappen mit Kurzstand (Stephan 29.12.2026, Variante A); nach der allgemeinen Regel für summary */
+.zone>summary{width:auto;max-width:none;flex-wrap:nowrap;gap:11px;border:0;border-radius:8px;padding:8px;margin:-8px} .zone>summary::before{order:9} .zone[open]>summary{margin-bottom:6px}
+.zp{flex:none;width:12px;height:12px;border-radius:50%;background:var(--muted)} .zp[data-z="ok"]{background:var(--ok)} .zp[data-z="wartet"]{background:var(--warm-t)} .zp[data-z="fehler"]{background:var(--hot)}
+.zt{flex:1;min-width:0} .zkurz{display:block;margin-top:4px} .zkurz b{display:block;font-weight:600;font-size:.95rem} .zkurz small{display:block;font-weight:400;font-size:.84rem;color:var(--muted);margin-top:2px} .zp[data-z="fehler"]+.zt .zkurz b{color:var(--hot)} .zkurz b span{white-space:nowrap} .zone[open] .zkurz,.zone:not([open]) .zlang{display:none}
+.zchip{flex:none;border:1px solid var(--accent);color:var(--accent);border-radius:20px;padding:3px 10px;font-size:.75rem;font-weight:600;white-space:nowrap} .zone[open] .zchip,.zchip:empty{display:none}
+.smodus>.sub{margin-left:auto;font-size:.7rem}
 .h2box>summary h2{margin:0}.h2box>summary{margin-bottom:0}.h2box[open]>summary{margin-bottom:10px}
 .panel.klein{padding:6px 12px}.panel.klein+.panel.klein{margin-top:-16px}
 .panel.klein>details>summary{flex-wrap:nowrap;white-space:nowrap;font-size:.78rem;font-weight:500;color:var(--muted);border-color:transparent;padding:3px 8px 3px 4px}
@@ -1051,10 +1057,8 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <div id="tabSteuer" role="tabpanel" aria-labelledby="tabBtnSteuer" class="tabpanel" hidden>
     <section class="panel">
-      <div class="batthead">
-        <h2 style="margin:0">Steuerung <span class="busy" id="sBusy" hidden><i class="spin" aria-hidden="true"></i>lädt …</span></h2>
-        <div class="sub" id="sStand"></div>
-      </div>
+      <details class="zone" id="zSteuer">
+      <summary><i class="zp" aria-hidden="true"></i><span class="zt"><h2 style="margin:0">Steuerung <span class="busy" id="sBusy" hidden><i class="spin" aria-hidden="true"></i>lädt …</span></h2><span class="zkurz"><b></b><small></small></span></span><span class="zchip"></span></summary>
       <div class="smodus">
         <span class="slabel">Modus</span>
         <div class="ssel" role="group" aria-label="Modus der Steuerung">
@@ -1062,6 +1066,7 @@ button.bsperrknopf:disabled{opacity:.5}
           <button type="button" data-m="anzeige" aria-pressed="false">Nur anzeigen</button>
           <button type="button" data-m="auto" aria-pressed="false">Automatisch</button>
         </div>
+        <div class="sub" id="sStand"></div>
       </div>
       <p class="thmeld" id="sModusMeld" aria-live="polite" hidden></p>
       <p class="hint" id="sModusText"></p>
@@ -1069,6 +1074,7 @@ button.bsperrknopf:disabled{opacity:.5}
       <div class="swerte" id="sWerte"></div>
       <div class="gtabwrap"><table class="gtab stab" id="sAusg"></table></div>
       <p class="hint" id="sPause" hidden></p>
+      </details>
       <p class="hint" id="sHint" hidden></p>
     </section>
     <section class="panel" id="thPanel">
@@ -1110,7 +1116,9 @@ button.bsperrknopf:disabled{opacity:.5}
       <p class="hint" id="sMeldung" aria-live="polite"></p>
     </section>
     <section class="panel" id="bstPanel">
-      <div class="uekopf"><h2 class="tc-batt" style="margin:0">Batterie · Minimum und Maximum</h2>
+      <details class="zone" id="zBatt">
+      <summary><i class="zp" aria-hidden="true"></i><span class="zt"><h2 class="tc-batt" style="margin:0">Batterie<span class="zlang"> · Minimum und Maximum</span></h2><span class="zkurz"><b></b><small></small></span></span><span class="zchip"></span></summary>
+      <div class="uekopf">
         <div class="bstsel" id="bstArt" role="group" aria-label="Betriebsart Batterie">
           <button type="button" data-ba="hand" aria-pressed="false">Von Hand</button>
           <button type="button" data-ba="anzeige" aria-pressed="false">Nur anzeigen</button>
@@ -1147,6 +1155,7 @@ button.bsperrknopf:disabled{opacity:.5}
         <ul class="ueliste" id="bstListe"></ul>
         <p class="hint" id="bstRegeln"></p>
       </details>
+      </details>
       <dialog class="uewarn" id="bstFrage" aria-labelledby="bstFrageTitel" aria-describedby="bstFrageText">
         <h3 id="bstFrageTitel"></h3>
         <p id="bstFrageText"></p>
@@ -1154,7 +1163,8 @@ button.bsperrknopf:disabled{opacity:.5}
       </dialog>
     </section>
     <section class="panel" id="lmsPanel" hidden>
-      <h2 style="margin:0">Lastmanagement · Schwellen</h2>
+      <details class="zone" id="zLast">
+      <summary><i class="zp" aria-hidden="true"></i><span class="zt"><h2 style="margin:0">Lastmanagement<span class="zlang"> · Schwellen</span></h2><span class="zkurz"><b></b><small></small></span></span><span class="zchip"></span></summary>
       <p class="hint" style="margin-top:8px">Der Fronius schaltet eine Last ein, sobald so viel Überschuss da ist, und wieder aus, wenn er unter die zweite Zahl fällt. Was die Batterie lädt, zählt als Überschuss. «Mindestens»: So lange bleibt die Last nach dem Einschalten an.</p>
       <div class="uezust" id="lmsZust" data-z="aus" aria-live="polite"><div class="z1"><i aria-hidden="true"></i><b id="lmsTitel">–</b></div><span id="lmsText"></span></div>
       <div id="lmsZeilen"></div>
@@ -1168,6 +1178,7 @@ button.bsperrknopf:disabled{opacity:.5}
       </form>
       <p class="hint" id="lmsMeldung" aria-live="polite"></p>
       <details class="thregeln"><summary>Letzte Änderungen</summary><ul class="ueliste" id="lmsListe"></ul></details>
+      </details>
     </section>
     <section class="panel">
       <div class="histhead"><h2><span class="gilt" data-gilt="chartSt" hidden></span>Fahrplan heute und morgen</h2></div>
@@ -1414,7 +1425,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 29.12.26 10:58</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 29.12.26 11:27</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3433,8 +3444,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   function steuerReiter(){return reiter==="steuerung"||reiter==="boiler"||reiter==="temperatur"}   // beide Reiter brauchen die Daten der Steuerung
   let reiter=store.get("tb.reiter","uebersicht"); if(!REITER[reiter]) reiter="uebersicht";
   function zeigeReiter(r,ohneLaden){
-    if(reiter!==r){   // beim Reiterwechsel alle aufgeklappten Bereiche wieder schliessen (Stephan 04.11.2026)
-      document.querySelectorAll("details[open]").forEach(d=>{d.open=false});
+    if(reiter!==r){   // beim Reiterwechsel alle aufgeklappten Bereiche wieder schliessen (Stephan 04.11.2026), ausser den Zonen im Reiter Steuerung (gemerkt, 29.12.2026)
+      document.querySelectorAll("details[open]:not(.zone)").forEach(d=>{d.open=false});
       zuZuklappen();   // Feld «Zuhause» im Raumthermostat (Stephan 17.12.2026)
       if(reiter==="uebersicht"&&!$("kSchalt").hidden){formAuf(false);schaltZiel=null}   // beim Zurückkommen bleibt eine Meldung «hat nicht geklappt» stehen
     }
@@ -4809,6 +4820,14 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(steuerReiter()) zeichneSteuerung();
   }
   const pill=(v,an,aus,diff)=>v===null||v===undefined?`<span class="spill">–</span>`:`<span class="spill${v?" an":""}${diff?" diff":""}">${v?an:aus}</span>`;
+  /* Zonen zum Ausklappen (Stephan 29.12.2026, Variante A): zugeklappt Punkt (ok, wartet, fehler, aus), Kurzstand in zwei Zeilen und Betriebsart; was offen war, merkt sich das Gerät. */
+  document.querySelectorAll(".zone").forEach(d=>{d.open=store.get("tb.zonen",[]).includes(d.id);
+    d.addEventListener("toggle",()=>store.set("tb.zonen",[...document.querySelectorAll(".zone[open]")].map(x=>x.id)))});
+  function zoneZeigen(id,z,chip,titel,text){   // titel = [[Text, Farbe], …] oder Text
+    const s=$(id).firstElementChild; s.querySelector(".zp").dataset.z=z; s.querySelector(".zchip").textContent=chip;
+    s.querySelector(".zkurz b").innerHTML=Array.isArray(titel)?titel.map(([t,f])=>`<span style="color:${f}">${esc(t)}</span>`).join(" · "):esc(titel);
+    s.querySelector(".zkurz small").textContent=text;
+  }
   function zeichneSteuerung(){
     if(!STEU) return;
     try{ zeichneMaWarn(); maKachelnMarkieren(); wacheAnzeigen(); }catch(e){}
@@ -4832,6 +4851,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       $("sPause").hidden=!pausen.length;
       if(pausen.length){$("sPause").innerHTML="Automatik pausiert wegen Handschaltung. ";const b=document.createElement("button");b.type="button";b.className="knopfklein ghost";b.textContent="Automatik sofort fortsetzen";b.addEventListener("click",()=>steuerSenden({aktion:"pauseWeg"},"Automatik fortgesetzt"));$("sPause").append(b)}
     }
+    { const w=st&&st.werte||{}, ch=st&&st.ch[2], hand=!!st&&st.ch.some(x=>x.pause);
+      zoneZeigen("zSteuer",!st||c.modus==="aus"?"aus":hand||c.modus!=="auto"?"wartet":"ok",{aus:"Aus",anzeige:"Nur anzeigen",auto:"Automatisch"}[c.modus]||"",st?st.sz.text:"Noch kein Lauf",
+        [hand?"Automatik pausiert wegen Handschaltung":"",ch&&ch.ist!=null?"WP "+(ch.ist?"abgesenkt":"Komfort"):"",w.raum!=null?`Raum ${dez(w.raum)} °C`+(st.th?` (Soll ${dez(st.th.soll)})`:""):""].filter(Boolean).join(" · ")); }
     zeichneParam(); zeichneThermo(); zeichnePlan();
     zeichneFahrplan();
     // Protokoll
@@ -5077,6 +5099,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("bstSpeichern").disabled=!geaendert||stumm||!ist; $("bstVerwerfen").hidden=!geaendert; $("bstAbbr").hidden=!vor||geaendert||!!b.netz;
     // orange «noch nicht gespeichert» nur, solange der Wert vom gespeicherten abweicht (blieb nach dem Speichern stehen, Stephan 23.12.2026)
     if(z) [["bstMin",z.min],["bstMax",z.max]].forEach(([id,v])=>{const i=$(id); i.dataset.gesp=String(v??""); if(bstZahl(id)===v){i.classList.remove("ungespeichert"); i.title=""}});
+    { const netz=b.netzLaedt&&!b.netz, f=zs==="fehler";   // Kurzstand der zugeklappten Zone; ein Fehler steht ganz da
+      zoneZeigen("zBatt",zs==="ok"&&netz?"wartet":zs,{hand:"Von Hand",anzeige:"Nur anzeigen",auto:"Automatisch"}[c.art]||"",
+        f||!ist?titel:[[`Min ${ist.min}`,"var(--cold-t)"]].concat(vor?[[`Ziel ${z.min}`,"var(--warm-t)"]]:[],[[`Max ${ist.max} %`,"var(--c-bezug)"]]),
+        f||!ist?text:[geaendert?"noch nicht gespeichert":"",netz?"Achtung: lädt aus dem Netz":"",soc!==null?`Ladestand ${dez(soc)} %`:"",zs==="ok"?"":titel].filter(Boolean).join(" · ")); }
     // Vorschlag der Automatik
     bstRegZeichnen(b);
     const liste=(b.heute||[]).slice().reverse(), anz=b.zahl?zl.sonne+zl.schutz+zl.hand:liste.length, mehr=anz-liste.filter(x=>!x.v).length;
@@ -5205,6 +5231,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     else{zs="ok";titel="Alles wie am Fronius";text=`Geprüft ${fStempel(Math.min(...da.map(n=>b.p[n].zeit)))}.`}
     $("lmsZust").dataset.z=zs; $("lmsTitel").textContent=titel; $("lmsText").textContent=text;
     const anz=lmsGeaendert(b).liste.length; $("lmsSpeichern").disabled=!anz||stumm; $("lmsVerwerfen").hidden=!anz;
+    zoneZeigen("zLast",zs,"4 Lasten",titel,(anz?"noch nicht gespeichert · ":"")+(zs==="ok"?`Boiler ab ${b.p[1].ein} / ${b.p[2].ein} W · `:"")+text);
     const teil=x=>LMS_F.filter(([k])=>x.s[k]!==undefined).map(([k,t,e])=>`${t} ${x.v&&x.v[k]!==undefined?x.v[k]:"–"} → ${x.s[k]} ${e}`).join(", ");
     $("lmsListe").innerHTML=b.liste.length?b.liste.slice().reverse().map(x=>`<li><span>${fStempel(x.t)}</span><span>${esc(LMNAMEN[x.n-1])}: ${teil(x)} · ${esc(x.q)}${x.ok?"":" · nicht geklappt"}</span></li>`).join(""):"<li><span>–</span><span>Noch nichts geändert.</span></li>";
     clearTimeout(lmsUhr); lmsUhr=null;   // solange etwas übertragen oder erstmals gelesen wird: alle 10 s nachsehen
