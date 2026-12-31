@@ -344,7 +344,7 @@ h2{font-size:1rem;margin:0 0 12px;font-weight:600}
 .thzudat span{flex-basis:100%;font-size:.9rem}.thzudat input{font:inherit;padding:4px 8px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg);max-width:100%}
 .thzu button.leer{opacity:.45}
 .thzuhin{margin:0;font-size:.8rem;color:var(--muted)}
-.thmeld{font-size:.86rem;margin:4px 0;color:var(--fg)}.thmeld .spin,button .spin{display:inline-block;margin-right:6px;vertical-align:-2px}
+.thmeld{font-size:.86rem;margin:4px 0;color:var(--fg)}.thmeld.falsch{color:var(--c-bezug);font-weight:600;margin:8px 0}.thmeld .spin,button .spin{display:inline-block;margin-right:6px;vertical-align:-2px}
 .thknopf{font-weight:700;padding:7px 14px;font-size:.92rem}
 .thtrenn{margin:16px 0 2px;padding-top:10px;border-top:1px solid var(--line);font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.thaus{margin:6px 0}
 .thplanbox{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.thplanknopf{margin-bottom:8px;width:fit-content;max-width:100%}.bstat{display:flex;gap:8px;flex-wrap:wrap}.bstat span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.8rem;color:var(--muted)}
@@ -1425,7 +1425,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 29.12.26 12:11</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 31.12.26 09:58</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4451,10 +4451,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   function zeichnePreise(){
     const p=preise(), t=$("gPreisTab"); if(t.dataset.offen==="1") return;
     t.innerHTML=`<thead><tr><th>Jahr</th><th>Bezug</th><th>Einspeisung</th><th>Lokalstrom</th><th>Gebühren CHF/Mt.</th></tr></thead><tbody>`+
-      Object.keys(p).sort().map(j=>`<tr><td>${j}</td>`+["bez","ein","lok","grund"].map(k=>`<td><input type="number" step="0.01" data-j="${j}" data-k="${k}" value="${p[j][k]!=null?p[j][k]:(PREIS_STD[j]||PREIS_STD[2026])[k]}"></td>`).join("")+"</tr>").join("")+"</tbody>";
+      Object.keys(p).sort().map(j=>`<tr><td>${j}</td>`+["bez","ein","lok","grund"].map(k=>`<td><input type="number" step="0.01" min="0" max="1000" data-j="${j}" data-k="${k}" value="${p[j][k]!=null?p[j][k]:(PREIS_STD[j]||PREIS_STD[2026])[k]}"></td>`).join("")+"</tr>").join("")+"</tbody>";
     const eig=preiseEigen();
     t.querySelectorAll("input").forEach(i=>{if(eig[i.dataset.j]&&eig[i.dataset.j][i.dataset.k]!==undefined){i.title="selbst geändert (Standard: "+String((PREIS_STD[i.dataset.j]||{})[i.dataset.k]).replace(".",",")+")";i.style.fontWeight="700"}
-      i.addEventListener("change",()=>{const e=preiseEigen(),j=i.dataset.j,k=i.dataset.k,v=+i.value||0,st=(PREIS_STD[j]||{})[k];
+      i.addEventListener("change",()=>{const e=preiseEigen(),j=i.dataset.j,k=i.dataset.k,st=(PREIS_STD[j]||{})[k],v=i.value===""?st:+i.value;   // leer: wieder der Standard
         e[j]=e[j]||{}; if(v===st)delete e[j][k]; else e[j][k]=v; if(!Object.keys(e[j]).length)delete e[j]; store.set("tb.preise2",e);zeichneGeld()})});
     $("gLokAnteil").value=lokAnteil(); zeichneLokParam();
     {const A=anlage(), e=store.get("tb.anlage",{})||{}; [["gAnlKosten","kosten"],["gAnlPv","pvJahr"]].forEach(([id,k])=>{const i=$(id); i.value=A[k]; i.style.fontWeight=e[k]!=null?"700":""; i.title=e[k]!=null?"selbst geändert (Standard: "+ANLAGE_STD[k]+")":""})}
@@ -4465,7 +4465,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(!v){box.innerHTML='<span class="hint">Neues Google-Skript (Stand 02.11.2026 (24)) einspielen.</span>';return}
     if(gLokEdit||box.contains(document.activeElement)) return;
     box.innerHTML=""; LOK_PARAM.forEach(([k,n,e,step,tip])=>box.append(einstZeile(k,n,e,step,tip,"data-gl",v[k]))); $("gLokSpeichern").disabled=true; }
-  $("gLokBox").addEventListener("input",()=>{const v=GELD&&GELD.lok; if(!v) return; gLokEdit=[...document.querySelectorAll("#gLokBox input")].some(i=>i.value!==""&&+i.value!==v[i.dataset.gl]); $("gLokSpeichern").disabled=!gLokEdit});
+  $("gLokBox").addEventListener("input",()=>{const v=GELD&&GELD.lok; if(!v) return; gLokEdit=[...document.querySelectorAll("#gLokBox input")].some(i=>i.value!==""&&+i.value!==v[i.dataset.gl]); $("gLokSpeichern").disabled=!gLokEdit;
+    const w=k=>{const i=document.querySelector(`#gLokBox input[data-gl="${k}"]`); return i.value===""?v[k]:+i.value}; eingabeFehler($("gLokSpeichern"),gLokEdit&&w("lokWp")>w("lokKwh")?"Der Anteil der Wärmepumpe darf nicht grösser sein als der ganze Verbrauch.":"")});
   $("gLokSpeichern").addEventListener("click",async()=>{const p={}; document.querySelectorAll("#gLokBox input").forEach(i=>{if(i.value!=="")p[i.dataset.gl]=+i.value});
     await knopfSenden($("gLokSpeichern"),"Wird gespeichert",{aktion:"einstellungen",p},"Gespeichert – Google schätzt die Tage ab 01.11. neu (innerhalb etwa einer Stunde)","gLokMeld",UI_G)});
   $("gLokAnteil").addEventListener("change",()=>{store.set("tb.lokanteil",Math.min(100,Math.max(0,+$("gLokAnteil").value||0)));zeichneGeld()});
@@ -4774,9 +4775,14 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       ["auSoc","Batterie mindestens","%",5,"Erst ab diesem Ladestand geht der Überschuss in den Boiler statt in die Batterie."],["auFreiMin","Wieder sperren nach","min",1,"So lange muss der Wert unter «Wieder sperren unter» liegen."]]],
     ["Vor Ankunft (Rückkehr oder «Komfort»)",[["boilerMin","Boiler bei Ankunft mindestens","°C",1,"Ist der Boiler vor der Rückkehr nach «auswärts» oder vor «Komfort» im Zeitplan kälter, schaltet die Steuerung «Boiler MANUELL» ein – nur bis diese Temperatur erreicht ist, dann wieder aus."],["boilerVorlauf","Prüfen vor Ankunft","h",0.5,"So lange vor der Rückkehr bzw. vor «Komfort» wird die Boilertemperatur geprüft und notfalls nachgeheizt.",60]]]];
   const einstZeile=(k,n,e,step,tip,attr,wert,f)=>{const l=document.createElement("label"); f=f||1;
-    const anz=wert!=null?Math.round(wert/f*1000)/1000:"";
-    l.innerHTML=`<span class="n">${tip?`<span class="tip" tabindex="0" data-tip="${esc(tip)}">${n}</span>`:n}</span><input type="number" step="${step}" ${e==="%"?'min="0" max="100"':'min="-100000"'} ${attr}="${k}" data-f="${f}" value="${anz}" aria-label="${esc(n)}"><span class="e">${e}</span>`;return l};
-  // Prozent-Felder: nie über 100 % oder unter 0 % (auch beim Eintippen)
+    const gr=STEU&&STEU.grenzen&&STEU.grenzen[k], anz=wert!=null?Math.round(wert/f*1000)/1000:"";
+    l.innerHTML=`<span class="n">${tip?`<span class="tip" tabindex="0" data-tip="${esc(tip)}">${n}</span>`:n}</span><input type="number" step="${step}" ${gr?`min="${gr[0]/f}" max="${gr[1]/f}"`:e==="%"?'min="0" max="100"':'min="-100000"'} ${attr}="${k}" data-f="${f}" value="${anz}" aria-label="${esc(n)}"><span class="e">${e}</span>`;return l};
+  /** Eingaben kontrollieren (Stephan 31.12.2026): Stimmt etwas nicht, steht es sofort rot beim Speichern-Knopf, und der Knopf ist gesperrt. text "" = alles gut. */
+  function eingabeFehler(knopf,text){
+    let m=$(knopf.id+"Falsch"); if(!m){ if(!text) return; m=document.createElement("p"); m.id=knopf.id+"Falsch"; m.className="thmeld falsch"; m.setAttribute("role","status"); (knopf.closest(".krow,.bstfelder")||knopf).before(m) }
+    m.hidden=!text; if(m.textContent!==(text&&"⚠ "+text)) m.textContent=text?"⚠ "+text:""; if(text) knopf.disabled=true;
+  }
+  // Felder mit Grenzen (Prozent, seit 31.12.2026 alle Einstellungen mit Grenzen von Google): nie darüber oder darunter, auch beim Eintippen
   document.addEventListener("change",ev=>{const i=ev.target; if(!(i instanceof HTMLInputElement)||i.type!=="number"||i.value==="") return;
     const mx=i.getAttribute("max"), mn=i.getAttribute("min"), v=+i.value;
     if(mx!==null&&v>+mx){i.value=mx; i.dispatchEvent(new Event("input",{bubbles:true}))} else if(mn!==null&&+mn>-100000&&v<+mn){i.value=mn; i.dispatchEvent(new Event("input",{bubbles:true}))}},true);
@@ -5059,6 +5065,13 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const s=bstStuecke(mitternacht(Date.now()),sim).filter(q=>q.a<=t).pop();
     return s?` · Min ${s.min} %${s.smin!=null&&s.smin!==s.min?` (Soll ${s.smin} %)`:""} · Max ${s.max} %`:"";
   }
+  /** Was an Min/Max in den Feldern nicht stimmt ("" = gut); gleiche Regeln wie Google (battAendern_). */
+  function bstFalsch(b){
+    const min=bstZahl("bstMin"), max=bstZahl("bstMax");
+    if(min===null||max===null) return "Bitte Minimum und Maximum eingeben.";
+    if(min>max) return "Das Minimum darf nicht über dem Maximum liegen.";
+    return min<b.handMin||max>100||max<bstMaxAb(min)?`Min ab ${b.handMin} %, Max bis 100 % und mindestens 5 % über Min (ab Min 95 %: Max 100 %).`:"";
+  }
   function bstStellen(){["bstMin","bstMax"].forEach(id=>$(id).parentElement.style.setProperty("--n",$(id).value.length))}   // Platz des % hinter der Zahl
   function zeichneBatt(){
     const p=$("bstPanel"), b=STEU&&STEU.batt; if(!p) return;
@@ -5096,7 +5109,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(!bstEdit&&z){$("bstMin").value=z.min??"";$("bstMax").value=z.max??""}
     bstStellen();
     const geaendert=!!z&&(bstZahl("bstMin")!==z.min||bstZahl("bstMax")!==z.max); if(!geaendert) bstEdit=false;
-    $("bstSpeichern").disabled=!geaendert||stumm||!ist; $("bstVerwerfen").hidden=!geaendert; $("bstAbbr").hidden=!vor||geaendert||!!b.netz;
+    $("bstSpeichern").disabled=!geaendert||stumm||!ist; $("bstVerwerfen").hidden=!geaendert; $("bstAbbr").hidden=!vor||geaendert||!!b.netz; eingabeFehler($("bstSpeichern"),geaendert?bstFalsch(b):"");
     // orange «noch nicht gespeichert» nur, solange der Wert vom gespeicherten abweicht (blieb nach dem Speichern stehen, Stephan 23.12.2026)
     if(z) [["bstMin",z.min],["bstMax",z.max]].forEach(([id,v])=>{const i=$(id); i.dataset.gesp=String(v??""); if(bstZahl(id)===v){i.classList.remove("ungespeichert"); i.title=""}});
     { const netz=b.netzLaedt&&!b.netz, f=zs==="fehler";   // Kurzstand der zugeklappten Zone; ein Fehler steht ganz da
@@ -5138,15 +5151,21 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       (v&&!morgen&&v.tag+864e5>j?`<p class="hint">Für heute: ${dez(v.kwh)} kWh Sonne erwartet → Min ${v.min}, Max ${v.max} %${auto?"":" (nur angezeigt)"}.</p>`:"");
     if(bstRegEdit) [["bstRg0","bstRvon"],["bstRg1","bstRab"]].forEach(([a,z])=>$(a).addEventListener("input",()=>{$(z).textContent=$(a).value||"–"}));
   }
-  function bstRegFertig(){bstRegEdit=false; $("bstAutoInhalt").innerHTML=""; if(STEU&&STEU.batt) bstRegZeichnen(STEU.batt)}
+  function bstRegFertig(){bstRegEdit=false; $("bstAutoInhalt").innerHTML=""; bstRegPruefen(); if(STEU&&STEU.batt) bstRegZeichnen(STEU.batt)}
+  function bstRegEingaben(){const n=id=>{const t=$(id).value.trim(); return /^\d+$/.test(t)?+t:NaN};
+    return {grenzen:[n("bstRg0"),n("bstRg1")],stufen:[0,1,2].map(i=>[n("bstRn"+i),n("bstRx"+i)]),abend:n("bstRab1"),voll:n("bstRvoll")}}
+  function bstRegFalsch(r,tief){
+    const g=r.grenzen;
+    if(!(g[0]>=1&&g[1]<=150&&g[1]>g[0])) return "Sonne: ganze kWh von 1 bis 150, die zweite Grenze höher als die erste.";
+    if(!r.stufen.every(s=>s[0]>=tief&&s[1]<=100&&s[1]>=s[0]+5)) return `Min ab ${tief} %, Max bis 100 % und mindestens 5 % über Min.`;
+    if(!(r.abend>=16&&r.abend<=23)) return "Uhrzeit: 16 bis 23 Uhr.";
+    return r.voll>=1&&r.voll<=60?"":"Ganz voll laden: alle 1 bis 60 Tage.";
+  }
+  function bstRegPruefen(){const k=$("bstRegSpeichern"); if(!bstRegEdit||!$("bstRg0")){k.disabled=false;eingabeFehler(k,"");return} k.disabled=false; eingabeFehler(k,bstRegFalsch(bstRegEingaben(),STEU.batt.warnMin||10))}
+  $("bstAutoInhalt").addEventListener("input",bstRegPruefen);
   async function bstRegSpeichern(){
     const b=STEU&&STEU.batt; if(!b) return;
-    const n=id=>{const t=$(id).value.trim(); return /^\d+$/.test(t)?+t:NaN}, m=$("bstRegMeld"), nein=t=>{m.hidden=false;m.textContent="⚠ "+t}, tief=b.warnMin||10;
-    const regeln={grenzen:[n("bstRg0"),n("bstRg1")],stufen:[0,1,2].map(i=>[n("bstRn"+i),n("bstRx"+i)]),abend:n("bstRab1"),voll:n("bstRvoll")}, g=regeln.grenzen;
-    if(!(g[0]>=1&&g[1]<=150&&g[1]>g[0])) return nein("Sonne: ganze kWh von 1 bis 150, die zweite Grenze höher als die erste.");
-    if(!regeln.stufen.every(s=>s[0]>=tief&&s[1]<=100&&s[1]>=s[0]+5)) return nein(`Min ab ${tief} %, Max bis 100 % und mindestens 5 % über Min.`);
-    if(!(regeln.abend>=16&&regeln.abend<=23)) return nein("Uhrzeit: 16 bis 23 Uhr.");
-    if(!(regeln.voll>=1&&regeln.voll<=60)) return nein("Ganz voll laden: alle 1 bis 60 Tage.");
+    const m=$("bstRegMeld"), regeln=bstRegEingaben(); if(bstRegFalsch(regeln,b.warnMin||10)) return bstRegPruefen();
     m.hidden=true;
     if(await knopfSenden($("bstRegSpeichern"),"Wird gespeichert",{aktion:"batterie",batt:{regeln}},"Regeln gespeichert. Sie gelten ab der nächsten Entscheidung am Abend.","bstRegMeld",UI_B)) bstRegFertig();
   }
@@ -5159,8 +5178,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     d.onclose=()=>fertig(erg); try{d.showModal()}catch(e){fertig(null)}})}
   async function bstEinstellen(){
     const b=STEU&&STEU.batt; if(!b||!b.ist) return;
-    const min=bstZahl("bstMin"), max=bstZahl("bstMax"), m=$("bstMeld"), nein=t=>{m.hidden=false;m.textContent="⚠ "+t};
-    if(min===null||max===null||min<b.handMin||min>100||max>100||max<bstMaxAb(min)){nein(`Min ab ${b.handMin} %, Max bis 100 % und mindestens 5 % über Min (ab Min 95 %: Max 100 %).`);return}
+    const min=bstZahl("bstMin"), max=bstZahl("bstMax"), m=$("bstMeld");
+    if(bstFalsch(b)) return zeichneBatt();
     m.hidden=true; const batt={min,max}, minNeu=!b.ziel||min!==b.ziel.min;   // nur Max geändert: keine Rückfragen zum Minimum (Stephan 23.12.2026)
     if(!minNeu){batt.netz=!!b.netz; if(min<b.warnMin) batt.tief=true}
     if(minNeu&&min<b.warnMin){
@@ -5211,6 +5230,14 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       if(Object.keys(x).length>1) liste.push(x); }
     return {liste,leer};
   }
+  /** Was an den Eingaben nicht stimmt ("" = gut); gleiche Regeln wie Google (lmsAendern_). */
+  function lmsFalsch(b,liste,leer){
+    if(leer) return "Bitte überall ganze Zahlen eingeben.";
+    for(const x of liste){ const name=LMNAMEN[x.n-1], g=b.grenzen, s=Object.assign({},lmsSoll(b,x.n),x);
+      for(const [k,t,e] of LMS_F) if(x[k]!==undefined&&(x[k]<g[k][0]||x[k]>g[k][1])) return `${name}: «${t}» ${g[k][0]} bis ${g[k][1]} ${e}.`;
+      if(s.aus>=s.ein) return `${name}: «Aus unter» muss tiefer sein als «Ein ab».`; }
+    return "";
+  }
   function zeichneLms(){
     const p=$("lmsPanel"), b=STEU&&STEU.lms; p.hidden=!b; if(!b) return;   // Google-Skript kennt die Funktion noch nicht
     if(!$("lmsZeilen").children.length) lmsBauen();
@@ -5230,7 +5257,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     else if(da.length<4){zs="wartet";titel="Liest am Fronius";text=`${da.length} von 4 Lasten gelesen. Pro Minute kommt eine dazu.`}
     else{zs="ok";titel="Alles wie am Fronius";text=`Geprüft ${fStempel(Math.min(...da.map(n=>b.p[n].zeit)))}.`}
     $("lmsZust").dataset.z=zs; $("lmsTitel").textContent=titel; $("lmsText").textContent=text;
-    const anz=lmsGeaendert(b).liste.length; $("lmsSpeichern").disabled=!anz||stumm; $("lmsVerwerfen").hidden=!anz;
+    const {liste:neu,leer}=lmsGeaendert(b), anz=neu.length; $("lmsSpeichern").disabled=!anz||stumm; $("lmsVerwerfen").hidden=!anz; eingabeFehler($("lmsSpeichern"),anz?lmsFalsch(b,neu,leer):"");
     zoneZeigen("zLast",zs,"4 Lasten",titel,(anz?"noch nicht gespeichert · ":"")+(zs==="ok"?`Boiler ab ${b.p[1].ein} / ${b.p[2].ein} W · `:"")+text);
     const teil=x=>LMS_F.filter(([k])=>x.s[k]!==undefined).map(([k,t,e])=>`${t} ${x.v&&x.v[k]!==undefined?x.v[k]:"–"} → ${x.s[k]} ${e}`).join(", ");
     $("lmsListe").innerHTML=b.liste.length?b.liste.slice().reverse().map(x=>`<li><span>${fStempel(x.t)}</span><span>${esc(LMNAMEN[x.n-1])}: ${teil(x)} · ${esc(x.q)}${x.ok?"":" · nicht geklappt"}</span></li>`).join(""):"<li><span>–</span><span>Noch nichts geändert.</span></li>";
@@ -5239,11 +5266,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   }
   async function lmsEinstellen(){
     const b=STEU&&STEU.lms; if(!b) return;
-    const {liste,leer}=lmsGeaendert(b), m=$("lmsMeld"), nein=t=>{m.hidden=false;m.textContent="⚠ "+t}, g=b.grenzen;
-    if(leer) return nein("Bitte überall ganze Zahlen eingeben.");
-    for(const x of liste){ const name=LMNAMEN[x.n-1];
-      for(const [k,t,e] of LMS_F) if(x[k]!==undefined&&(x[k]<g[k][0]||x[k]>g[k][1])) return nein(`${name}: «${t}» ${g[k][0]} bis ${g[k][1]} ${e}.`);
-      const s=Object.assign({},lmsSoll(b,x.n),x); if(s.aus>=s.ein) return nein(`${name}: «Aus unter» muss tiefer sein als «Ein ab».`); }
+    const {liste,leer}=lmsGeaendert(b), m=$("lmsMeld");
+    if(lmsFalsch(b,liste,leer)) return zeichneLms();
     m.hidden=true;
     const tief=liste.filter(x=>x.n<=2&&x.ein!==undefined&&x.ein<LMS_STUFE_W);
     if(tief.length&&!await bstFragen("Schwelle tiefer als der Boiler braucht",`Eine Boilerstufe braucht rund ${LMS_STUFE_W} W. Schaltet sie schon ab ${tief.map(x=>x.ein+" W").join(" und ")} ein, kommt der Rest aus der Batterie oder dem Netz, und der Boiler schaltet öfter ein und aus.`,[[true,"Trotzdem einstellen",""]])) return;
@@ -5654,15 +5678,17 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       if(kan==="t2"&&(x.t2===null||!maAussen(x.id))) return; const col=sCol(nr++);
       const key=x.id+"_"+kan, c=cfg[key]||{}, wert=x[kan], hat=c.min!=null||c.max!=null;
       const st=seit[key]?`<small class="aus">ausserhalb seit ${fTime(seit[key])}</small>`:`<small>${wert!==null?dez(wert)+" °C":"–"}${hat?" · im Bereich":""}</small>`;
-      const f=(feld,v,step)=>`<input type="number" step="${step}" min="-100000" data-mw="${key}" data-feld="${feld}" value="${v!=null?v:""}" aria-label="${esc(x.name)} ${feld}">`;
+      const f=(feld,v,step)=>`<input type="number" step="${step}" ${feld==="dauer"?'min="0" max="1440"':'min="-50" max="100"'} data-mw="${key}" data-feld="${feld}" value="${v!=null?v:""}" aria-label="${esc(x.name)} ${feld}">`;
       h+=`<span class="n"><b style="color:${col};font-weight:600"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col};margin-right:6px"></i>${kan==="t2"?"Aussen":esc(x.name)}</b>${st}</span>${f("min",c.min,0.5)}${f("max",c.max,0.5)}${f("dauer",hat||c.dauer?c.dauer:"",5)}`;
     }));
-    box.innerHTML=h; $("maWarnSpeichern").disabled=true; $("maWarnVerwerfen").hidden=true;
+    box.innerHTML=h; $("maWarnSpeichern").disabled=true; $("maWarnVerwerfen").hidden=true; eingabeFehler($("maWarnSpeichern"),"");
   }
   function maEingaben(){const o={}; document.querySelectorAll("#maWarn input").forEach(i=>{const k=i.dataset.mw; o[k]=o[k]||{}; o[k][i.dataset.feld]=i.value===""?null:+i.value}); return o}
   $("maWarn").addEventListener("input",()=>{const d=STEU&&STEU.maWarn; if(!d) return; const cfg=d.cfg||{}, e=maEingaben();
     maEdit=Object.keys(e).some(k=>{const c=cfg[k]||{}; return ["min","max"].some(f=>(e[k][f]??null)!==(c[f]??null))||((e[k].min!==null||e[k].max!==null)&&(e[k].dauer||0)!==(c.dauer||0))});
-    $("maWarnSpeichern").disabled=!maEdit; $("maWarnVerwerfen").hidden=!maEdit});
+    $("maWarnSpeichern").disabled=!maEdit; $("maWarnVerwerfen").hidden=!maEdit;
+    const schlecht=Object.keys(e).find(k=>e[k].min!==null&&e[k].max!==null&&e[k].min>=e[k].max);
+    eingabeFehler($("maWarnSpeichern"),maEdit&&schlecht?document.querySelector(`#maWarn input[data-mw="${schlecht}"][data-feld="min"]`).getAttribute("aria-label").replace(/ min$/,"")+": Min muss tiefer sein als Max.":"")});
   $("maWarnVerwerfen").addEventListener("click",()=>{maEdit=false;zeichneMaWarn(true)});
   $("maWarnSpeichern").addEventListener("click",async()=>{const e=maEingaben();
     if(await knopfSenden($("maWarnSpeichern"),"Wird gespeichert",{aktion:"maWarn",maWarn:e},"Warnungen gespeichert","tMeld",UI_T)){maEdit=false;zeichneMaWarn(true)}});
@@ -5795,7 +5821,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   $("thRegelnVerwerfen").addEventListener("click",()=>{regelnEdit=false;zeichneRegeln(true)});
   $("thRegelnSpeichern").addEventListener("click",async()=>{const p={}; document.querySelectorAll("#thRegelnBox input").forEach(i=>{if(i.value!=="")p[i.dataset.rp]=einstWert(i)});
     if(await thSenden($("thRegelnSpeichern"),"Regeln werden gespeichert",{aktion:"einstellungen",p},"Regeln gespeichert")) zeichneRegeln(true)});
-  function thDirty(){const c=STEU&&STEU.cfg; if(!c||!thEdit) return; const d=TH_SOLL.some(([k])=>thEdit[k]!==c.p[k]); $("thSpeichern").disabled=!d; $("thSpeichern").classList.toggle("mitAenderung",d); $("thVerwerfen").hidden=!d}
+  function thDirty(){const c=STEU&&STEU.cfg; if(!c||!thEdit) return; const d=TH_SOLL.some(([k])=>thEdit[k]!==c.p[k]); $("thSpeichern").disabled=!d; $("thSpeichern").classList.toggle("mitAenderung",d); $("thVerwerfen").hidden=!d;
+    eingabeFehler($("thSpeichern"),!d?"":thEdit.sollNacht>thEdit.sollTag?"«Abgesenkt» darf nicht höher sein als «Komfort».":thEdit.sollAus>thEdit.sollNacht?"«Auswärts» darf nicht höher sein als «Abgesenkt».":"")}
   $("thSpeichern").addEventListener("click",()=>{if(!thEdit)return; const p={sollTag:thEdit.sollTag,sollNacht:thEdit.sollNacht,sollAus:thEdit.sollAus};
     thSenden($("thSpeichern"),"Sollwerte werden gespeichert",{aktion:"einstellungen",p},`Sollwerte gespeichert: Komfort ${dez(p.sollTag)}, Abgesenkt ${dez(p.sollNacht)}, auswärts ${dez(p.sollAus)} °C`)});
   $("thVerwerfen").addEventListener("click",()=>{thEdit=null;zeichneThermo()});
