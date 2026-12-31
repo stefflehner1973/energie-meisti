@@ -1427,7 +1427,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 31.12.26 16:56</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 31.12.26 17:01</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3446,7 +3446,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   function steuerReiter(){return reiter==="steuerung"||reiter==="boiler"||reiter==="temperatur"}   // beide Reiter brauchen die Daten der Steuerung
   let reiter=store.get("tb.reiter","uebersicht"); if(!REITER[reiter]) reiter="uebersicht";
   function zeigeReiter(r,ohneLaden){
-    if(reiter!==r){   // beim Reiterwechsel alle aufgeklappten Bereiche wieder schliessen (Stephan 04.11.2026), ausser den Zonen im Reiter Steuerung (gemerkt, 29.12.2026)
+    if(reiter!==r){   // beim Reiterwechsel alle aufgeklappten Bereiche wieder schliessen (Stephan 04.11.2026), ausser den Zonen im Reiter Steuerung (29.12.2026)
       document.querySelectorAll("details[open]:not(.zone)").forEach(d=>{d.open=false});
       zuZuklappen();   // Feld «Zuhause» im Raumthermostat (Stephan 17.12.2026)
       if(reiter==="uebersicht"&&!$("kSchalt").hidden){formAuf(false);schaltZiel=null}   // beim Zurückkommen bleibt eine Meldung «hat nicht geklappt» stehen
@@ -4827,10 +4827,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(steuerReiter()) zeichneSteuerung();
   }
   const pill=(v,an,aus,diff)=>v===null||v===undefined?`<span class="spill">–</span>`:`<span class="spill${v?" an":""}${diff?" diff":""}">${v?an:aus}</span>`;
-  /* Zonen zum Ausklappen (Stephan 29.12.2026, Variante A): zugeklappt Punkt (ok, wartet, fehler, aus), Kurzstand in zwei Zeilen und Betriebsart; was offen war, merkt sich das Gerät. */
-  document.querySelectorAll(".zone").forEach(d=>{d.open=store.get("tb.zonen",[]).includes(d.id);
-    d.addEventListener("toggle",()=>{store.set("tb.zonen",[...document.querySelectorAll(".zone[open]")].map(x=>x.id));
-      if(!d.open) d.querySelectorAll("details[open]").forEach(x=>{x.open=false})})});   // zugeklappt: auch alles darin schliessen (Stephan 31.12.2026)
+  /* Zonen zum Ausklappen (Stephan 29.12.2026, Variante A): zugeklappt Punkt (ok, wartet, fehler, aus), Kurzstand in zwei Zeilen und Betriebsart; nach dem Laden der Seite immer alle zu (Stephan 31.12.2026). */
+  document.querySelectorAll(".zone").forEach(d=>d.addEventListener("toggle",()=>{
+    if(!d.open) d.querySelectorAll("details[open]").forEach(x=>{x.open=false})}));   // zugeklappt: auch alles darin schliessen (Stephan 31.12.2026)
   function zoneZeigen(id,z,chip,titel,text){   // titel = [[Text, Farbe], …] oder Text
     const s=$(id).firstElementChild; s.querySelector(".zp").dataset.z=z; s.querySelector(".zchip").textContent=chip;
     s.querySelector(".zkurz b").innerHTML=Array.isArray(titel)?titel.map(([t,f])=>`<span style="color:${f}">${esc(t)}</span>`).join(" · "):esc(titel);
