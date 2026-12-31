@@ -1109,7 +1109,8 @@ button.bsperrknopf:disabled{opacity:.5}
       <div class="uezust" id="bstZust" data-z="aus" aria-live="polite"><div class="z1"><i aria-hidden="true"></i><b id="bstTitel">–</b></div><span id="bstText"></span></div>
       <div class="bstfelder">
         <div><label for="bstMin">Minimum</label><div class="bstf"><button type="button" class="ghost" data-bst="bstMin" data-d="-1" aria-label="Minimum 1 % weniger">−</button><span class="bstein"><input id="bstMin" type="number" min="5" max="100" step="1" inputmode="numeric"><span aria-hidden="true"><small>%</small></span></span><button type="button" class="ghost" data-bst="bstMin" data-d="1" aria-label="Minimum 1 % mehr">+</button></div><small id="bstMinIst"></small></div>
-        <div><label for="bstMax">Maximum</label><div class="bstf"><button type="button" class="ghost" data-bst="bstMax" data-d="-1" aria-label="Maximum 1 % weniger">−</button><span class="bstein"><input id="bstMax" type="number" min="10" max="100" step="1" inputmode="numeric"><span aria-hidden="true"><small>%</small></span></span><button type="button" class="ghost" data-bst="bstMax" data-d="1" aria-label="Maximum 1 % mehr">+</button></div><small id="bstMaxIst"></small></div>
+        <div><label for="bstMax">Maximum</label><div class="bstf"><button type="button" class="ghost" data-bst="bstMax" data-d="-1" aria-label="Maximum 1 % weniger">−</button><span class="bstein"><input id="bstMax" type="number" min="5" max="100" step="1" inputmode="numeric"><span aria-hidden="true"><small>%</small></span></span><button type="button" class="ghost" data-bst="bstMax" data-d="1" aria-label="Maximum 1 % mehr">+</button></div><small id="bstMaxIst"></small></div>
+        <p class="hint" id="bstGleich" style="margin:0" aria-live="polite" hidden></p>
         <button type="button" class="bstgross" id="bstSpeichern" disabled>Einstellen</button>
       </div>
       <div class="krow"><button type="button" class="knopfklein ghost" id="bstVerwerfen" hidden>Verwerfen</button><button type="button" class="knopfklein ghost" id="bstAbbr" hidden>Vormerkung löschen</button></div>
@@ -1425,7 +1426,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 31.12.26 09:58</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 31.12.26 10:11</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4629,7 +4630,6 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const i=Math.floor((t-P.t0)/P.schritt); if(i<0||i>=P.sz.length) return {art:"alltag"};
     return {art:P.arten[P.sz[i]],mod:P.mod[i]};
   }
-  const bstMaxAb=min=>Math.min(100,min+5);   // kleinstes erlaubtes Max: 5 % über Min, höchstens 100 % (wie Google battMaxAb_)
   // Simulation ab jetzt bis Ende morgen in 15-Minuten-Schritten
   function battSim(soc){
     if(!prog||!prog.stunden||soc==null) return null;
@@ -4658,7 +4658,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     let tb=aktLetzt&&aktLetzt.temp&&typeof aktLetzt.temp.t==="number"?aktLetzt.temp.t:null;
     const gesperrt=!!(aktLetzt&&aktLetzt.k14&&aktLetzt.k14.a&&aktLetzt.k14.a[0]===1);
     // Grenzen: Min/Max am Fronius mit Soll (aktLetzt.bst), sonst die Reserve aus den Messwerten (Google lastmodell batt.reserve) und 100 %
-    const B=aktLetzt&&aktLetzt.bst||null, sollMin=B?B.smin:0; let gMin=B?Math.min(B.min,B.smin):(LM&&LM.batt&&LM.batt.reserve)||0, gMax=B?Math.max(B.smax,bstMaxAb(gMin)):100;
+    const B=aktLetzt&&aktLetzt.bst||null, sollMin=B?B.smin:0; let gMin=B?Math.min(B.min,B.smin):(LM&&LM.batt&&LM.batt.reserve)||0, gMax=B?Math.max(B.smax,gMin):100;
     const grenzen=[[t0,gMin,gMax]];
     let e=soc/100*cap; const pts=[[t0,soc,0,0,tb]];
     for(let t=t0;t<ende;t+=schritt){
@@ -4672,8 +4672,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       const rest=ueber>0?ueber*dt/1000-(neu-e):0;
       if(rest>0&&!gesperrt&&tb!=null&&tb<75){const kw=Math.min(rest/dt,pmax/1000); tb+=kw*dt/BOILER_KWH_PRO_K}
       // Soll höher als Min: Min wächst mit der Sonne mit, 1 bis 2 % unter dem Ladestand, in Schritten ab 2 % (Google battEntscheiden_)
-      if(sollMin>gMin){const bp=neu/cap*100+1e-9, bis=bp>=100?100:Math.floor(bp)-1, m=bis>=sollMin?sollMin:laden>50&&bis>=gMin+2?bis:gMin;
-        if(m!==gMin){gMin=m; gMax=Math.max(B.smax,bstMaxAb(m)); grenzen.push([t+schritt,gMin,gMax])}}
+      if(sollMin>gMin){const bp=neu/cap*100+1e-9, bis=Math.max(bp>=B.smax?B.smax:0,Math.floor(bp)-1), m=bis>=sollMin?sollMin:laden>50&&bis>=gMin+2?bis:gMin;
+        if(m!==gMin){gMin=m; gMax=Math.max(B.smax,m); grenzen.push([t+schritt,gMin,gMax])}}
       e=neu; d.teile.grund+=g*dt/1000; d.teile.wp+=w*dt/1000;
       pts.push([t+schritt,e/cap*100,Math.round(last),Math.round(pv(tm)),tb==null?null:Math.round(tb*10)/10]);
     }
@@ -5006,11 +5006,12 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       g.splice(k,2,{i:Math.min(a.i,b.i),hoch:a.hoch,tief:b.tief,oben:b.tief<12,l:b.l.concat(a.l)}); k=0}
     return g.sort((a,b)=>a.i-b.i).map(q=>({y:q.oben?Y(q.hoch)-6:Y(q.tief)+15,svg:q.l.map(([v,n,f])=>`<tspan fill="${f}">${n} ${v} %</tspan>`).join(" · ")}));
   }
+  const bstMinLinks=g=>`min(${g.min}%${g.min===g.max?" - 8px":""},100% - 8px)`;   // Strich für Min im Balken; ist Max gleich, steht er links daneben
   /** Übersicht: Striche für Min, Max (gilt am Fronius) und Soll (Wunsch, nur wenn er abweicht) im Balken. */
   function bstBalkenZeigen(b){
     const el=$("bGrenzen"); if(!el) return; el.hidden=!b; if(!b){el.innerHTML="";return}
     const sm=b.smin!==b.min, sx=b.smax!==b.max, zeile=(w,n,k)=>bstPlaetze(w,3.1,6.3).map((c,i)=>`<span class="${k[i]}" style="left:${c}">${n[i]} ${w[i]} %</span>`).join("");
-    el.innerHTML=`<i class="min" style="left:min(${b.min}%,100% - 8px)"></i><i style="left:calc(${b.max}% - 3px)"></i>`+(sm?`<i class="s" style="left:min(${b.smin}%,100% - 2px)"></i>`:"")+(sx?`<i class="s" style="left:calc(${b.smax}% - 2px)"></i>`:"")+
+    el.innerHTML=`<i class="min" style="left:${bstMinLinks(b)}"></i><i style="left:calc(${b.max}% - 3px)"></i>`+(sm?`<i class="s" style="left:min(${b.smin}%,100% - 2px)"></i>`:"")+(sx?`<i class="s" style="left:calc(${b.smax}% - 2px)"></i>`:"")+
       zeile([b.min,b.max],["Min","Max"],["min",""])+zeile([sm&&b.smin,sx&&b.smax].filter(v=>v!==false),["Soll","Soll"],["s","s"]);
     el.classList.toggle("zwei",sm||sx);
     el.title=`Minimum ${b.min} %, Maximum ${b.max} % am Fronius`+(sm||sx?`; eingestellt: Min ${b.smin} %, Max ${b.smax} %`:"");
@@ -5022,10 +5023,11 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     return l;
   }
   /** Linien im Ladestand-Verlauf (Stephan 23.12.2026, Variante A): Min/Max als Treppe (Max rot, Min blau, Stephan 29.12.2026), Soll orange gestrichelt, solange es abweicht. Vor der ersten Aufzeichnung nichts. */
+  const bstNeben=(min,max,k)=>min===max?(k==="min"?0.9:-0.9):0;   // Min und Max gleich: die zwei Linien liegen aneinander statt aufeinander
   function bstLinien(X,Y,t0,t1,W){
     const l=bstReihe(), ende=Math.min(t1,Date.now()); if(!l.length||ende<=t0) return "";
     const st=l.map((r,i)=>({a:Math.max(t0,r[0]),e:Math.min(ende,i+1<l.length?l[i+1][0]:ende),r})).filter(s=>s.e>s.a); if(!st.length) return "";
-    const y=v=>Y(v).toFixed(1), x=t=>X(t).toFixed(1), treppe=k=>"M"+st.map(s=>`${x(s.a)},${y(s.r[k])}L${x(s.e)},${y(s.r[k])}`).join("L");
+    const y=v=>Y(v).toFixed(1), x=t=>X(t).toFixed(1), treppe=k=>"M"+st.map(s=>{const h=(Y(s.r[k])+bstNeben(s.r[1],s.r[2],k===1?"min":"max")).toFixed(1); return `${x(s.a)},${h}L${x(s.e)},${h}`}).join("L");
     let soll=""; [[3,1],[4,2]].forEach(([s,k])=>st.forEach(q=>{if(q.r[s]!=null&&q.r[s]!==q.r[k]) soll+=`M${x(q.a)},${y(q.r[s])}L${x(q.e)},${y(q.r[s])}`}));
     const r=st[st.length-1].r, xe=X(ende), rechts=xe>W/2, txt=q=>`<text x="${(rechts?xe-8:xe+8).toFixed(1)}" y="${q.y.toFixed(1)}" text-anchor="${rechts?"end":"start"}" font-size="11" font-weight="600" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">${q.svg}</text>`;
     return `<g class="bstlin"><path d="${treppe(1)}" fill="none" stroke="var(--cold-t)" stroke-width="1.6"/><path d="${treppe(2)}" fill="none" stroke="var(--c-bezug)" stroke-width="1.6"/>`+(soll?`<path class="soll" d="${soll}" fill="none" stroke="var(--warm-t)" stroke-width="1.8" stroke-dasharray="5 4"/>`:"")+
@@ -5051,7 +5053,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   function bstPrognose(X,Y,t0,sim,xr){
     const st=bstStuecke(t0,sim); if(!st.length) return "";
     const y=v=>Y(v).toFixed(1), x=t=>X(t).toFixed(1), rot="var(--c-bezug)", blau="var(--cold-t)", or="var(--warm-t)";
-    const treppe=(k,neu)=>{const l=st.filter(s=>!!s.neu===neu); return l.length?`<path d="M${l.map(s=>`${x(s.a)},${y(s[k])}L${x(s.e)},${y(s[k])}`).join("L")}" fill="none" stroke="${k==="min"?blau:rot}" stroke-width="1.6"${neu?' opacity=".65"':""}/>`:""};
+    const treppe=(k,neu)=>{const l=st.filter(s=>!!s.neu===neu); return l.length?`<path d="M${l.map(s=>{const h=(Y(s[k])+bstNeben(s.min,s.max,k)).toFixed(1); return `${x(s.a)},${h}L${x(s.e)},${h}`}).join("L")}" fill="none" stroke="${k==="min"?blau:rot}" stroke-width="1.6"${neu?' opacity=".65"':""}/>`:""};
     const soll=[["smin","min"],["smax","max"]].map(([s,k])=>st.filter(q=>q[s]!=null&&q[s]!==q[k]&&!(q.neu&&k==="max")).map(q=>`M${x(q.a)},${y(q[s])}L${x(q.e)},${y(q[s])}`).join("")).join("");
     const r=st[st.length-1], txt=q=>`<text x="${(xr-3).toFixed(1)}" y="${q.y.toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif" paint-order="stroke" stroke="var(--panel)" stroke-width="3">${q.svg}</text>`;
     return `<g class="bstlin">${treppe("min",false)}${treppe("max",false)}${treppe("min",true)}${treppe("max",true)}`+(soll?`<path class="soll" d="${soll}" fill="none" stroke="${or}" stroke-width="1.8" stroke-dasharray="5 4"/>`:"")+
@@ -5070,7 +5072,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const min=bstZahl("bstMin"), max=bstZahl("bstMax");
     if(min===null||max===null) return "Bitte Minimum und Maximum eingeben.";
     if(min>max) return "Das Minimum darf nicht über dem Maximum liegen.";
-    return min<b.handMin||max>100||max<bstMaxAb(min)?`Min ab ${b.handMin} %, Max bis 100 % und mindestens 5 % über Min (ab Min 95 %: Max 100 %).`:"";
+    return min<b.handMin||max>100?`Min ab ${b.handMin} %, Max bis 100 %.`:"";
   }
   function bstStellen(){["bstMin","bstMax"].forEach(id=>$(id).parentElement.style.setProperty("--n",$(id).value.length))}   // Platz des % hinter der Zahl
   function zeichneBatt(){
@@ -5083,7 +5085,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const vor=ist&&z&&z.min>ist.min;
     const so=$("bstSoc"); so.hidden=soc===null; if(soc!==null){const n=Math.round(soc*10); so.innerHTML=`${Math.floor(n/10)}<small>.${n%10}</small><small>%</small>`}
     $("bstBalken").innerHTML=(soc!==null?`<span class="soc" style="width:${Math.max(0,Math.min(100,soc))}%"></span>`:"")+
-      (ist?`<span class="m min" style="left:min(${ist.min}%,100% - 8px)"></span><span class="m" style="left:calc(${ist.max}% - 3px)"></span>`:"")+(vor?`<span class="m vor" style="left:min(${z.min}%,100% - 2px)"></span>`:"")+
+      (ist?`<span class="m min" style="left:${bstMinLinks(ist)}"></span><span class="m" style="left:calc(${ist.max}% - 3px)"></span>`:"")+(vor?`<span class="m vor" style="left:min(${z.min}%,100% - 2px)"></span>`:"")+
       (ist?bstPlaetze(vor?[ist.min,z.min,ist.max]:[ist.min,ist.max],ist.max===100?2.5:2.1,5.1).map((c,i,l)=>{const m=i&&i<l.length-1; return `<span class="t${m?" vor":i?"":" min"}" style="left:${c}">${m?"Ziel "+z.min:i?"Max "+ist.max:"Min "+ist.min}</span>`}).join(""):"");
     $("bstBalken").setAttribute("aria-label",`Ladestand ${soc!==null?dez(soc)+" %":"unbekannt"}`+(ist?`, Minimum ${ist.min} %, Maximum ${ist.max} %`:"")+(vor?`, vorgemerkt Minimum ${z.min} %`:""));
     // Zustand
@@ -5110,6 +5112,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     bstStellen();
     const geaendert=!!z&&(bstZahl("bstMin")!==z.min||bstZahl("bstMax")!==z.max); if(!geaendert) bstEdit=false;
     $("bstSpeichern").disabled=!geaendert||stumm||!ist; $("bstVerwerfen").hidden=!geaendert; $("bstAbbr").hidden=!vor||geaendert||!!b.netz; eingabeFehler($("bstSpeichern"),geaendert?bstFalsch(b):"");
+    { const n=bstZahl("bstMin"), g=$("bstGleich"); g.hidden=n===null||n!==bstZahl("bstMax")||!!bstFalsch(b); if(!g.hidden) g.textContent=`Batterie wird auf ${n} % gehalten: Sie lädt nicht weiter und gibt nichts ab.`; }
     // orange «noch nicht gespeichert» nur, solange der Wert vom gespeicherten abweicht (blieb nach dem Speichern stehen, Stephan 23.12.2026)
     if(z) [["bstMin",z.min],["bstMax",z.max]].forEach(([id,v])=>{const i=$(id); i.dataset.gesp=String(v??""); if(bstZahl(id)===v){i.classList.remove("ungespeichert"); i.title=""}});
     { const netz=b.netzLaedt&&!b.netz, f=zs==="fehler";   // Kurzstand der zugeklappten Zone; ein Fehler steht ganz da
