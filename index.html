@@ -300,6 +300,10 @@ h2{font-size:1rem;margin:0 0 12px;font-weight:600}
 .big2{font-family:var(--f-display);font-weight:600;font-size:3.6rem;line-height:1;font-variant-numeric:tabular-nums;min-width:3.2ch}
 .big2 small{font-size:1.5rem;color:inherit;margin-left:3px}
 .big2 .zehntel{font-size:1.5rem}   /* Zehntel klein wie das %-Zeichen (09.12.2026) */
+/* Akkuwerte in einer Zeile mit Punkt (Stephan 01.01.2027, Vorschlag C) */
+.bakku{display:flex;gap:8px;align-items:baseline;margin:14px 0 0;border-top:1px solid var(--line);padding-top:10px;font-size:.85rem;color:var(--muted)}
+.bakku i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ok)} .bakku b{color:var(--fg);font-weight:600} .bakku .w{color:var(--warm-t)}
+.bakku[data-z="warn"] i{background:var(--warm)} .bakku[data-z="aus"] i{background:var(--muted)} .bakku[data-z="rot"]{color:var(--c-bezug)} .bakku[data-z="rot"] i{background:var(--c-bezug)} .bakku[data-z="rot"] b:not(.w){color:inherit}
 .bvoll{margin:10px 0 0;font-size:.88rem;color:var(--muted)}
 .bvoll b{color:var(--fg);font-weight:600}
 .bvoll span{font-size:.8rem}
@@ -621,7 +625,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel batt" aria-live="polite">
     <div class="batthead">
-      <div class="label"><b class="tc-batt">Batterie</b> · BYD HVM 19,3 kWh</div>
+      <div class="label"><b class="tc-batt">Batterie</b> · BYD HVM+ 19,3 kWh</div>
       <div class="sub" id="bAge"></div>
     </div>
     <div class="battrow">
@@ -633,6 +637,7 @@ button.bsperrknopf:disabled{opacity:.5}
       <div><b id="bUpd">–</b><span>Gemessen</span></div>
       <div><b id="bSrc">Fronius</b><span>Quelle</span></div>
     </div>
+    <p class="bakku" id="bAkku" hidden></p>
     <p class="bvoll" id="bVoll" hidden></p>
     <p class="hint" id="bHint" hidden></p>
   </section>
@@ -1427,7 +1432,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 31.12.26 17:01</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 01.01.27 10:55</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -2262,7 +2267,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     $("bUpd").textContent=socZeit?fTime(socZeit):"–"; $("bAge").textContent=socZeit?fStempel(socZeit):"";
     $("bHint").textContent=soc==null?"Kein Ladestand in der Tabelle. Läuft auf dem Shelly U12 das Skript „Fronius nach Google“?":"";
     $("bHint").hidden=soc!=null;
-    bstBalkenZeigen(a.bst); aktLetzt=a; battVollZeigen(soc,a.batt||null);
+    akkuZeigen(a.akku); bstBalkenZeigen(a.bst); aktLetzt=a; battVollZeigen(soc,a.batt||null);
     if(steuerReiter()&&STEU){zeichneUeb();zeichneBatt()}   // Boiler mit Überschuss: „jetzt“ mit den frischen Minutenwerten
     // Wärmepumpe
     const wpP=typeof wp.p==="number"?Math.max(0,wp.p):null;
@@ -5008,6 +5013,20 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     return g.sort((a,b)=>a.i-b.i).map(q=>({y:q.oben?Y(q.hoch)-6:Y(q.tief)+15,svg:q.l.map(([v,n,f])=>`<tspan fill="${f}">${n} ${v} %</tspan>`).join(" · ")}));
   }
   const bstMinLinks=g=>`min(${g.min}%${g.min===g.max?" - 8px":""},100% - 8px)`;   // Strich für Min im Balken; ist Max gleich, steht er links daneben
+  /** Akkuwerte in der Karte «Batterie» (Stephan 01.01.2027, Vorschlag C; alle 15 min vom Fronius über den U12). Ohne Werte bleibt die Zeile weg. */
+  function akkuZeigen(k){
+    const el=$("bAkku"); el.hidden=!k||typeof k.v!=="number"; if(el.hidden) return;
+    const alt=Date.now()-k.zeit>60*6e4, krank=typeof k.soh==="number"&&k.soh<100, r=x=>Math.round(x), teile=[];
+    if(alt) teile.push(`<b>Akkuwerte fehlen</b> seit ${fStempel(k.zeit)}`);
+    else{
+      teile.push(`<b>${k.tief?"Akku zu tief":k.knapp?"Spannung momentan tief":"Spannung gut"}</b>`,de(k.v,2)+" V pro Zelle");
+      if(typeof k.tmin==="number"&&typeof k.tmax==="number") teile.push((r(k.tmin)===r(k.tmax)?"":r(k.tmin)+"–")+r(k.tmax)+" °C");
+    }
+    if(krank) teile.push(`<b class="w">Gesundheit ${de(k.soh,0)} %</b>`);
+    el.dataset.z=alt?"aus":k.tief?"rot":k.knapp||krank?"warn":"gut";
+    el.innerHTML="<i></i><span>"+teile.join(" · ")+"</span>";
+  }
+
   /** Übersicht: Striche für Min, Max (gilt am Fronius) und Soll (Wunsch, nur wenn er abweicht) im Balken. */
   function bstBalkenZeigen(b){
     const el=$("bGrenzen"); if(!el) return; el.hidden=!b; if(!b){el.innerHTML="";return}
