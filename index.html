@@ -1432,7 +1432,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 01.01.27 10:55</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 01.01.27 11:41</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3245,7 +3245,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const g=GELD&&GELD.heute, lokQ=g&&mitternacht(g[0])===m&&typeof g[12]==="number"&&g[4]>0?Math.min(1,g[12]/g[4]):null;
     const z=[m,b.pv,b.last,b.bez,b.ein,b.lad,b.ent,(b.bis-m)/36e5]; if(lokQ!=null){z[12]=b.ein*lokQ}
     if(g&&mitternacht(g[0])===m&&typeof g[8]==="number") for(let i=8;i<=11;i++) z[i]=g[i];   // Wallbox mit Herkunft PV/Batterie/Netz von Google (Reiter Analyse)
-    if(g&&mitternacht(g[0])===m&&typeof g[13]==="number") for(let i=13;i<=21;i++) z[i]=g[i];   // Verlust-Aufteilung von Google (bis 5 min alt)
+    if(g&&mitternacht(g[0])===m&&typeof g[13]==="number") for(const i of [13,14,15,16,17,18,19,20,21,24,25,26]) z[i]=g[i];   // Verluste und Herkunft des Hausverbrauchs von Google (bis 5 min alt)
     // Verbrauch Wärmepumpe und Boiler (Reiter Analyse): aus den Minutenwerten, wenn ab Mitternacht vorhanden, sonst von Google
     [["Wärmepumpe","wp",22],["Boiler","boiler",23]].forEach(([n,kk,i])=>{const L=(FL.lines.find(l=>l.name===n)||{series:[]}).series.filter(p=>p.t>=m);
       if(b.hat[kk]&&L[0].t<=m+15*6e4) z[i]=b[kk]; else if(g&&mitternacht(g[0])===m&&typeof g[i]==="number") z[i]=g[i]});
@@ -4311,6 +4311,12 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     !hausGanz(r)?"Hausverbrauch unvollständig (Fronius nur "+de(typeof r[7]==="number"?r[7]:0,1)+" h gemessen)":"";
   const uebTag=r=>uebFehlt(r)?null:Math.max(0,(r[2]||0)-r[22]-r[23]-wbTag(r));
   const ebTageAlle=()=>{const hz=heuteZeile();return GELD.tage.filter(r=>!(r[7]<1)).concat(hz?[hz]:[])};   // Tage ohne Messung weglassen
+  // Herkunft des Hausverbrauchs: PV direkt, Batterie, Netz; dazu Netz in die Batterie (nB). Von Google je Minute gerechnet (Spalten 24–26, Stephan 01.01.2027),
+  // auf den Hausverbrauch abgestimmt (laufender Tag: Google ist bis 5 min älter). Fehlen sie (Tage aus Solar.web): wie früher aus den Tagessummen
+  const ebTeilung=r=>{const pv=r[1]||0, haus=r[2]||0, bez=r[3]||0, ein=r[4]||0, lad=r[5]||0, ent=r[6]||0;
+    if(typeof r[24]==="number"){const nB=Math.min(bez,r[26]||0), netz=Math.min(haus,bez-nB), b=r[25]||0, entH=Math.min(ent,r[24]+b>0?b*(haus-netz)/(r[24]+b):0); return {gem:true,direkt:Math.min(pv,haus-netz-entH),entH,netz,nB}}
+    const direkt=Math.max(0,Math.min(pv-lad-ein,haus-ent-bez));
+    return {gem:false,direkt,entH:ent-Math.max(0,Math.min(ent,direkt+ent+bez-haus)),netz:bez,nB:0}};
   // Tage zu Monaten bzw. Jahren zusammenzählen (nur Tage ab j0 und vor j1); z.n = Anzahl Tage mit Daten
   function ebSummen(alle,jahre,j0,j1){const M={};
     alle.filter(r=>r[0]>=j0&&r[0]<j1).forEach(r=>{const d=new Date(r[0]), k=jahre?d.getFullYear():d.getFullYear()*12+d.getMonth(); const z=M[k]||(M[k]=[jahre?new Date(k,0,1).getTime():new Date(d.getFullYear(),d.getMonth(),1).getTime(),0,0,0,0,0,0,0]); for(let i=1;i<=6;i++) z[i]+=r[i]||0; z[7]+=r[7]||0; z.n=(z.n||0)+1;
@@ -4318,8 +4324,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       if(typeof r[13]==="number"){z.nv=(z.nv||0)+1; for(let i=13;i<=21;i++) z[i]=(z[i]||0)+(typeof r[i]==="number"?r[i]:0)}
       if(typeof r[22]==="number"){z.nw=(z.nw||0)+1; z[22]=(z[22]||0)+r[22]}   // Verbrauch Wärmepumpe (seit 11.12.2026), z.nw = Tage mit Wert
       if(typeof r[23]==="number"){z.nb=(z.nb||0)+1; z[23]=(z[23]||0)+r[23]}   // Verbrauch Boiler, z.nb = Tage mit Wert
-      {const u=uebTag(r); if(u!=null){z.nu=(z.nu||0)+1; z[24]=(z[24]||0)+u}}});   // Übriges (nur in den Summen als Spalte 24), z.nu = Tage mit Wert
-    return Object.keys(M).sort((a,b)=>a-b).map(k=>M[k])}
+      {const u=uebTag(r); if(u!=null){z.nu=(z.nu||0)+1; z.ueb=(z.ueb||0)+u}}
+      {const t=ebTeilung(r); if(t.gem) z.nt=(z.nt||0)+1; [t.direkt,t.entH,t.nB].forEach((v,i)=>{z[24+i]=(z[24+i]||0)+v})}});   // z.ueb = Übriges, z.nu = Tage mit Wert; z.nt = Tage mit Herkunft je Minute
+    return Object.keys(M).sort((a,b)=>a-b).map(k=>{if(!M[k].nt) M[k][24]=null; return M[k]})}
   function zeichneEB(){
     if(!$("chartEB")||!GELD) return;
     const alle=ebTageAlle();
@@ -4342,23 +4349,23 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const biMittel=(()=>{const L=GELD.tage.filter(r=>typeof r[15]==="number"&&r[7]>=20).slice(-30);if(L.length<3)return null;
       const kwh=L.reduce((a,r)=>a+r[15],0)/L.reduce((a,r)=>a+r[7],0);return kwh>0?{kwh,n:L.length}:null})();   // kWh je Stunde Messdauer
     const tage=roh.map(r=>{const pv=r[1]||0, haus=r[2]||0, bez=r[3]||0, ein=r[4]||0, lad=r[5]||0, ent=r[6]||0;
-      const direkt=Math.max(0,Math.min(pv-lad-ein,haus-ent-bez));
-      const vlP=Math.max(0,pv-direkt-lad-ein);   // Verluste auf dem Weg PV → Batterie/Netz
+      const {direkt,entH,netz,nB}=ebTeilung(r), ladP=Math.max(0,lad-nB);   // ladP: von der PV in die Batterie
+      const vlP=Math.max(0,pv-direkt-ladP-ein);   // Verluste auf dem Weg PV → Haus/Batterie/Netz
       // 09.11.2026: Entladeverluste (Batterie DC → Haus AC, Eigenverbrauch Wechselrichter/Batterie): mehr entladen als im Haus ankam
-      const vlE=Math.max(0,Math.min(ent,direkt+ent+bez-haus)), entH=ent-vlE, vl=vlP+vlE;
+      const vlE=ent-entH, vl=vlP+vlE;
       const dt=new Date(r[0]), lauf=jahre?dt.getFullYear()===jetzt0.getFullYear():dt.getMonth()===jetzt0.getMonth()&&dt.getFullYear()===jetzt0.getFullYear();
       const tm=jahre?((dt.getFullYear()%4===0)?366:365):monate?new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate():0;
       // Verluste gemessen zugeordnet (Google, seit 10.11.2026): Wechselrichter PV / Entladen, Batterie intern, Ladestand-Sprünge, Betriebsstunden
       const mv=typeof r[13]==="number"&&(!sum||r.nv===r.n)?{wrP:r[13],wrE:r[14]||0,bi:typeof r[15]==="number"?r[15]:null,spr:r[16]||0,h:r[17]||0}:null;
       // Batterie intern negativ = unmöglich (Ladestand der BYD ungenau, vor allem um 20 %) → Durchschnitt der letzten Tage anteilig einsetzen (Stephan 12.11.2026)
       if(mv&&mv.bi!=null&&mv.bi<0&&biMittel){mv.biGem=mv.bi; mv.biH=sum?Math.max(0,r[7]||0):Math.min(24,Math.max(0,r[7]||0)); mv.bi=Math.round(biMittel.kwh*mv.biH*1000)/1000}
-      const biS=mv&&mv.bi>0?Math.min(lad,mv.bi):0;   // Batterie-Verlust auf der Säule
+      const biS=mv&&mv.bi>0?Math.min(ladP,mv.bi):0;   // Batterie-Verlust auf der Säule
       // Anteil Wallbox (Auto) je Herkunft, höchstens so viel wie der Teil der Säule; ohne Aufteilung anteilig verteilt (Stephan 24.11.2026, Variante 1)
       const au=(()=>{const w=typeof r[8]==="number"?r[8]:0; if(!o.auto||!(w>0.005)) return null;
-        let t=wbTeile([0,w,r[9],r[10],r[11]]); const h=direkt+entH+bez, ohne=t[3]>0.05;
-        if(t[3]>0&&h>0) t=[t[0]+t[3]*direkt/h,t[1]+t[3]*entH/h,t[2]+t[3]*bez/h];
-        return {pv:Math.min(direkt,t[0]),b:Math.min(entH,t[1]),n:Math.min(bez,t[2]),tot:w,ohne}})();
-      return {t:r[0],pv,haus,bez,ein,lad,ent,entH,direkt,vl,vlP,vlE,mv,biS,au,dauer:r[7],n:r.n,lauf,leer:!!r.leer,teil:!r.leer&&(sum?(r.n<tm&&!lauf):(mitternacht(r[0])!==mitternacht(Date.now())&&typeof r[7]==="number"&&r[7]<20))}});
+        let t=wbTeile([0,w,r[9],r[10],r[11]]); const h=direkt+entH+netz, ohne=t[3]>0.05;
+        if(t[3]>0&&h>0) t=[t[0]+t[3]*direkt/h,t[1]+t[3]*entH/h,t[2]+t[3]*netz/h];
+        return {pv:Math.min(direkt,t[0]),b:Math.min(entH,t[1]),n:Math.min(netz,t[2]),tot:w,ohne}})();
+      return {t:r[0],pv,haus,bez,ein,lad,ladP,ent,entH,netz,nB,direkt,vl,vlP,vlE,mv,biS,au,dauer:r[7],n:r.n,lauf,leer:!!r.leer,teil:!r.leer&&(sum?(r.n<tm&&!lauf):(mitternacht(r[0])!==mitternacht(Date.now())&&typeof r[7]==="number"&&r[7]<20))}});
     // Wechselrichter: Verlust = a (fest, solange er arbeitet) + k × Leistung, gerechnet aus den letzten 30 Tagen → wird mit jedem Tag genauer
     const fit=(()=>{const S=[0,0,0,0,0], L=GELD.tage.filter(r=>typeof r[17]==="number"&&r[17]>0).slice(-30);L.forEach(r=>{for(let i=0;i<5;i++) S[i]+=r[17+i]||0});
       const det=S[0]*S[2]-S[1]*S[1]; if(S[0]<24||!(det>0)) return null;
@@ -4378,7 +4385,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     o.leg.innerHTML=(nur?"":`<span><b style="color:var(--fg);font-family:inherit;font-weight:700">P</b>&nbsp;Produktion (PV)</span><span><b style="color:var(--fg);font-family:inherit;font-weight:700">V</b>&nbsp;Verbrauch (Haus)</span>`)+[["PV direkt im Haus",T.direkt,"direkt"],["Batterie ("+(nur==="P"?"laden":nur==="V"?"entladen":"laden / entladen")+")",T.batt,"batt"],["Einspeisung",T.ein,"ein","P"],["Netzbezug",T.netz,"netz","V"]].filter(x=>!nur||!x[3]||x[3]===nur).map(([n,c,k])=>`<span data-hl="${k}" style="color:${c};font-weight:600">${n}</span>`).join("")+`${vlLeg("vl",T.vl,id+"VerlL",nur==="V"?"Verluste beim Entladen":"Verluste Wechselrichter",nur==="V"?"Grau schraffiert, oben auf der Säule: was beim Entladen der Batterie auf dem Weg ins Haus verloren ging (Wechselrichter).":"Grau schraffiert, oben auf "+(nur?"der Säule":"beiden Säulen")+": alles, was hineinkommt (PV, Batterie entladen, Netzbezug), minus alles, was herausgeht (Haus, Batterie laden, Einspeisung) = Umwandlung im Wechselrichter.")}${o.auto?vlLeg("auto","var(--c-wb)",id+"WbL","schraffiert = ins Auto (Wallbox)","Schraffierter Teil von PV, Batterie und Netzbezug: Strom, der an diesem Tag ins Auto (Wattpilot) ging (waagrechte Streifen, Verluste schräg).",90):""}${nur==="V"?"":vlLeg("vlb",T.batt,id+"VerlBL","Verluste Batterie","Grün schraffiert, oben auf der "+(nur?"":"P-")+"Säule (unter den Wechselrichter-Verlusten): was in der Batterie selbst verloren ging (geladen − entladen − Änderung Ladestand). Höchstens so viel, wie am Tag geladen wurde; Maus auf «Verluste» unten zeigt alle Werte.",-45)}`;
     if(!tage.some(d=>!d.leer)){svg.innerHTML="";o.ro.textContent="Noch keine Tageswerte"+(o.leerText||"")+".";if(o.gilt)giltSetzen(id,"");return}
     if(o.gilt) giltSetzen(id,o.gilt(tage));
-    const max=o.max||Math.max(1,...tage.map(d=>nur==="P"?d.pv:nur==="V"?d.haus:Math.max(d.pv,d.haus))), step=niceStep(max,4), top=Math.ceil(max/step)*step;
+    const max=o.max||Math.max(1,...tage.map(d=>nur==="P"?d.pv:nur==="V"?d.haus+d.vlE:Math.max(d.pv,d.haus+d.vlE))), step=niceStep(max,4), top=Math.ceil(max/step)*step;
     const Y=v=>Tb+(top-v)/top*(H-Tb-Bb), n=tage.length, sp=(W-Lb-Rb)/n, bw=nur?Math.max(3,Math.min(30,sp*0.62)):Math.max(3,Math.min(18,sp*0.34)), gap=nur?0:Math.max(1,Math.min(3,sp*0.04));
     const xP=nur?-bw/2:-gap/2-bw, xV=nur?-bw/2:gap/2;   // linke Kante der P- bzw. V-Säule ab Mitte
     let g=`<defs>${muster(id+"Verl","var(--muted)")}${muster(id+"VerlB","var(--c-batt)",-45)}${o.auto?muster(id+"WbP",C.direkt,90)+muster(id+"WbB",C.batt,90)+muster(id+"WbN",C.netz,90):""}</defs>`;
@@ -4398,10 +4405,10 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     tage.forEach((d,i)=>{const cx=Lb+sp*i+sp/2;
       g+=`<rect class="ebsel" data-i="${i}" x="${(Lb+sp*i+1).toFixed(1)}" y="${Tb}" width="${(sp-2).toFixed(1)}" height="${(H-Tb-Bb+(nur?20:30)).toFixed(1)}" rx="5" fill="var(--muted)" opacity="0"/>`;   // Hintergrund des gewählten Tages
       // P: Batterie-Verlust (intern) aus dem grünen Teil herausgenommen, höchstens so viel wie geladen → Säule bleibt = PV (Stephan 10.11.2026); alle Verluste ganz oben (Stephan 13.11.2026)
-      if(nur!=="V") saeule(cx+xP,[[d.direkt,C.direkt,"direkt"],[d.lad-d.biS,C.batt,"batt"],[d.ein,C.ein,"ein"],[d.biS,`url(#${id}VerlB)`,"vlb"],[d.vlP,`url(#${id}Verl)`,"vl"]],"P",i);
+      if(nur!=="V") saeule(cx+xP,[[d.direkt,C.direkt,"direkt"],[d.ladP-d.biS,C.batt,"batt"],[d.ein,C.ein,"ein"],[d.biS,`url(#${id}VerlB)`,"vlb"],[d.vlP,`url(#${id}Verl)`,"vl"]],"P",i);
       // Auto (Wallbox): Teil jeder Farbe schraffiert, oben in der jeweiligen Farbe
       const A=d.au||{pv:0,b:0,n:0};
-      if(nur!=="P") saeule(cx+xV,[[d.direkt-A.pv,C.direkt,"direkt"],[A.pv,`url(#${id}WbP)`,"auto"],[d.entH-A.b,C.batt,"batt"],[A.b,`url(#${id}WbB)`,"auto"],[d.bez-A.n,C.netz,"netz"],[A.n,`url(#${id}WbN)`,"auto"],[d.vlE,`url(#${id}Verl)`,"vl"]],"V",i);   // V: Batterie = was im Haus ankam, schraffiert = Entladeverluste
+      if(nur!=="P") saeule(cx+xV,[[d.direkt-A.pv,C.direkt,"direkt"],[A.pv,`url(#${id}WbP)`,"auto"],[d.entH-A.b,C.batt,"batt"],[A.b,`url(#${id}WbB)`,"auto"],[d.netz-A.n,C.netz,"netz"],[A.n,`url(#${id}WbN)`,"auto"],[d.vlE,`url(#${id}Verl)`,"vl"]],"V",i);   // V: Batterie = was im Haus ankam, schraffiert = Entladeverluste
       // Kennbuchstaben unter jeder Säule: P = Produktion, V = Verbrauch
       const fs=bw>=11?10:8.5;
       if(!nur) g+=`<text x="${(cx-gap/2-bw/2).toFixed(1)}" y="${(Y(0)+11).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">P</text><text x="${(cx+gap/2+bw/2).toFixed(1)}" y="${(Y(0)+11).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="600" fill="var(--muted)" font-family="IBM Plex Sans, sans-serif">V</text>`;
@@ -4427,7 +4434,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
         zl("WR Entladen",k(v.wrE),pz(v.wrE,d.ent)&&pz(v.wrE,d.ent)+" des Entladenen")+
         zl("Batterie intern",v.bi==null?"–":ca+k(v.bi),v.bi!=null&&d.lad>=1?pz(v.bi,d.lad)+" des Geladenen":"")+`</div>`+
         // Erklärung unter den Zahlen, kleiner und eng (Stephan 11.11.2026)
-        `<div class="vlk">Verluste entstehen nur auf dem Weg des Solarstroms durch Wechselrichter und Batterie; Netzbezug geht direkt ins Haus. An Tagen mit wenig Sonne ist der Anteil hoch, weil Grundverbrauch und Entladen in der Nacht trotzdem anfallen.</div>`;
+        `<div class="vlk">Verluste entstehen nur auf dem Weg des Solarstroms durch Wechselrichter und Batterie; Netzbezug geht normalerweise direkt ins Haus. An Tagen mit wenig Sonne ist der Anteil hoch, weil Grundverbrauch und Entladen in der Nacht trotzdem anfallen.</div>`;
       if(fit&&v.h>0){const g=Math.min(wr,fit.a*v.h);
         box+=`<div class="vlk">Wechselrichter zusammen ${k(wr)}: Grundverbrauch ${k(g)} (${Math.round(fit.a*1000)}&nbsp;W während ${de(v.h,v.h>=100?0:1)}&nbsp;h Betrieb) + Umwandlung ${k(Math.max(0,wr-g))} (${de(fit.k*100,1)}&nbsp;% der Leistung). Gerechnet aus ${fit.n===1?"1 Tag":fit.n+" Tagen"}, wird mit jedem Tag neu bestimmt.</div>`}
       if(v.bi!=null&&v.bi-d.biS>=0.05) box+=`<div class="vln">Säule zeigt vom Batterie-Verlust ${k(d.biS)} (höchstens das Geladene), der Rest ging beim Entladen bzw. aus früher Geladenem verloren.</div>`;
@@ -4438,8 +4445,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const letzter=(()=>{for(let i=tage.length-1;i>=0;i--) if(!tage[i].leer) return tage[i]; return tage[tage.length-1]})();   // ohne leere Plätze am Ende (Tage, die noch kommen)
     let ebI=tage.indexOf(letzter);   // Tag, der unten in der Zeile steht
     const zeig=(d,m=true)=>{ebI=tage.indexOf(d);markiere(m?ebI:-1);const tg=sum?(jahre?"":MON[new Date(d.t).getMonth()]+" ")+new Date(d.t).getFullYear()+(d.teil?"*":""):mitternacht(d.t)===heute?"Heute":fDay(d.t)+(d.teil?"*":"");if(d.leer){o.ro.innerHTML=`<div class="ebtab"><b class="c1">${tg}</b><span class="lb" style="color:var(--muted)">keine Werte</span></div>`;return}
-      o.ro.innerHTML=`<div class="ebtab"><b class="c1">${tg}</b>`+(nur==="V"?"":`<b class="lb">Produktion ${k(d.pv)} kWh</b><span class="pf">→</span>${f(T.direkt,"Haus "+k(d.direkt),"a","P direkt")}${f(T.batt,"Batterie "+k(d.lad),"b","P batt vlb")}${f(T.ein,"Einspeisung "+k(d.ein),"a3","P ein")}`+vlZeile(d))+
-      (nur==="P"?"":`<b class="lb${nur?"":" lb2"}">Verbrauch ${k(d.haus)} kWh</b><span class="pf">←</span>${f(T.direkt,"PV "+k(d.direkt),"a","V direkt")}${f(T.batt,"Batterie "+k(d.entH),"b","V batt")}${f(T.netz,"Netzbezug "+k(d.bez),"a3","V netz")}`+(d.au?`<span class="vl" data-ebh="V auto" style="color:var(--c-wb);font-weight:600">davon Auto ${k(d.au.tot)}&nbsp;kWh <span style="font-weight:400">(PV ${k(d.au.pv)} · Batterie ${k(d.au.b)} · Netz ${k(d.au.n)}${d.au.ohne?", teils geschätzt":""})</span></span>`:"")+(nur&&d.vlE>=0.05?`<span class="vl" style="color:${T.vl};font-weight:600">Verluste beim Entladen ${k(d.vlE)}&nbsp;kWh</span>`:""))+`</div>`+(d.teil?`<div style="font-size:.72rem;margin-top:3px">${sum?`* unvollständig${jahre?"es Jahr":"er Monat"} (nur ${d.n} Tage mit Daten)`:`* unvollständiger Messtag (nur ${de(d.dauer,1)} h gemessen)`}</div>`:"")+``};
+      o.ro.innerHTML=`<div class="ebtab"><b class="c1">${tg}</b>`+(nur==="V"?"":`<b class="lb">Produktion ${k(d.pv)} kWh</b><span class="pf">→</span>${f(T.direkt,"Haus "+k(d.direkt),"a","P direkt")}${f(T.batt,"Batterie "+k(d.ladP),"b","P batt vlb")}${f(T.ein,"Einspeisung "+k(d.ein),"a3","P ein")}`+vlZeile(d))+
+      (nur==="P"?"":`<b class="lb${nur?"":" lb2"}">Verbrauch ${k(d.haus)} kWh</b><span class="pf">←</span>${f(T.direkt,"PV "+k(d.direkt),"a","V direkt")}${f(T.batt,"Batterie "+k(d.entH),"b","V batt")}${f(T.netz,"Netzbezug "+k(d.netz),"a3","V netz")}`+(d.nB>=0.1?`<span class="vl" style="color:${T.netz};font-weight:600">Netz in Batterie ${k(d.nB)}&nbsp;kWh <span style="font-weight:400">(Netzbezug total ${k(d.bez)})</span></span>`:"")+(d.au?`<span class="vl" data-ebh="V auto" style="color:var(--c-wb);font-weight:600">davon Auto ${k(d.au.tot)}&nbsp;kWh <span style="font-weight:400">(PV ${k(d.au.pv)} · Batterie ${k(d.au.b)} · Netz ${k(d.au.n)}${d.au.ohne?", teils geschätzt":""})</span></span>`:"")+(nur&&d.vlE>=0.05?`<span class="vl" style="color:${T.vl};font-weight:600">Verluste beim Entladen ${k(d.vlE)}&nbsp;kWh</span>`:""))+`</div>`+(d.teil?`<div style="font-size:.72rem;margin-top:3px">${sum?`* unvollständig${jahre?"es Jahr":"er Monat"} (nur ${d.n} Tage mit Daten)`:`* unvollständiger Messtag (nur ${de(d.dauer,1)} h gemessen)`}</div>`:"")+``};
     clearTimeout(ZU.zur);   // Zeitgeber «Maus weg» vom letzten Zeichnen stoppen (schrieb sonst nach Wechsel Monat/Jahr die alte Zeile; 11.12.2026)
     let fest=tage.find(d=>d.t===ZU.fest)||null;   // fest = angeklickter Tag
     const zurueck=()=>{ZU.zur=null; ZU.maus=null; fest&&tage.includes(fest)?zeig(fest):zeig(letzter,false)};
@@ -4502,7 +4509,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   const GERAETE_AN=[
     {id:"anW",ro:"readoutAW",name:"Wärmepumpe",farbe:"var(--c-wp)",i:22,nz:"nw"},
     {id:"anB",ro:"readoutAB",name:"Boiler",farbe:"var(--c-boiler)",i:23,nz:"nb"},
-    {id:"anU",ro:"readoutAU",name:"Übriges",farbe:"var(--c-ueb)",i:24,nz:"nu",wert:(r,sum)=>sum?(typeof r[24]==="number"?r[24]:null):uebTag(r),grund:(r,sum)=>sum?"":uebFehlt(r)}];
+    {id:"anU",ro:"readoutAU",name:"Übriges",farbe:"var(--c-ueb)",i:24,nz:"nu",wert:(r,sum)=>sum?(typeof r.ueb==="number"?r.ueb:null):uebTag(r),grund:(r,sum)=>sum?"":uebFehlt(r)}];
   function anBlaettern(r){
     const d=new Date(anStart());
     anRef=anModus==="jahr"?new Date(d.getFullYear()+r,0,1).getTime():new Date(d.getFullYear(),d.getMonth()+r,1).getTime();
@@ -4537,7 +4544,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       art="monate"; $("anLabel").textContent=String(y);
     }else{ roh=ebSummen(alle,true,0,Infinity); art="jahre"; $("anLabel").textContent="alle Jahre"; }
     // Skala: jedes Diagramm eigene (Standard); Knopf «gleiche Skala» beim Verbrauch → beide gleich hoch, vergleichbar (Stephan 24.11.2026)
-    const max=anGleich?Math.max(1,...roh.map(r=>Math.max(r[1]||0,r[2]||0))):null;
+    const max=anGleich?Math.max(1,...roh.map(r=>Math.max(r[1]||0,(r[2]||0)+(r[6]||0)-ebTeilung(r).entH))):null;
     $("anSkala").setAttribute("aria-pressed",String(anGleich));
     const leerText=monat?(anRef==null?" in den letzten "+AN_TAGE+" Tagen":" in diesem Monat"):jahr?" in diesem Jahr":"";
     // oben rechts im Titel: welcher Zeitraum gilt (wie bei den anderen Diagrammen)
@@ -4549,7 +4556,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   }
   // Verbrauch Wärmepumpe, Boiler, Übriges (Stephan 11.12.2026): Säulen mit derselben x-Achse wie Produktion und Verbrauch (gleiche
   // Breite, Ränder, Plätze und Beschriftung wie ebZeichnen mit o.nur), je eigene Skala. Werte aus den Tageswerten von Google
-  // (Spalte 22 «WP kWh», 23 «Boiler kWh»); Übriges = Haus − WP − Boiler − Wallbox (uebTag), in den Summen Spalte 24.
+  // (Spalte 22 «WP kWh», 23 «Boiler kWh»); Übriges = Haus − WP − Boiler − Wallbox (uebTag), in den Summen r.ueb.
   function geraetZeichnen(o,c){
     const svg=$(c.id), ro=$(c.ro), ZU=EB_ZUST[c.id], jahre=o.art==="jahre", monate=o.art==="monate", sum=monate||jahre, jetzt0=new Date(), heute=mitternacht(Date.now());
     const tage=o.roh.map(r=>{const dt=new Date(r[0]), lauf=jahre?dt.getFullYear()===jetzt0.getFullYear():dt.getMonth()===jetzt0.getMonth()&&dt.getFullYear()===jetzt0.getFullYear();
