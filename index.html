@@ -1445,7 +1445,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 02.01.27 08:25</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 02.01.27 08:50</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -3146,6 +3146,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   zeitFelder(Date.now());
   function renderFlow(){
     if($("tabEnergie").hidden) return;
+    // 02.01.2027 (Stephan: «wird irgendwie nicht aktualisiert»): bei «Jetzt» laufen Datum und Uhrzeit mit (vorher blieb stehen, wann die Seite geöffnet wurde);
+    // nicht, während man gerade in einem der Felder ist
+    if(!flowZeit&&!["fDatum","fUhr"].includes((document.activeElement||{}).id)) zeitFelder(Date.now());
     const svg=$("flow"), a=(flowZeit?flowSnap:letzteAktuell)||{}, f=a.fronius;
     const hint=$("fHint");
     if(flowZeit&&!f){
