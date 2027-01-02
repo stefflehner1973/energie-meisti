@@ -211,7 +211,12 @@ button.ghost{background:transparent;color:var(--accent)}
 .bstregz{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:8px 6px;font-size:.92rem} .bstregz small{display:block;color:var(--muted);font-size:.8rem} .bstregz>span:last-child{white-space:nowrap}
 #bstPanel .bstauto input{width:52px;height:36px;min-height:0;padding:0 2px;text-align:center;font-size:1rem;font-weight:600;appearance:textfield;-moz-appearance:textfield} .bstauto input::-webkit-inner-spin-button,.bstauto input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 @media (max-width:640px){#bstPanel .bstauto input{height:44px;width:48px} .bstreg.edit .bstk{grid-template-columns:3.5em 48px auto;gap:4px} .bstreg td,.bstreg th{padding-left:3px;padding-right:3px}}
-#bstArt button{padding:8px 12px}
+#bstArt button{padding:8px 12px;white-space:nowrap} #bstArt button.plan{color:var(--warm-t);background:color-mix(in srgb,var(--warm) 14%,transparent)} @media (max-width:640px){#bstArt button{padding:8px 7px;font-size:.82rem;white-space:normal;line-height:1.25;min-width:min-content}}   /* breite Schrift: der Knopf wird zweizeilig, statt abgeschnitten */
+/* «Automatisch ab …» und Tagesgrenze (Stephan 02.01.2027, Varianten A, C, E) */
+#bstGrenze button{align-self:flex-start;margin-top:8px;min-height:40px} #bstAbFrage{width:min(400px,calc(100vw - 32px))} #bstAbFrage .hint{margin:8px 0} #bstAbStd{margin-bottom:4px}
+.bstabz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:14px} .bstabz label{font-size:.82rem;font-weight:600;min-width:0} .bstabz input{display:block;width:100%;min-width:0;height:44px;margin-top:4px;padding:0 10px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.bstabl{display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px 10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0 16px;font-size:.88rem} .bstabl>span:nth-child(odd){color:var(--muted)} .bstabl b{font-weight:600;white-space:nowrap} .bstabl small{display:block;color:var(--muted);font-size:.84rem}
+#bstAbFrage .bstwahl button{text-align:center}
 /* Lastmanagement einstellen (28.12.2026): eine Zeile je Last, am Handy Name oben und drei Felder darunter */
 .lmsz{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,120px);gap:6px 16px;align-items:end;padding:10px 0;border-top:1px solid var(--line)} .lmsn{align-self:center} .lmsn b{font-size:.95rem;font-weight:600} .lmsn small{display:block;color:var(--muted);font-size:.8rem}
 .lmsz label>span:first-child{display:block;font-size:.8rem;color:var(--muted);margin-bottom:3px} .lmsf{display:flex;align-items:center;gap:6px} .lmsf small{color:var(--muted)}
@@ -1106,11 +1111,12 @@ button.bsperrknopf:disabled{opacity:.5}
       <div class="uekopf">
         <div class="bstsel" id="bstArt" role="group" aria-label="Betriebsart Batterie">
           <button type="button" data-ba="hand" aria-pressed="false">Von Hand</button>
-          <button type="button" data-ba="anzeige" aria-pressed="false">Nur anzeigen</button>
+          <button type="button" data-ba="ab" id="bstAb" aria-pressed="false">Automatisch ab&nbsp;…</button>
           <button type="button" data-ba="auto" aria-pressed="false">Automatisch</button>
         </div>
       </div>
       <p class="hint" id="bstArtText" style="margin-top:8px"></p>
+      <div id="bstGrenze" aria-live="polite"></div>
       <div class="bstzeile"><div class="bstsoc" id="bstSoc" aria-hidden="true" hidden></div><div class="bstbalken" id="bstBalken" role="img" aria-label="Ladestand der Batterie"></div></div>
       <div class="uezust" id="bstZust" data-z="aus" aria-live="polite"><div class="z1"><i aria-hidden="true"></i><b id="bstTitel">–</b></div><span id="bstText"></span></div>
       <div class="bstfelder">
@@ -1146,6 +1152,13 @@ button.bsperrknopf:disabled{opacity:.5}
         <h3 id="bstFrageTitel"></h3>
         <p id="bstFrageText"></p>
         <div class="bstwahl" id="bstWahl"></div>
+      </dialog>
+      <dialog class="uewarn" id="bstAbFrage" aria-labelledby="bstAbTitel">
+        <h3 id="bstAbTitel">Automatisch ab</h3>
+        <div class="bstabz"><label>Datum<input type="date" id="bstAbDatum"></label><label>Uhrzeit<input type="time" id="bstAbZeit"></label></div>
+        <p class="hint" id="bstAbHinweis" aria-live="polite"></p><button type="button" class="knopfklein ghost" id="bstAbStd">Zurück auf nächste Berechnung</button>
+        <div class="bstabl"><span>Bis dahin</span><span id="bstAbBis"></span><span id="bstAbAb"></span><span id="bstAbDann"></span></div>
+        <div class="bstwahl"><button type="button" class="knopfklein" id="bstAbOk"></button><button type="button" class="knopfklein ghost" id="bstAbZu">Abbrechen</button></div>
       </dialog>
     </section>
     <section class="panel" id="lmsPanel" hidden>
@@ -1432,7 +1445,7 @@ button.bsperrknopf:disabled{opacity:.5}
 
   <section class="panel klein">
     <details id="setup">
-      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 01.01.27 11:41</span></summary>
+      <summary>Verbindung <span class="sub" id="seiteVersion">· Version 02.01.27 08:25</span></summary>
       <p class="hint" id="embedinfo">Die Seite liest alle Werte aus der Google-Tabelle über die Web-App. Sie braucht dafür nur zwei Angaben. Beide erlauben nur das Lesen von Messwerten, nicht das Schalten von Geräten.</p>
       <form id="cfg" style="margin-top:14px">
         <div class="field">
@@ -4619,7 +4632,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
      Boiler: Temperatur wird mitgerechnet (Abkühlung pro Stunde, Aufheizen mit Überschuss, wenn die Batterie voll ist
          und der Boiler nicht gesperrt ist).
      Batterie: hält sich an Min und Max am Fronius (aktLetzt.bst; Stephan 24.12.2026 «linien und rechnung einbauen»): entlädt nicht unter Min,
-         lädt nicht über Max; ist das Soll höher, wächst Min wie in SL20 battEntscheiden_ mit der Sonne mit. Ohne diese Werte wie bisher
+         lädt nicht über Max; ist das Soll höher, wächst Min wie in SL20 battEntscheiden_ mit der Sonne mit, ohne Sonne wird der Ladestand gehalten. Ohne diese Werte wie bisher
          die Reserve aus den Messwerten (LM.batt.reserve, Stephan 21.12.2026). */
   let LM=null, lmZeit=0, lmLaedt=false, aktLetzt=null;
   const BOILER_KWH_PRO_K=0.5, BOILER_P_STD=5100, WP_K_STD=2.0, BATT_LADE_MAX=10000, WP_VORHEIZ_W=2000;   // Boiler: gemessen 0,5 kWh pro Kelvin am Fühler (aussen oben am Boiler, nicht Wassertemperatur) und 5,1 kW Heizleistung (Auswertung 26.10.2026); WP-Annahme bis genug Messtage; Vorheizen nach auswärts gemessen: 03.11.2026 1,9 kW, 23./24.11.2026 2,1 kW
@@ -4684,8 +4697,8 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       // Überschuss, der nicht mehr in die Batterie passt: heizt den Boiler (Fronius-Lastmanagement), falls nicht gesperrt
       const rest=ueber>0?ueber*dt/1000-(neu-e):0;
       if(rest>0&&!gesperrt&&tb!=null&&tb<75){const kw=Math.min(rest/dt,pmax/1000); tb+=kw*dt/BOILER_KWH_PRO_K}
-      // Soll höher als Min: Min wächst mit der Sonne mit, 1 bis 2 % unter dem Ladestand, in Schritten ab 2 % (Google battEntscheiden_)
-      if(sollMin>gMin){const bp=neu/cap*100+1e-9, bis=Math.max(bp>=B.smax?B.smax:0,Math.floor(bp)-1), m=bis>=sollMin?sollMin:laden>50&&bis>=gMin+2?bis:gMin;
+      // Soll höher als Min: Min wächst mit der Sonne mit, 1 bis 2 % unter dem Ladestand, in Schritten ab 2 %; ohne Sonne wird der Ladestand gehalten (Google battEntscheiden_, battHalten_)
+      if(sollMin>gMin){const bp=neu/cap*100+1e-9, bis=Math.max(bp>=B.smax?B.smax:0,Math.floor(bp)-1), m=bis>=sollMin?sollMin:laden>50?(bis>=gMin+2?bis:gMin):Math.max(gMin,Math.min(sollMin,Math.floor(bp-Math.max(0,-laden)*0.00035+1e-9)));
         if(m!==gMin){gMin=m; gMax=Math.max(B.smax,m); grenzen.push([t+schritt,gMin,gMax])}}
       e=neu; d.teile.grund+=g*dt/1000; d.teile.wp+=w*dt/1000;
       pts.push([t+schritt,e/cap*100,Math.round(last),Math.round(pv(tm)),tb==null?null:Math.round(tb*10)/10]);
@@ -5000,7 +5013,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   $("ueVerwerfen").addEventListener("click",()=>{$("uePanel").dataset.dirty="";$("ueMeldung").textContent="";zeichneUeb()});
   const esc=t=>String(t).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
   /* ---------- Batterie: Min/Max am Fronius (rechnet Google in SL20, stellt der Shelly K14 mit dem Skript «Batterie Fronius» ein; Stephan 23.12.2026) ---------- */
-  const BST_Q={hand:"von Hand",netz:"sofort, auch mit Netz",auto:"Automatik",sonne:"mit Sonne erhöht",schutz:"Schutz vor Nachladen"};
+  const BST_Q={hand:"von Hand",netz:"sofort, auch mit Netz",auto:"Automatik",sonne:"mit Sonne erhöht",schutz:"Schutz vor Nachladen",halten:"Ladestand gehalten"};
   const BST_KWH=19.3, BST_LADE_W=450, BST_VERL=1.08, BST_RP=26;   // Nachladen aus dem Netz: gemessen 23.12.2026 rund 450 W; Verluste und Preis nur für die Schätzung in der Rückfrage
   let bstEdit=false, bstUhr=null;
   const bstSoc=()=>{const f=aktLetzt&&aktLetzt.fronius; return f&&f.zeit&&Date.now()-f.zeit<10*6e4&&typeof f.soc==="number"?f.soc:null};
@@ -5102,12 +5115,56 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     return min<b.handMin||max>100?`Min ab ${b.handMin} %, Max bis 100 %.`:"";
   }
   function bstStellen(){["bstMin","bstMax"].forEach(id=>$(id).parentElement.style.setProperty("--n",$(id).value.length))}   // Platz des % hinter der Zahl
+  /* Tagesgrenze (Stephan 02.01.2027, Variante E): 2 Umstellungen vorher und wenn sie erreicht ist eine Meldung, für heute um 10 erhöhen */
+  const BST_ZAEHLER={sonne:["mit Sonne und Automatik","Min wird bis Mitternacht nicht mehr mit der Sonne erhöht. Halten, Schutz und von Hand gehen weiter."],
+    schutz:["für den Schutz","Der Schutz pausiert bis Mitternacht: Der Fronius kann aus dem Netz nachladen."],
+    halten:["zum Halten","Ohne Sonne kann sich die Batterie bis zum Min am Fronius entladen. Schutz und von Hand gehen weiter."]};
+  const bstNah=b=>Object.keys(BST_ZAEHLER).filter(g=>b.zahl&&b.grenzen&&b.grenzen[g]&&b.zahl[g]>=b.grenzen[g]-(b.vorher||0));
+  function bstGrenzeZeigen(b,stumm){
+    const nah=stumm?[]:bstNah(b), mehr=b.mehr||{}, el=$("bstGrenze");
+    const html=Object.keys(BST_ZAEHLER).map(g=>{
+      const ist=nah.includes(g), n=b.zahl&&b.zahl[g], m=b.grenzen&&b.grenzen[g], [was,folge]=BST_ZAEHLER[g], voll=n>=m, kasten=(z,t,x,k)=>`<div class="uezust" data-z="${z}"><div class="z1"><i aria-hidden="true"></i><b>${t}</b></div><span>${x}</span>${k||""}</div>`;
+      if(ist) return kasten(voll?"fehler":"wartet",voll?"Tagesgrenze erreicht":`Noch ${m-n===1?"1 Umstellung":m-n+" Umstellungen"} bis zur Tagesgrenze`,`${n} von ${m} ${was}. ${voll?"":"Danach: "}${folge}`,b.mehr?`<button type="button" class="knopfklein" data-mehr="${g}">Heute 10 mehr erlauben</button>`:"");
+      return mehr[g]&&!stumm?kasten("ok",`Heute ${m} statt ${m-mehr[g]} erlaubt`,`${n} von ${m} ${was}. Ab Mitternacht gelten wieder ${m-mehr[g]}.`):"";
+    }).join("");
+    if(el.dataset.html!==html){el.dataset.html=html; el.innerHTML=html}   // nur wenn nötig, sonst verschwindet beim Nachladen das Drehen im Knopf
+  }
+  /* «Automatisch ab …» (Stephan 02.01.2027, statt «Nur anzeigen»): bis dahin gilt «Von Hand», Standard ist die nächste Berechnung am Abend */
+  const bstWann=t=>{const d=mitternacht(t), h=mitternacht(Date.now()); return (d===h?"heute":d===mitternacht(h+36*36e5)?"morgen":["So","Mo","Di","Mi","Do","Fr","Sa"][new Date(t).getDay()]+" "+fDay(t))+" "+fTime(t)};
+  const bstAbend=b=>b.regeln?b.regeln.abend:20;
+  function bstNaechste(b){const d=new Date(); d.setHours(bstAbend(b),0,0,0); if(d.getTime()<=Date.now()) d.setDate(d.getDate()+1); return d.getTime()}
+  function bstAbSetzen(t){const d=new Date(t), z=x=>String(x).padStart(2,"0"); $("bstAbDatum").value=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; $("bstAbZeit").value=z(d.getHours())+":"+z(d.getMinutes())}
+  function bstAbWert(){const d=$("bstAbDatum").value, z=$("bstAbZeit").value, t=d&&z?new Date(d+"T"+z).getTime():NaN; return isFinite(t)?t:null}
+  /** Was ab t gilt: der Entscheid vom letzten Abend davor, soweit schon bekannt. */
+  function bstAbDann(b,t){
+    const abends=new Date(t).getHours()>=bstAbend(b), tag=abends?mitternacht(mitternacht(t)+36*36e5):mitternacht(t), heute=mitternacht(Date.now()), v=b.vorschlag, w=x=>`<b>Min ${x.min} %, Max ${x.max} %</b>`;
+    if(v&&v.tag===tag) return w(v)+`<small>berechnet ${bstWann(v.t)}</small>`;
+    if(tag===heute) return "wie bis dahin<small>bis zur nächsten Berechnung am Abend</small>";
+    if(b.vorschau&&tag===mitternacht(heute+36*36e5)) return w(b.vorschau)+"<small>voraussichtlich, nach der Sonne von morgen</small>";
+    return `nach der Sonne<small>berechnet am Abend davor ab ${bstAbend(b)} Uhr</small>`;
+  }
+  function bstAbZeichnen(){
+    const b=STEU&&STEU.batt, t=bstAbWert(), std=b&&t===bstNaechste(b), falsch=t===null?"Bitte Datum und Uhrzeit wählen.":t<=Date.now()?"Dieser Zeitpunkt ist schon vorbei.":t>=Date.now()+60*864e5?"Höchstens 60 Tage voraus.":""; if(!b) return;
+    $("bstAbHinweis").textContent=falsch||(std?"Nächste Berechnung der Automatik":""); $("bstAbHinweis").hidden=!falsch&&!std; $("bstAbStd").hidden=std; $("bstAbStd").textContent=`Zurück auf nächste Berechnung (${bstWann(bstNaechste(b))})`;
+    $("bstAbBis").innerHTML=b.ziel?`<b>Min ${b.ziel.min} %, Max ${b.ziel.max} %</b><small>von Hand, du kannst es weiter ändern</small>`:"von Hand";
+    $("bstAbAb").textContent=falsch?"Danach":"Ab "+bstWann(t); $("bstAbDann").innerHTML=falsch?"–":bstAbDann(b,t);
+    $("bstAbOk").disabled=!!falsch; $("bstAbOk").textContent=falsch?"Einschalten":`Ab ${bstWann(t)} einschalten`;
+  }
+  function bstAbSenden(ab){$("bstMeld").hidden=true; return knopfSenden($("bstAb"),"Wird gespeichert",{aktion:"batterie",batt:{ab}},ab?`Ab ${bstWann(ab)} übernimmt die Automatik.`:"Planung gelöscht, es gilt «Von Hand».","bstMeld",UI_B)}
+  async function bstAbKnopf(b){
+    if(b.ab){
+      const w=await bstFragen("Automatisch ab "+bstWann(b.ab),"Bis dahin gilt, was du von Hand einstellst.",[["neu","Zeitpunkt ändern",""],["weg","Planung löschen, von Hand bleiben",""]]);
+      if(w==="weg") return bstAbSenden(null); if(!w) return; }
+    bstAbSetzen(b.ab||bstNaechste(b)); bstAbZeichnen(); try{$("bstAbFrage").showModal()}catch(e){}
+  }
   function zeichneBatt(){
     const p=$("bstPanel"), b=STEU&&STEU.batt; if(!p) return;
     p.hidden=!b; if(!b) return;   // Google-Skript kennt die Funktion noch nicht
     const c=b.cfg, ist=b.ist, z=b.ziel, soc=bstSoc(), j=Date.now(), stumm=!b.skript||j-b.skript>10*6e4;
-    document.querySelectorAll("#bstArt button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.ba===c.art)));
-    $("bstArtText").textContent={hand:"Es gilt, was du unten einstellst.",anzeige:"Es gilt, was du unten einstellst. Die Automatik schreibt jeden Abend nur auf, was sie einstellen würde.",auto:`Jeden Abend ab ${b.regeln?b.regeln.abend:20} Uhr stellt die Automatik Min und Max nach der Sonne von morgen ein. Stellst du von Hand etwas ein, gilt «Von Hand».`}[c.art];
+    document.querySelectorAll("#bstArt button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.ba===(c.art==="auto"?"auto":"hand"))));
+    { const k=$("bstAb"); k.hidden=!b.mehr; k.classList.toggle("plan",!!b.ab); k.textContent=b.ab?"Ab "+bstWann(b.ab):"Automatisch ab\u00a0…"; }   // b.mehr: Google-Skript ab Stand 139
+    $("bstArtText").textContent=c.art!=="auto"?"Es gilt, was du unten einstellst."+(b.ab?` Ab ${bstWann(b.ab)} übernimmt die Automatik.`:""):`Jeden Abend ab ${b.regeln?b.regeln.abend:20} Uhr stellt die Automatik Min und Max nach der Sonne von morgen ein. Stellst du von Hand etwas ein, gilt «Von Hand».`;
+    bstGrenzeZeigen(b,stumm);
     // Balken
     const vor=ist&&z&&z.min>ist.min;
     const so=$("bstSoc"); so.hidden=soc===null; if(soc!==null){const n=Math.round(soc*10); so.innerHTML=`${Math.floor(n/10)}<small>.${n%10}</small><small>%</small>`}
@@ -5126,11 +5183,9 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     else if(b.netz&&soc!==null&&soc<z.min){zs="wartet";titel=`Lädt bis ${z.min} %`;text=`Auch mit Strom aus dem Netz. ${steht}${geprueft}`}
     else if(vor){const sch=(b.heute||[]).slice().reverse().find(x=>x.ok&&x.n<x.a), schutz=sch&&sch.q==="schutz"&&sch.n===ist.min;
       zs="wartet"; titel=schutz?`Schutz: Min vorübergehend ${ist.min} %`:`Min ${z.min} % vorgemerkt`;
-      text=(schutz?"Der Ladestand fiel von selbst. So lädt der Fronius nicht aus dem Netz nach, und die Batterie bleibt für Verbraucher gesperrt. ":"")+`Min wächst mit der Sonne bis ${z.min} % mit. ${steht}${geprueft}`}
+      text=(schutz?"Der Ladestand fiel von selbst. So lädt der Fronius nicht aus dem Netz nach, und die Batterie bleibt für Verbraucher gesperrt. ":soc===null||soc<=z.min+1?"Ohne Sonne wird der Ladestand gehalten. ":"")+`Min wächst mit der Sonne bis ${z.min} % mit. ${steht}${geprueft}`}
     else{zs="ok";titel=`Min ${ist.min} % · Max ${ist.max} %`;text=(ist.manuell?"Eingestellt am Fronius.":"Am Fronius steht der Modus nicht auf «Manuell»: Die Grenzen gelten erst, wenn du sie hier einstellst.")+geprueft}
-    const zl=b.zahl||{}, gr=b.grenzen||{}, voll=g=>zl[g]>=gr[g];   // zwei Zähler (Google-Skript ab Stand 113)
-    if(voll("sonne")&&!stumm) text+=` Heute schon ${zl.sonne}-mal erhöht oder automatisch umgestellt: Das pausiert bis Mitternacht. Schutz und von Hand gehen weiter.`;
-    if(voll("schutz")&&!stumm) text+=` Der Schutz hat heute schon ${zl.schutz}-mal gesenkt und pausiert bis Mitternacht: Der Fronius kann aus dem Netz nachladen.`;
+    const zl=b.zahl||{}, gr=b.grenzen||{}, nah=stumm?[]:bstNah(b);   // Zähler (Google-Skript ab Stand 113)
     if(b.netzLaedt&&!b.netz) text+=` Achtung: Die Batterie lädt seit ${fTime(b.netzLaedt)} aus dem Netz.`;
     $("bstZust").dataset.z=zs; $("bstTitel").innerHTML=esc(titel).replace(/ %/g," <span>%</span>"); $("bstText").textContent=text;
     // Felder
@@ -5143,18 +5198,18 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     // orange «noch nicht gespeichert» nur, solange der Wert vom gespeicherten abweicht (blieb nach dem Speichern stehen, Stephan 23.12.2026)
     if(z) [["bstMin",z.min],["bstMax",z.max]].forEach(([id,v])=>{const i=$(id); i.dataset.gesp=String(v??""); if(bstZahl(id)===v){i.classList.remove("ungespeichert"); i.title=""}});
     { const netz=b.netzLaedt&&!b.netz, f=zs==="fehler";   // Kurzstand der zugeklappten Zone; ein Fehler steht ganz da
-      zoneZeigen("zBatt",zs==="ok"&&netz?"wartet":zs,{hand:"Von Hand",anzeige:"Nur anzeigen",auto:"Automatisch"}[c.art]||"",
+      zoneZeigen("zBatt",zs==="ok"&&(netz||nah.length)?"wartet":zs,c.art==="auto"?"Automatisch":b.ab?"Auto ab "+bstWann(b.ab):"Von Hand",
         f||!ist?titel:[[`Min ${ist.min}`,"var(--cold-t)"]].concat(vor?[[`Ziel ${z.min}`,"var(--warm-t)"]]:[],[[`Max ${ist.max} %`,"var(--c-bezug)"]]),
-        f||!ist?text:[geaendert?"noch nicht gespeichert":"",netz?"Achtung: lädt aus dem Netz":"",soc!==null?`Ladestand ${dez(soc)} %`:"",zs==="ok"?"":titel].filter(Boolean).join(" · ")); }
+        f||!ist?text:[geaendert?"noch nicht gespeichert":"",netz?"Achtung: lädt aus dem Netz":"",nah.length?(nah.some(g=>zl[g]>=gr[g])?"Tagesgrenze erreicht":"Tagesgrenze fast erreicht"):"",soc!==null?`Ladestand ${dez(soc)} %`:"",zs==="ok"?"":titel].filter(Boolean).join(" · ")); }
     // Vorschlag der Automatik
     bstRegZeichnen(b);
-    const liste=(b.heute||[]).slice().reverse(), anz=b.zahl?zl.sonne+zl.schutz+zl.hand:liste.length, mehr=anz-liste.filter(x=>!x.v).length;
+    const liste=(b.heute||[]).slice().reverse(), anz=b.zahl?zl.sonne+zl.schutz+(zl.halten||0)+zl.hand:liste.length, mehr=anz-liste.filter(x=>!x.v).length;
     $("bstAnz").textContent=anz+"×";
-    $("bstZahl").hidden=!b.zahl; $("bstZahl").textContent=b.zahl?`Mit Sonne und Automatik ${zl.sonne} von ${gr.sonne} · Schutz ${zl.schutz} von ${gr.schutz} · von Hand ${zl.hand} (ohne Grenze)`:"";
+    $("bstZahl").hidden=!b.zahl; $("bstZahl").textContent=b.zahl?`Mit Sonne und Automatik ${zl.sonne} von ${gr.sonne} · Schutz ${zl.schutz} von ${gr.schutz}${gr.halten?` · Halten ${zl.halten} von ${gr.halten}`:""} · von Hand ${zl.hand} (ohne Grenze)`:"";
     $("bstUrsache").hidden=!b.ursache; $("bstUrsache").textContent=b.ursache||"";
     const vorText=x=>x.v===2?"Vormerkung gelöscht":x.v===3?`Min ${x.n} %, Max ${x.mn} % gilt schon am Fronius`:`Min ${x.n} % vorgemerkt, wächst mit der Sonne`;
     $("bstListe").innerHTML=liste.length?liste.map(x=>x.v?`<li><span>${fTime(x.t)}</span><span>${vorText(x)} · von Hand${x.soc!=null?` · Ladestand ${dez(x.soc)} %`:""}</span></li>`:`<li><span>${fTime(x.t)}</span><span>Min ${x.a??"–"} → ${x.n} %${x.ma!==x.mn?`, Max ${x.ma??"–"} → ${x.mn} %`:""} · ${esc(BST_Q[x.q]||x.q)}${x.soc!=null?` · Ladestand ${dez(x.soc)} %`:""}${x.ok?"":" · nicht geklappt"}</span></li>`).join("")+(mehr>0?`<li><span>…</span><span>${mehr} frühere stehen im Blatt «Batterie-Steuerung».</span></li>`:""):"<li><span>–</span><span>Heute noch nichts umgestellt.</span></li>";
-    $("bstRegeln").textContent=`Senken gilt sofort. Erhöhen über den Ladestand: Min wächst mit der Sonne mit und stoppt beim Ziel, damit nichts aus dem Netz geladen wird. Schutz vor Nachladen: nur wenn die Batterie seit 10 Minuten nichts abgibt und der Ladestand trotzdem sinkt, nie unter 20 %. Notbremse pro Tag: höchstens ${gr.sonne||b.grenze} Umstellungen mit Sonne und Automatik${gr.schutz?` und ${gr.schutz} für den Schutz; ist eine Grenze erreicht, läuft das andere weiter`:""}. Von Hand zählt nicht.`;
+    $("bstRegeln").textContent=`Senken gilt sofort. Erhöhen über den Ladestand: Min wächst mit der Sonne mit und stoppt beim Ziel, damit nichts aus dem Netz geladen wird. Halten: Liegt das Ziel höher und fehlt die Sonne, kommt Min knapp unter den Ladestand. Schutz vor Nachladen: nur wenn die Batterie seit 10 Minuten nichts abgibt und der Ladestand trotzdem sinkt, nie unter 20 %. Notbremse pro Tag: höchstens ${gr.sonne||b.grenze} Umstellungen mit Sonne und Automatik${gr.schutz?`${gr.halten?`, ${gr.halten} zum Halten`:""} und ${gr.schutz} für den Schutz; ist eine Grenze erreicht, läuft das andere weiter`:""}. Von Hand zählt nicht.`;
     // Solange etwas übertragen wird: alle 10 s nachsehen
     clearTimeout(bstUhr); bstUhr=null;
     if(a&&!stumm&&reiter==="steuerung"&&!document.hidden) bstUhr=setTimeout(()=>{if(steuerReiter()&&!thLaeuft) ladeSteuerung(true,true)},window.TB_BST_WARTE||10e3);
@@ -5167,7 +5222,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     const r=bstRegWerte(b), v=b.vorschlag, j=Date.now(), morgen=v&&v.tag>j, el=$("bstAuto"); el.hidden=!r; if(!r) return;
     const w=morgen?v:b.vorschau&&typeof b.pvMorgen==="number"?{kwh:b.pvMorgen,min:b.vorschau.min,max:b.vorschau.max,voll:b.vorschau.voll}:null, auto=b.cfg.art==="auto";
     $("bstAutoTitel").textContent=w?`Automatik morgen: Min ${w.min}, Max ${w.max} %`:"Regeln der Automatik";
-    $("bstAutoText").textContent=w?`${dez(w.kwh)} kWh Sonne erwartet${w.voll?" · diesmal ganz voll":""} · `+(morgen?(auto?"entschieden":"nur angezeigt"):`${auto?"entscheidet":"rechnet"} ab ${r.abend} Uhr${auto?"":", nur angezeigt"}`):(typeof b.pvMorgen==="number"?`Morgen ${dez(b.pvMorgen)} kWh Sonne erwartet · `:"")+`rechnet ab ${r.abend} Uhr, was für morgen passt`;
+    $("bstAutoText").textContent=w?`${dez(w.kwh)} kWh Sonne erwartet${w.voll?" · diesmal ganz voll":""} · `+(morgen?(auto?"entschieden":"gilt erst mit «Automatisch»"):`${auto?"entscheidet":"rechnet"} ab ${r.abend} Uhr`):(typeof b.pvMorgen==="number"?`Morgen ${dez(b.pvMorgen)} kWh Sonne erwartet · `:"")+`rechnet ab ${r.abend} Uhr, was für morgen passt`;
     $("bstRegAendern").hidden=!b.regeln||bstRegEdit; ["bstRegSpeichern","bstRegAbbr","bstRegStd"].forEach(id=>{$(id).hidden=!bstRegEdit});
     if(bstRegEdit&&$("bstRg0")) return;   // Eingaben nicht überschreiben
     const f=(id,x,min,max,name)=>bstRegEdit?`<input id="${id}" type="number" inputmode="numeric" step="1" min="${min}" max="${max}" value="${x}" data-gesp="${x}" aria-label="${name}">`:`<b>${x}</b>`;
@@ -5178,7 +5233,7 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
       r.stufen.map((s,i)=>`<tr${i===gilt?' class="bstgilt"':""}><td>${sonne[i]}</td><td>${f("bstRn"+i,s[0],b.warnMin||10,95,"Minimum bei "+namen[i]+" in %")}</td><td>${f("bstRx"+i,s[1],15,100,"Maximum bei "+namen[i]+" in %")}</td></tr>`).join("")+`</tbody></table>`+
       `<div class="bstregz"><span>Entscheidet am Abend ab</span><span>${f("bstRab1",r.abend,16,23,"Entscheidet ab Uhr")} Uhr</span></div>`+
       `<div class="bstregz"><span>Einmal ganz voll laden<small>nur mit Sonne, nur wenn Max unter 100 % liegt</small></span><span>alle ${f("bstRvoll",r.voll,1,60,"Ganz voll laden alle Tage")} Tage</span></div>`+
-      (v&&!morgen&&v.tag+864e5>j?`<p class="hint">Für heute: ${dez(v.kwh)} kWh Sonne erwartet → Min ${v.min}, Max ${v.max} %${auto?"":" (nur angezeigt)"}.</p>`:"");
+      (v&&!morgen&&v.tag+864e5>j?`<p class="hint">Für heute: ${dez(v.kwh)} kWh Sonne erwartet → Min ${v.min}, Max ${v.max} %.</p>`:"");
     if(bstRegEdit) [["bstRg0","bstRvon"],["bstRg1","bstRab"]].forEach(([a,z])=>$(a).addEventListener("input",()=>{$(z).textContent=$(a).value||"–"}));
   }
   function bstRegFertig(){bstRegEdit=false; $("bstAutoInhalt").innerHTML=""; bstRegPruefen(); if(STEU&&STEU.batt) bstRegZeichnen(STEU.batt)}
@@ -5219,14 +5274,14 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
     if(minNeu&&min>b.ist.min&&(soc===null||min>soc)){
       const kwh=soc===null?null:(min-soc)/100*BST_KWH*BST_VERL;
       const w=await bstFragen("Minimum liegt über dem Ladestand",`Jetzt ${soc===null?"unbekannt":dez(soc)+" %"}, neues Minimum ${min} %. Wie soll erhöht werden?`,[
-        ["sonne","Nur mit Sonne",`Min wächst mit dem Ladestand mit und stoppt bei ${min} %`],
+        ["sonne","Nur mit Sonne",`Min hält den Ladestand, wächst mit der Sonne mit und stoppt bei ${min} %`],
         ["netz","Sofort, auch mit Netz",kwh===null?"Der Fronius lädt bis zum Minimum aus dem Netz":`Bis zu ${de(kwh,1)} kWh, etwa CHF ${de(kwh*BST_RP/100,2)}, rund ${Math.max(1,Math.round(kwh*1000/BST_LADE_W))} h`]]);
       if(!w) return;
       batt.netz=w==="netz"; }
     if(await knopfSenden($("bstSpeichern"),"Wird gespeichert",{aktion:"batterie",batt},minNeu&&batt.netz===false?`Vorgemerkt: Min wächst mit der Sonne bis ${min} %.`:"Gespeichert, wird am Fronius eingestellt.","bstMeld",UI_B)){bstEdit=false;zeichneBatt()}
   }
   document.querySelectorAll("#bstArt button").forEach(x=>x.addEventListener("click",()=>{
-    const b=STEU&&STEU.batt; if(!b||b.cfg.art===x.dataset.ba) return;
+    const b=STEU&&STEU.batt; if(!b) return; if(x.dataset.ba==="ab") return bstAbKnopf(b); if(b.cfg.art===x.dataset.ba) return;
     document.querySelectorAll("#bstArt button").forEach(y=>y.setAttribute("aria-pressed",String(y===x)));
     knopfSenden(x,"Wird umgestellt",{aktion:"batterie",batt:{art:x.dataset.ba}},"Batterie: "+x.textContent,"bstMeld",UI_B)}));
   ["bstMin","bstMax"].forEach(id=>$(id).addEventListener("input",()=>{bstEdit=true;zeichneBatt()}));
@@ -5241,6 +5296,11 @@ const EINGEBAUT = /*ZUGANG*/{"url":"","token":""}/*ENDE*/;
   $("bstRegStd").addEventListener("click",()=>{const r=STEU.batt.regelnStd; if(!r) return;   // nur eintragen, gespeichert wird mit «Regeln speichern»
     [["bstRg0",r.grenzen[0]],["bstRg1",r.grenzen[1]],["bstRab1",r.abend],["bstRvoll",r.voll]].concat(...r.stufen.map((s,i)=>[["bstRn"+i,s[0]],["bstRx"+i,s[1]]])).forEach(([id,x])=>{$(id).value=x; $(id).dispatchEvent(new Event("input",{bubbles:true}))})});
   $("bstRegSpeichern").addEventListener("click",bstRegSpeichern);
+  ["bstAbDatum","bstAbZeit"].forEach(id=>$(id).addEventListener("input",bstAbZeichnen));
+  $("bstAbStd").addEventListener("click",()=>{bstAbSetzen(bstNaechste(STEU.batt)); bstAbZeichnen()});
+  $("bstAbZu").addEventListener("click",()=>$("bstAbFrage").close());
+  $("bstAbOk").addEventListener("click",()=>{const t=bstAbWert(); if(!t||t<=Date.now()) return bstAbZeichnen(); $("bstAbFrage").close(); bstAbSenden(t)});
+  $("bstGrenze").addEventListener("click",e=>{const k=e.target.closest("[data-mehr]"); if(k) knopfSenden(k,"Wird erhöht",{aktion:"batterie",batt:{mehr:k.dataset.mehr}},"Für heute sind 10 Umstellungen mehr erlaubt.","bstMeld",UI_B)});
   /* ---------- Lastmanagement: Schwellen und Mindestlaufzeit am Fronius von Hand einstellen (Google SL21, stellt der K14 mit «Batterie Fronius» ein; Stephan 28.12.2026) ---------- */
   const LMS_F=[["ein","Ein ab","W"],["aus","Aus unter","W"],["min","Mindestens","min"]], LMS_STUFE_W=2550;   // Boiler: je Stufe rund 2550 W (gemessen)
   let lmsUhr=null;
